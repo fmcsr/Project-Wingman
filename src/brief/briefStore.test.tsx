@@ -14,6 +14,13 @@ beforeAll(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 });
 
+// The first load compiles the whole library, where the store looks saved items up: about 2 seconds on CI's macOS
+// runner, but more than the 5 seconds a test gets on a slow one. Loading it once here, with time to spare, leaves the
+// tests only the reloads, a fraction of a second each.
+beforeAll(async () => {
+  await import('./briefStore');
+}, 30_000);
+
 beforeEach(() => {
   localStorage.clear();
 });
