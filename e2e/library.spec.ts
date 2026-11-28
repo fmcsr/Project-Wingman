@@ -27,12 +27,6 @@ test.use({ reducedMotion: 'reduce' });
 // CI's macOS runner on a good day and more on a slow one
 test.describe.configure({ timeout: 5 * 60_000 });
 
-/**
- * How long a page may take to show. Each load goes through the dev server, module by module: about a second on CI,
- * but now and then a page there has taken more than the default 5 seconds.
- */
-const PAGE_READY = 15_000;
-
 test.beforeEach(async ({ context }) => {
   await signIn(context);
 });
@@ -48,7 +42,7 @@ for (const platform of ['mobile', 'web', 'watch', 'elements']) {
         await page.setViewportSize(viewport);
         errors.length = 0;
         await page.goto(path);
-        await expect(ready).toBeVisible({ timeout: PAGE_READY });
+        await expect(ready).toBeVisible();
         await settle(page);
         await inspect(where);
         expect.soft(await demoProblems(page), where).toEqual([]);
@@ -57,11 +51,10 @@ for (const platform of ['mobile', 'web', 'watch', 'elements']) {
       }
     }
 
-    // The first visit has the dev server compile the whole library
     const tab = `/app/${platform}`;
     const heading = page.getByRole('heading', { level: 1 });
     await page.goto(tab);
-    await expect(heading).toBeVisible({ timeout: 30_000 });
+    await expect(heading).toBeVisible();
     const links = await page
       .locator(`a[href^="${tab}/"]`)
       .evaluateAll((anchors) => [...new Set(anchors.map((anchor) => anchor.getAttribute('href') ?? ''))]);

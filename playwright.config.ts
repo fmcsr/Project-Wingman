@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 /** Its own port, so the checks never collide with a dev server you have open on Vite's default 5173. */
 const PORT = 5199;
+/** The checks' build, apart from the production build in dist. */
+const OUT_DIR = 'dist-e2e';
 const CI = Boolean(process.env.CI);
 
 export default defineConfig({
@@ -17,7 +19,13 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium' }],
   webServer: {
-    command: `npm run dev -- --port ${PORT} --strictPort`,
+    // A development build, served as files: the app the dev server shows, dev account and React's warnings included,
+    // but a page takes a few requests rather than the dev server's 600-odd modules. Walking the library's nearly 200
+    // pages, the dev server stopped partway on CI's macOS runner, twice.
+    command:
+      `npx vite build --outDir ${OUT_DIR} --logLevel error && ` +
+      `npx vite preview --outDir ${OUT_DIR} --port ${PORT} --strictPort`,
+    env: { NODE_ENV: 'development' },
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !CI,
   },
