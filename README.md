@@ -146,8 +146,9 @@ has a “Fill in” shortcut). It only works with `npm run dev` and must be remo
 - **Unit tests** sit next to the code (`*.test.ts`): the library registry, every element description (complete, with
   unique ids, and every landing page description in use), the photo credits (each file in a `photos/` folder listed in
   its `CREDITS.md` with its Unsplash link and license), the brief (the saved items it keeps, moves and removes, a
-  change the browser won't save, the Markdown it writes) and the sign-in and sign-up forms' errors (each field
-  described by its error, focus on the first wrong one, the form's message in a live region).
+  change the browser won't save, the Markdown it writes), the sign-in and sign-up forms' errors (each field described
+  by its error, focus on the first wrong one, the form's message in a live region) and an example's keyboard use (Tab
+  through its pinned balloon and back).
 - **End-to-end tests** (`e2e/`) open the landing page, the library's tabs and every example's page at 1440 and 390 px:
   no console errors, nothing focusable or scrollable inside a demo, no sideways scrolling, every `data-inspect` id
   described and every description shown. On the landing page they also move the comparison lines with the keyboard,
@@ -157,9 +158,10 @@ has a “Fill in” shortcut). It only works with `npm run dev` and must be remo
   and removed on request, that the goal and notes stop at their limits, and that a change the browser won't save shows
   a message until one is saved. In the library they search a category that has no match, then every category. On a
   touch-only phone (Playwright's mobile emulation) the ways to explore list only the touch instructions, and a pinned
-  explanation says to tap outside to close it. Others send the sign-in and sign-up forms with errors in them. They
-  build the app in development mode into `dist-e2e` and serve it on port 5199, or use the server running there;
-  install the browser once with `npx playwright install chromium`.
+  explanation says to tap outside to close it. Others Tab through a pinned balloon in a library grid, the gallery and
+  an example's page, and send the sign-in and sign-up forms with errors in them. They build the app in development
+  mode into `dist-e2e` and serve it on port 5199, or use the server running there; install the browser once with
+  `npx playwright install chromium`.
 
 CI (`.github/workflows/ci.yml`) runs them all on every pull request and push to `main`, and keeps the Playwright report
 when the end-to-end tests fail. It runs on macOS, where the examples' system fonts are the ones they're designed with;
@@ -269,4 +271,4 @@ with no description logs a warning to the console during development.
 | --- | --- | --- | --- |
 | Mouse | Hover (the name shows at once), wait 2 s | Click | Click outside, click the same element again, Esc |
 | Touch | — | Tap | Tap outside (scrolling doesn't close it) |
-| Keyboard | Tab into an example, move with the arrow keys | Enter | Esc, Tab out |
+| Keyboard | Tab into an example, move with the arrow keys | Enter; Tab goes on to the balloon's buttons | Esc, Tab out |

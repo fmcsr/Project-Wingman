@@ -239,7 +239,8 @@ export function InspectSurface({ label, onCount, fill = false, specs, renderActi
       </div>
 
       <p id={hintId} className="sr-only">
-        Use the arrow keys to move between elements. Press Enter for details and Escape to close.
+        Use the arrow keys to move between elements. Press Enter for details, then Tab to reach them. Press Escape to
+        close.
       </p>
       <p className="sr-only" aria-live="polite">
         {announcement}
