@@ -63,3 +63,35 @@
   color: var(--color-text-muted);
   text-wrap: balance;
 }
+
+/* In place of a tab whose code didn't load: the note in the middle of a band about as tall as a row of examples */
+.failed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 320px;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+/* A small gray pill, like a demo's own Reload */
+.reload {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+  background: var(--color-fill-secondary);
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+
+.reload:hover {
+  background: var(--color-fill-secondary-hover);
+}

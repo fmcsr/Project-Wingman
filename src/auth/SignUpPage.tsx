@@ -2,8 +2,9 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, navigate } from '../router';
 import { AuthLayout } from './AuthLayout';
-import { Divider, Field, FormStatus, GoogleButton, statusFrom, SubmitButton } from './FormParts';
+import { Divider, Field, FormStatus, GoogleButton, showFieldErrors, statusFrom, SubmitButton } from './FormParts';
 import type { FormStatusMessage } from './FormParts';
+import { authHref, nextPath } from './next';
 import { signInWithGoogle, signUp } from './session';
 import styles from './AuthForm.module.css';
 
@@ -13,6 +14,8 @@ const MIN_PASSWORD_LENGTH = 8;
 type Errors = { name?: string; email?: string; password?: string };
 
 export function SignUpPage() {
+  // The page the visitor asked for before signing up (`?next=`), or the workspace
+  const next = nextPath();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -20,21 +23,20 @@ export function SignUpPage() {
   const [status, setStatus] = useState<FormStatusMessage | null>(null);
   const [busy, setBusy] = useState<'form' | 'google' | null>(null);
 
-  const submit = async (event: FormEvent) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (busy) return;
-    const nextErrors: Errors = {
+    setStatus(null);
+    const valid = showFieldErrors(event.currentTarget, setErrors, {
       name: name.trim() ? undefined : 'Enter your name.',
       email: EMAIL_PATTERN.test(email.trim()) ? undefined : 'Enter a valid email address.',
       password: password.length >= MIN_PASSWORD_LENGTH ? undefined : `Use at least ${MIN_PASSWORD_LENGTH} characters.`,
-    };
-    setErrors(nextErrors);
-    setStatus(null);
-    if (nextErrors.name || nextErrors.email || nextErrors.password) return;
+    });
+    if (!valid) return;
     setBusy('form');
     try {
       await signUp({ name: name.trim(), email: email.trim(), password });
-      navigate('/app');
+      navigate(next);
     } catch (error) {
       setStatus(statusFrom(error));
       setBusy(null);
@@ -47,7 +49,7 @@ export function SignUpPage() {
     setBusy('google');
     try {
       await signInWithGoogle();
-      navigate('/app');
+      navigate(next);
     } catch (error) {
       setStatus(statusFrom(error));
       setBusy(null);
@@ -58,10 +60,10 @@ export function SignUpPage() {
     <AuthLayout
       title="Sign up"
       heading="Create your account."
-      lead="Learn the names behind every interface. Free to start."
+      lead="Learn the names behind every interface. Free for everyone, always."
       footer={
         <>
-          Already have an account? <Link href="/sign-in">Sign in</Link>
+          Already have an account? <Link href={authHref('/sign-in', next)}>Sign in</Link>
         </>
       }
     >
@@ -94,7 +96,7 @@ export function SignUpPage() {
           onChange={(event) => setPassword(event.target.value)}
           error={errors.password}
         />
-        {status && <FormStatus {...status} />}
+        <FormStatus status={status} />
         <SubmitButton busy={busy === 'form'} busyLabel="Creating your account…">
           Create account
         </SubmitButton>

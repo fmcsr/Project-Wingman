@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import type { InputHTMLAttributes, ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { AuthError } from './session';
 import styles from './AuthForm.module.css';
 
@@ -9,6 +10,22 @@ export type FormStatusMessage = { message: string; tone: 'error' | 'info' };
 export function statusFrom(error: unknown): FormStatusMessage {
   if (error instanceof AuthError) return { message: error.message, tone: error.kind === 'invalid' ? 'error' : 'info' };
   return { message: 'Something went wrong. Please try again.', tone: 'error' };
+}
+
+/**
+ * Shows a submit's field errors and moves focus to the first wrong field, so a screen reader reads its label, that
+ * it's invalid and its error. Returns whether every field is right.
+ */
+export function showFieldErrors<Errors extends Record<string, string | undefined>>(
+  form: HTMLFormElement,
+  setErrors: (errors: Errors) => void,
+  errors: Errors,
+) {
+  // The errors have to be on the page before the field takes focus: a field focused first is read without its error
+  flushSync(() => setErrors(errors));
+  const valid = Object.values(errors).every((error) => !error);
+  if (!valid) form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  return valid;
 }
 
 type FieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> & {
@@ -21,7 +38,10 @@ type FieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> & {
   revealable?: boolean;
 };
 
-/** A labeled input whose error or hint is read out by screen readers. */
+/**
+ * A labeled input whose error or hint is its description, so screen readers read it with the field. An error also
+ * marks the field invalid (`aria-invalid`), which `showFieldErrors` looks for.
+ */
 export function Field({ label, error, hint, revealable = false, type = 'text', ...input }: FieldProps) {
   const id = useId();
   const [revealed, setRevealed] = useState(false);
@@ -68,11 +88,20 @@ export function Field({ label, error, hint, revealable = false, type = 'text', .
   );
 }
 
-export function FormStatus({ message, tone }: FormStatusMessage) {
+/**
+ * The form-level message, such as a wrong password. Its live region stays on the page while there's no message, so
+ * screen readers are already watching it when one comes in: a region added together with its message isn't always
+ * read out.
+ */
+export function FormStatus({ status }: { status: FormStatusMessage | null }) {
   return (
-    <p className={styles.status} data-tone={tone} role="alert">
-      {message}
-    </p>
+    <div className={styles.statusRegion} role="alert">
+      {status && (
+        <p className={styles.status} data-tone={status.tone}>
+          {status.message}
+        </p>
+      )}
+    </div>
   );
 }
 

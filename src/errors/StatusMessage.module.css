@@ -1,0 +1,78 @@
+/* Set like the top of a library page: label, heading and lead in the same sizes */
+.message {
+  max-width: 640px;
+  padding-block: 56px 96px;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.title {
+  margin-top: 12px;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+
+.text {
+  max-width: 52ch;
+  margin-top: 12px;
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+/* A page of its own: the logo and the theme toggle up top, the message in the middle of the screen */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  color: var(--color-text);
+}
+
+.main {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  text-align: center;
+}
+
+.main .message {
+  padding-block: 32px 96px;
+}
+
+.main .text {
+  margin-inline: auto;
+}
+
+.main .actions {
+  justify-content: center;
+}

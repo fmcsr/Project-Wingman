@@ -97,7 +97,12 @@ of single elements in the gallery's bento grid, filtered by family (forms, navig
 productivity). Phones, watches and elements can be inspected right in the grid; every example also has its own page
 (`/app/<platform>/<id>`) with all of its elements written out. A search finds examples by name or by element (“bottom
 sheet”, “toast”). There's no auth backend yet: email and password sign-in only works with the development account below,
-and Google sign-in and sign-ups show a “not connected yet” message.
+and Google sign-in and sign-ups show a “not connected yet” message. A library link opened while signed out leads to
+sign-in and back to that page afterwards (`/sign-in?next=/app/web/ledger`).
+
+Any other address shows a not-found page, and an example id the library doesn't have says so inside the workspace. A
+page or a demo that fails to load says what happened and offers Reload rather than leaving the page blank; after a
+deploy, the page first reloads itself once to pick up the new files.
 
 Any element in the library can go into a brief: choose **Add to brief** in its pinned explanation or in the example's
 element list. The brief page (`/app/brief`) adds what you're building and a note per element, and turns it all into
@@ -111,9 +116,11 @@ Out of scope for now (later phases): a real auth backend (sign-ups open once it 
 
 - [ ] **Remove the dev sign-in account.** Delete `src/auth/devAccount.ts` and `src/auth/DevAccountNote.tsx`, and
       their uses in `session.ts`, `SignInPage.tsx`, `Workspace.tsx` and the end-to-end tests' sign-in
-      (`e2e/checks.ts`; search for `TODO(before launch)`). It only works in development builds, but it must not ship.
+      (`e2e/checks.ts`, `e2e/navigation.spec.ts`; search for `TODO(before launch)`). It only works in development
+      builds, but it must not ship.
 - [ ] Connect a real auth provider for email and password, Google sign-in and sign-ups (`src/auth/session.ts`).
-- [ ] Configure the host to serve `index.html` for app routes (`/sign-in`, `/sign-up`, `/app`).
+- [ ] Configure the host to serve `index.html` for any path that isn't a file: the app routes (`/sign-in`, `/sign-up`,
+      `/app`) and every other address, which gets the app's not-found page (marked `noindex`).
 
 ## Getting started
 
@@ -145,13 +152,27 @@ has a “Fill in” shortcut). It only works with `npm run dev` and must be remo
 
 - **Unit tests** sit next to the code (`*.test.ts`): the library registry, every element description (complete, with
   unique ids, and every landing page description in use), the photo credits (each file in a `photos/` folder listed in
-  its `CREDITS.md` with its Unsplash link and license) and the brief (the saved items it keeps, the Markdown it writes).
+  its `CREDITS.md` with its Unsplash link and license), the brief (the saved items it keeps, moves and removes, a
+  change the browser won't save, the Markdown it writes), the saved session (anything that isn't a user signs nobody
+  in), the `next` address after sign-in, the sign-in and sign-up forms' errors (each field described by its error,
+  focus on the first wrong one, the form's message in a live region), an example's keyboard use (Tab through its
+  pinned balloon and back, its role for screen readers), the error boundary and the reload after a deploy, and
+  `index.html`'s theme script.
 - **End-to-end tests** (`e2e/`) open the landing page, the library's tabs and every example's page at 1440 and 390 px:
   no console errors, nothing focusable or scrollable inside a demo, no sideways scrolling, every `data-inspect` id
   described and every description shown. On the landing page they also move the comparison lines with the keyboard,
   keep each AI slop site within its Wingman site's height, and hover an element through name tag, balloon, pin and
-  Esc. They build the app in development mode into `dist-e2e` and serve it on port 5199, or use the server running
-  there; install the browser once with `npx playwright install chromium`.
+  Esc. On the brief page they check where focus goes when an element is removed or the brief is cleared, that each
+  note is named after its element, that a saved element no longer in the library is reported, skipped when reordering
+  and removed on request, that the goal and notes stop at their limits, and that a change the browser won't save shows
+  a message until one is saved. In the library they search a category that has no match, then every category. On a
+  touch-only phone (Playwright's mobile emulation) the ways to explore list only the touch instructions, and a pinned
+  explanation says to tap outside to close it. Others Tab through a pinned balloon in a library grid, the gallery and
+  an example's page, send the sign-in and sign-up forms with errors in them, fail the workspace's and a demo's
+  downloads, follow a library link through sign-in, open addresses that don't exist, check where focus goes on moving
+  to another page and the toolbar color a saved theme gets on load. They build the app in development mode into
+  `dist-e2e` and serve it on port 5199, or use the server running there; install the browser once with
+  `npx playwright install chromium`.
 
 CI (`.github/workflows/ci.yml`) runs them all on every pull request and push to `main`, and keeps the Playwright report
 when the end-to-end tests fail. It runs on macOS, where the examples' system fonts are the ones they're designed with;
@@ -175,8 +196,10 @@ src/
   landing/     Landing page sections: header, theme toggle, hero, the examples (Examples.tsx: the With Wingman tab's
                gallery, Gallery.tsx, and the Without Wingman tab's comparisons, Comparisons.tsx), feature cards,
                support, footer
-  auth/        Sign-in and sign-up pages, the session store (no backend yet) and the dev account
+  auth/        Sign-in and sign-up pages, the session store (no backend yet), the `next` page after sign-in and the
+               dev account
   workspace/   The signed-in area: the library's tabs, search and grids, and each example's page with its glossary
+  errors/      Error boundaries, the reload after a deploy (loadErrors.ts), and the error and not-found pages
   brief/       The brief: its store (in localStorage), the Markdown writer, the Add to brief button and the brief page
   library/     The library: types, the registry, and one folder per example (mobile/<id>, web/<id>, watch/<id>,
                elements/<id>; elements share their photos in elements/photos/)
@@ -189,7 +212,7 @@ src/
                the watch, and the elements' bento grid (TileGrid.module.css)
   brand/       Logo and the hero's animated line art (with the shooting star)
   styles/      Design tokens (light-dark) and global styles
-  router.tsx   A tiny client-side router: current path, links, redirects, page titles
+  router.tsx   A tiny client-side router: current path, links, redirects, page titles, focus on moving to a page
   theme.ts     Light/dark theme: read, set, subscribe to changes
 e2e/           End-to-end checks (Playwright); unit tests sit next to the code as *.test.ts
 docs/
@@ -211,7 +234,8 @@ src/library/<mobile|web|watch|elements>/<id>/
 
 - **The demo loads when it's shown:** `index.ts` holds what the grid, search, the brief and the glossary read (names,
   categories, specs) and reaches the demo only through `lazyDemo`, so a page loads just the demos it shows (a tab its
-  own, an example's page one). Render a demo with `ExampleDemo`, which holds its place while it loads.
+  own, an example's page one). Render a demo with `ExampleDemo`, which holds its place while it loads and shows a note
+  with Reload there if it fails.
 
 - **The demo is a picture:** no real links, buttons or inputs (`<a>` without `href`, `<span>`), since it sits inside
   one focusable region. Colors are `light-dark()` pairs so it follows the theme. Anything that moves holds still while
@@ -261,4 +285,4 @@ with no description logs a warning to the console during development.
 | --- | --- | --- | --- |
 | Mouse | Hover (the name shows at once), wait 2 s | Click | Click outside, click the same element again, Esc |
 | Touch | — | Tap | Tap outside (scrolling doesn't close it) |
-| Keyboard | Tab into an example, move with the arrow keys | Enter | Esc, Tab out |
+| Keyboard | Tab into an example, move with the arrow keys | Enter; Tab goes on to the balloon's buttons | Esc, Tab out |

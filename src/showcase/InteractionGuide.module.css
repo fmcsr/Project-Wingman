@@ -46,6 +46,17 @@
   stroke-linejoin: round;
 }
 
+/*
+ * A touch-only device, such as a phone or a tablet on its own, has nothing that hovers or points finely, and rarely a
+ * keyboard: only the touch instructions apply. The any- queries look at every input, so a tablet with a trackpad, or a
+ * phone with a mouse, keeps them all
+ */
+@media (any-hover: none) and (any-pointer: coarse) {
+  .item:not([data-input='touch']) {
+    display: none;
+  }
+}
+
 @media (max-width: 639px) {
   .guide {
     flex-direction: column;

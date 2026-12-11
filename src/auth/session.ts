@@ -25,16 +25,42 @@ export class AuthError extends Error {
 const SESSION_KEY = 'pw-session';
 const listeners = new Set<() => void>();
 
-function readSession(): User | null {
+/** Every way to sign in, checked against the type: a provider added to `User` has to be added here too. */
+const PROVIDERS: Record<User['provider'], true> = { password: true, google: true, dev: true };
+
+/** A saved value is a user only with every field a `User` has, each of the right type. */
+function toUser(value: unknown): User | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { name, email, provider } = value as Record<string, unknown>;
+  if (typeof name !== 'string' || typeof email !== 'string') return null;
+  if (typeof provider !== 'string' || !Object.hasOwn(PROVIDERS, provider)) return null;
+  return { name, email, provider: provider as User['provider'] };
+}
+
+/**
+ * The saved user, or null. A saved value that isn't one (an older or newer format, say) counts as signed out; on load
+ * it's removed (`forgetInvalid`), so it can't keep coming back. Another tab's write is only read: that tab may be on
+ * another version of the app, and removing its session would sign it out.
+ */
+function readSession({ forgetInvalid = false } = {}): User | null {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
-    return raw ? (JSON.parse(raw) as User) : null;
+    if (raw === null) return null;
+    let user: User | null = null;
+    try {
+      user = toUser(JSON.parse(raw));
+    } catch {
+      // Not JSON, so not a user either
+    }
+    if (!user && forgetInvalid) localStorage.removeItem(SESSION_KEY);
+    return user;
   } catch {
+    // Storage may be disabled in a private window
     return null;
   }
 }
 
-let current = readSession();
+let current = readSession({ forgetInvalid: true });
 
 function setSession(user: User | null) {
   current = user;

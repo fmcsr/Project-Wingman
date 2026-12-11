@@ -165,7 +165,8 @@ type InspectSurfaceProps = {
 /**
  * Puts a demo into "inspect element" mode. Every element in the demo with a `data-inspect` attribute is
  * inspectable: hovering shows its name, a short dwell its summary, and a click its full explanation.
- * The demo is visual only; for screen readers the example is conveyed by a single focus stop and a live region.
+ * The demo is visual only; for screen readers the example is a single focus stop, an application named after it and
+ * described by its keys, and a live region that reads out the element the keys select.
  */
 export function InspectSurface({ label, onCount, fill = false, specs, renderAction, children }: InspectSurfaceProps) {
   const id = useId();
@@ -215,6 +216,10 @@ export function InspectSurface({ label, onCount, fill = false, specs, renderActi
         ref={surfaceRef}
         className={fill ? `${styles.surface} ${styles.fill}` : styles.surface}
         tabIndex={0}
+        // NVDA and JAWS in browse mode keep the arrow keys and Enter for themselves, and only switch to passing them on
+        // (focus mode) when focus lands on a widget; a plain focusable box isn't one. The application role fits a
+        // widget with keys of its own and nothing inside to read (the demo is hidden from screen readers)
+        role="application"
         aria-label={`${label}, interactive example`}
         aria-describedby={hintId}
         {...surfaceProps}
@@ -239,7 +244,8 @@ export function InspectSurface({ label, onCount, fill = false, specs, renderActi
       </div>
 
       <p id={hintId} className="sr-only">
-        Use the arrow keys to move between elements. Press Enter for details and Escape to close.
+        Use the arrow keys to move between elements. Press Enter for details, then Tab to reach them. Press Escape to
+        close.
       </p>
       <p className="sr-only" aria-live="polite">
         {announcement}

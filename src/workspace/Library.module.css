@@ -168,6 +168,13 @@
   color: var(--color-text-subtle);
 }
 
+/* The no-results message's ways out, side by side */
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .empty {
   display: flex;
   flex-direction: column;

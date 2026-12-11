@@ -3,29 +3,33 @@ import { signOut } from '../auth/session';
 import { BrandMark } from '../brand/BrandMark';
 import { BriefPage } from '../brief/BriefPage';
 import { useBriefItems } from '../brief/briefStore';
+import { ErrorBoundary } from '../errors/ErrorBoundary';
+import { PageError } from '../errors/PageError';
 import { ThemeToggle } from '../landing/ThemeToggle';
 import { findExample, isPlatform } from '../library';
-import { Link, navigate, Redirect } from '../router';
+import { Link, navigate, Redirect, useFocusOnNavigate } from '../router';
 import { ExamplePage } from './ExamplePage';
 import { Library } from './Library';
+import { NotInLibrary } from './NotInLibrary';
 import styles from './Workspace.module.css';
 
 type WorkspaceProps = {
   user: User;
-  /** Path segments after /app: the library tab (or `brief`) and, optionally, an example id. */
-  platform?: string;
-  exampleId?: string;
+  /** The path's segments after /app: the library tab (or `brief`) and, optionally, an example id. */
+  segments: string[];
 };
 
 /**
- * The signed-in area: the library at /app/mobile, /app/web and /app/watch, each example at /app/<platform>/<id>,
- * and the brief at /app/brief.
+ * The signed-in area: the library at /app/mobile, /app/web, /app/watch and /app/elements, each example at
+ * /app/<platform>/<id>, and the brief at /app/brief; /app opens the first tab. Any other address says it isn't in the
+ * library, and a page that fails says so in its place, under the header.
  */
-export function Workspace({ user, platform, exampleId }: WorkspaceProps) {
+export function Workspace({ user, segments }: WorkspaceProps) {
   const briefCount = useBriefItems().length;
-  if (platform !== 'brief' && !isPlatform(platform)) return <Redirect to="/app/mobile" />;
-  const example = platform !== 'brief' && exampleId ? findExample(platform, exampleId) : undefined;
-  if (exampleId && !example) return <Redirect to={`/app/${platform}`} />;
+  const page = segments.join('/');
+  // App does this too, but when the workspace's code is still loading as the address changes, the page isn't there yet
+  useFocusOnNavigate(page);
+  if (segments.length === 0) return <Redirect to="/app/mobile" />;
 
   const leave = () => {
     signOut();
@@ -41,11 +45,7 @@ export function Workspace({ user, platform, exampleId }: WorkspaceProps) {
             <span className={styles.brandName}>Project Wingman</span>
           </Link>
           <div className={styles.actions}>
-            <Link
-              href="/app/brief"
-              className={styles.briefLink}
-              aria-current={platform === 'brief' ? 'page' : undefined}
-            >
+            <Link href="/app/brief" className={styles.briefLink} aria-current={page === 'brief' ? 'page' : undefined}>
               Brief
               {briefCount > 0 && (
                 <span className={styles.briefCount}>
@@ -78,14 +78,27 @@ export function Workspace({ user, platform, exampleId }: WorkspaceProps) {
             </p>
           </div>
         )}
-        {platform === 'brief' ? (
-          <BriefPage />
-        ) : example ? (
-          <ExamplePage key={example.id} example={example} />
-        ) : (
-          <Library platform={platform} />
-        )}
+        <ErrorBoundary
+          resetKey={page}
+          fallback={(error) => (
+            <div className="container">
+              <PageError error={error} />
+            </div>
+          )}
+        >
+          <WorkspacePage segments={segments} />
+        </ErrorBoundary>
       </main>
     </div>
   );
+}
+
+/** The page an address in the workspace leads to. */
+function WorkspacePage({ segments: [tab, exampleId, ...rest] }: { segments: string[] }) {
+  if (rest.length > 0) return <NotInLibrary />;
+  if (tab === 'brief' && exampleId === undefined) return <BriefPage />;
+  if (!isPlatform(tab)) return <NotInLibrary />;
+  if (exampleId === undefined) return <Library platform={tab} />;
+  const example = findExample(tab, exampleId);
+  return example ? <ExamplePage key={example.id} example={example} /> : <NotInLibrary platform={tab} />;
 }

@@ -49,7 +49,7 @@ export function ExamplePage({ example }: { example: LibraryExample }) {
         <p className={styles.kicker}>
           [ {label} · {example.category} ]
         </p>
-        <h1 className={styles.title}>
+        <h1 className={styles.title} tabIndex={-1}>
           {example.name} <span className={styles.muted}>{example.kind}</span>
         </h1>
         <p className={styles.lead}>{example.description}</p>

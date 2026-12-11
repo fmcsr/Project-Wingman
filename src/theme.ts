@@ -4,7 +4,8 @@ export type Theme = 'light' | 'dark';
 
 /** The chosen theme is stored under this key; the inline script in index.html reads the same key. */
 const STORAGE_KEY = 'pw-theme';
-const THEME_COLOR: Record<Theme, string> = { light: '#fcfcfc', dark: '#141414' };
+/** The browser's toolbar color in each theme (`<meta name="theme-color">`); index.html's script uses the same values. */
+export const THEME_COLOR: Record<Theme, string> = { light: '#fcfcfc', dark: '#141414' };
 
 const systemDark = () => window.matchMedia('(prefers-color-scheme: dark)');
 

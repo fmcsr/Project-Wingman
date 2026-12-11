@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AddToBrief } from '../brief/AddToBrief';
 import { InspectSurface } from '../inspector/InspectSurface';
 import { InspectorLayerHost } from '../inspector/InspectorLayer';
@@ -36,17 +36,30 @@ export function Library({ platform }: { platform: Platform }) {
     (example) => (!category || example.category === category) && matchesQuery(example, query),
   );
   const elementCount = shown.reduce((sum, example) => sum + example.specs.length, 0);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const allRef = useRef<HTMLButtonElement>(null);
+
+  // The no-results message goes with either of its buttons, and the focus on it: focus moves to what changed
+  const searchAllCategories = () => {
+    setCategory(null);
+    allRef.current?.focus();
+  };
+  const clearSearch = () => {
+    setQuery('');
+    setCategory(null);
+    searchRef.current?.focus();
+  };
 
   return (
     <div className={`container ${styles.page}`}>
       <header className={styles.header}>
         <p className={styles.kicker}>[ Library ]</p>
-        <h1 className={styles.title}>
+        <h1 className={styles.title} tabIndex={-1}>
           Every element, <span className={styles.muted}>explained.</span>
         </h1>
         <p className={styles.lead}>
-          Patterns from the apps and sites you use every day. Hover anything to learn its name; click it for the
-          full explanation.
+          Patterns from the apps and sites you use every day. Hover anything to learn its name; click or tap it
+          for the full explanation.
         </p>
         <div className={styles.guide}>
           <InteractionGuide />
@@ -74,6 +87,7 @@ export function Library({ platform }: { platform: Platform }) {
           </svg>
           <span className="sr-only">Search the library</span>
           <input
+            ref={searchRef}
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -83,7 +97,13 @@ export function Library({ platform }: { platform: Platform }) {
       </div>
 
       <div className={styles.chips} role="group" aria-label="Category">
-        <button type="button" className={styles.chip} aria-pressed={category === null} onClick={() => setCategory(null)}>
+        <button
+          ref={allRef}
+          type="button"
+          className={styles.chip}
+          aria-pressed={category === null}
+          onClick={() => setCategory(null)}
+        >
           All
         </button>
         {categories.map((name) => (
@@ -108,18 +128,19 @@ export function Library({ platform }: { platform: Platform }) {
       {shown.length === 0 ? (
         <div className={styles.empty}>
           <p>
-            No {platform === 'elements' ? 'elements' : `${label.toLowerCase()} examples`} match “{query}”.
+            No {platform === 'elements' ? 'elements' : `${label.toLowerCase()} examples`}
+            {category && ` in ${category}`} match “{query}”.
           </p>
-          <button
-            type="button"
-            className={styles.chip}
-            onClick={() => {
-              setQuery('');
-              setCategory(null);
-            }}
-          >
-            Clear search
-          </button>
+          <div className={styles.emptyActions}>
+            {category && (
+              <button type="button" className={styles.chip} onClick={searchAllCategories}>
+                Search all categories
+              </button>
+            )}
+            <button type="button" className={styles.chip} onClick={clearSearch}>
+              Clear search
+            </button>
+          </div>
         </div>
       ) : platform === 'web' ? (
         <ul className={styles.webGrid}>

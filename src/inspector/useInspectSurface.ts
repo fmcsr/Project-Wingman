@@ -10,7 +10,8 @@ import { useReveal } from './Reveal';
 /**
  * closed  → preview : a short mouse dwell on an element, or keyboard focus
  * preview → pinned  : click, tap, Enter/Space, or a click on the preview balloon
- * pinned  → closed  : clicking the same element again, clicking empty space or outside, Esc
+ * pinned  → closed  : clicking the same element again, clicking empty space or outside, Esc, or focus leaving the
+ *                     example and its balloon (Tab goes from the example through the pinned balloon's buttons)
  */
 export type InspectMode = 'closed' | 'preview' | 'pinned';
 
@@ -25,6 +26,44 @@ function isShown(element: Element) {
   // Safari before 17.4 has no checkVisibility()
   if (typeof element.checkVisibility !== 'function') return element.getClientRects().length > 0;
   return element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+}
+
+/** Elements that can take focus with Tab; `isTabbable` leaves out the ones Tab skips. */
+const FOCUSABLE = [
+  'a[href]',
+  'area[href]',
+  'button',
+  'input',
+  'select',
+  'textarea',
+  'summary',
+  'iframe',
+  'audio[controls]',
+  'video[controls]',
+  '[contenteditable]',
+  '[tabindex]',
+].join(', ');
+
+/** Whether Tab stops at the element: it's in the tab order, not disabled or inert, and showing. */
+function isTabbable(element: HTMLElement) {
+  if (element.tabIndex < 0 || element.matches(':disabled') || element.closest('[inert]')) return false;
+  // Safari before 17.4 has no checkVisibility()
+  if (typeof element.checkVisibility !== 'function') return element.getClientRects().length > 0;
+  return element.checkVisibility({ visibilityProperty: true });
+}
+
+/** The elements inside `root` that Tab stops at, in page order. */
+export function tabbablesIn(root: ParentNode) {
+  return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(isTabbable);
+}
+
+/** The first element after `start` in page order, and outside it and `skip`, that Tab stops at. */
+export function nextTabbable(start: Element, skip: Element) {
+  for (const element of start.ownerDocument.querySelectorAll<HTMLElement>(FOCUSABLE)) {
+    const after = start.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING;
+    if (after && !start.contains(element) && !skip.contains(element) && isTabbable(element)) return element;
+  }
+  return null;
 }
 
 /**
@@ -76,19 +115,20 @@ export function useInspectSurface() {
     return element && surface.contains(element) ? element : null;
   };
 
+  /** Moves focus back to the example from its balloon, without opening the preview again. */
+  const returnFocus = useCallback(() => {
+    restoringFocus.current = true;
+    surfaceRef.current?.focus({ preventScroll: true });
+    restoringFocus.current = false;
+  }, []);
+
   const close = useCallback(
     (restoreFocus = false) => {
       clearTimers();
-      const surface = surfaceRef.current;
-      if (restoreFocus && surface && panelRef.current?.contains(document.activeElement)) {
-        // Don't reopen the preview while focus returns to the example
-        restoringFocus.current = true;
-        surface.focus({ preventScroll: true });
-        restoringFocus.current = false;
-      }
+      if (restoreFocus && panelRef.current?.contains(document.activeElement)) returnFocus();
       setMode('closed');
     },
-    [clearTimers],
+    [clearTimers, returnFocus],
   );
 
   const scheduleClose = () => {
@@ -206,6 +246,16 @@ export function useInspectSurface() {
           close();
         }
         break;
+      case 'Tab': {
+        // The balloon is drawn on a layer after everything its host holds (a whole grid, say), so Tab would pass it
+        // by: a pinned balloon's buttons come right after the example instead (and back, see the effect below)
+        const first = mode === 'pinned' && !event.shiftKey && panelRef.current && tabbablesIn(panelRef.current)[0];
+        if (first) {
+          event.preventDefault();
+          first.focus();
+        }
+        break;
+      }
     }
   };
 
@@ -234,8 +284,30 @@ export function useInspectSurface() {
     if (!open) return;
     let pendingTouchId: number | null = null;
 
+    // Tab order around a pinned balloon, as if it came right after the example: Shift+Tab from its first stop goes
+    // back to the example (the balloon stays), Tab from its last stop on to what follows the example
+    const onBalloonTab = (event: KeyboardEvent) => {
+      const panel = panelRef.current;
+      const surface = surfaceRef.current;
+      if (!panel || !surface || !(event.target instanceof Node) || !panel.contains(event.target)) return;
+      const stops = tabbablesIn(panel);
+      if (event.shiftKey) {
+        if (event.target !== panel && event.target !== stops[0]) return;
+        event.preventDefault();
+        returnFocus();
+        return;
+      }
+      if (event.target !== (stops.at(-1) ?? panel)) return;
+      // With nothing after the example, Tab leaves the page as usual
+      const next = nextTabbable(surface, panel);
+      if (!next) return;
+      event.preventDefault();
+      next.focus();
+    };
+
     const onDocumentKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') close(true);
+      if (event.key === 'Tab') onBalloonTab(event);
     };
     const onDocumentPointerDown = (event: PointerEvent) => {
       if (isInside(event.target)) return;
@@ -262,7 +334,7 @@ export function useInspectSurface() {
       document.removeEventListener('pointerup', onDocumentPointerUp);
       document.removeEventListener('pointercancel', onDocumentPointerCancel);
     };
-  }, [open, close, isInside]);
+  }, [open, close, isInside, returnFocus]);
 
   useEffect(() => clearTimers, [clearTimers]);
 
