@@ -28,10 +28,16 @@ function KeyboardIcon() {
   );
 }
 
-const ITEMS: { label: string; icon: () => ReactNode; text: ReactNode }[] = [
-  { label: 'Mouse', icon: MouseIcon, text: 'Hover to name it · Wait for a summary · Click for details' },
-  { label: 'Touch', icon: TouchIcon, text: 'Tap for details · Tap outside to close' },
+const ITEMS: { input: 'mouse' | 'touch' | 'keyboard'; label: string; icon: () => ReactNode; text: ReactNode }[] = [
   {
+    input: 'mouse',
+    label: 'Mouse',
+    icon: MouseIcon,
+    text: 'Hover to name it · Wait for a summary · Click for details',
+  },
+  { input: 'touch', label: 'Touch', icon: TouchIcon, text: 'Tap for details · Tap outside to close' },
+  {
+    input: 'keyboard',
     label: 'Keyboard',
     icon: KeyboardIcon,
     text: (
@@ -42,12 +48,15 @@ const ITEMS: { label: string; icon: () => ReactNode; text: ReactNode }[] = [
   },
 ];
 
-/** Short guide to the inputs the examples can be inspected with. */
+/**
+ * Short guide to the inputs the examples can be inspected with. A touch-only device, such as a phone, shows only the
+ * touch instructions (see the CSS).
+ */
 export function InteractionGuide() {
   return (
     <ul className={styles.guide} aria-label="Ways to explore">
-      {ITEMS.map(({ label, icon: Icon, text }) => (
-        <li key={label} className={styles.item}>
+      {ITEMS.map(({ input, label, icon: Icon, text }) => (
+        <li key={label} className={styles.item} data-input={input}>
           <Icon />
           <span>
             <strong>{label}</strong> {text}
