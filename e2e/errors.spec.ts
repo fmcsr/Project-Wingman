@@ -85,3 +85,13 @@ test.describe('a file that fails to download', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Every element');
   });
 });
+
+test("a saved session in a shape the app can't read counts as signed out", async ({ context, page }) => {
+  // As a later version of sign-in might save it: valid JSON, no name
+  await context.addInitScript(() => localStorage.setItem('pw-session', JSON.stringify({ email: 'ada@example.com' })));
+  await page.goto('/app/web');
+
+  await expect(page).toHaveURL(/\/sign-in\?next=\/app\/web$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back.');
+  expect(await page.evaluate(() => localStorage.getItem('pw-session'))).toBeNull();
+});
