@@ -57,7 +57,7 @@ export function SignUpPage() {
     <AuthLayout
       title="Sign up"
       heading="Create your account."
-      lead="Learn the names behind every interface. Free to start."
+      lead="Learn the names behind every interface. Free for everyone, always."
       footer={
         <>
           Already have an account? <Link href="/sign-in">Sign in</Link>
