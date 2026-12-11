@@ -99,6 +99,8 @@ productivity). Phones, watches and elements can be inspected right in the grid; 
 sheet”, “toast”). There's no auth backend yet: email and password sign-in only works with the development account below,
 and Google sign-in and sign-ups show a “not connected yet” message.
 
+Any other address shows a not-found page, and an example id the library doesn't have says so inside the workspace.
+
 Any element in the library can go into a brief: choose **Add to brief** in its pinned explanation or in the example's
 element list. The brief page (`/app/brief`) adds what you're building and a note per element, and turns it all into
 Markdown to copy or download: each element's look and behavior with the terms and values to use, followed by acceptance
@@ -113,7 +115,8 @@ Out of scope for now (later phases): a real auth backend (sign-ups open once it 
       their uses in `session.ts`, `SignInPage.tsx`, `Workspace.tsx` and the end-to-end tests' sign-in
       (`e2e/checks.ts`; search for `TODO(before launch)`). It only works in development builds, but it must not ship.
 - [ ] Connect a real auth provider for email and password, Google sign-in and sign-ups (`src/auth/session.ts`).
-- [ ] Configure the host to serve `index.html` for app routes (`/sign-in`, `/sign-up`, `/app`).
+- [ ] Configure the host to serve `index.html` for any path that isn't a file: the app routes (`/sign-in`, `/sign-up`,
+      `/app`) and every other address, which gets the app's not-found page (marked `noindex`).
 
 ## Getting started
 
@@ -187,6 +190,7 @@ src/
                support, footer
   auth/        Sign-in and sign-up pages, the session store (no backend yet) and the dev account
   workspace/   The signed-in area: the library's tabs, search and grids, and each example's page with its glossary
+  errors/      The not-found page
   brief/       The brief: its store (in localStorage), the Markdown writer, the Add to brief button and the brief page
   library/     The library: types, the registry, and one folder per example (mobile/<id>, web/<id>, watch/<id>,
                elements/<id>; elements share their photos in elements/photos/)

@@ -55,6 +55,17 @@ export function useDocumentTitle(title: string) {
   }, [title]);
 }
 
+/** Asks search engines to leave the page out while it's shown (a not-found page, say). */
+export function useNoIndex() {
+  useEffect(() => {
+    const meta = document.createElement('meta');
+    meta.name = 'robots';
+    meta.content = 'noindex';
+    document.head.append(meta);
+    return () => meta.remove();
+  }, []);
+}
+
 /** After moving to another page, starts at the top, or at the `#section` in the link. The first load is left to the browser. */
 export function useScrollOnNavigate(path: string) {
   const lastPath = useRef(path);
