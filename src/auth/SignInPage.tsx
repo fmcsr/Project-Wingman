@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { Link, navigate } from '../router';
 import { AuthLayout } from './AuthLayout';
 import { DevAccountNote } from './DevAccountNote';
-import { Divider, Field, FormStatus, GoogleButton, statusFrom, SubmitButton } from './FormParts';
+import { Divider, Field, FormStatus, GoogleButton, showFieldErrors, statusFrom, SubmitButton } from './FormParts';
 import type { FormStatusMessage } from './FormParts';
 import { signInWithGoogle, signInWithPassword } from './session';
 import styles from './AuthForm.module.css';
@@ -15,16 +15,15 @@ export function SignInPage() {
   const [status, setStatus] = useState<FormStatusMessage | null>(null);
   const [busy, setBusy] = useState<'password' | 'google' | null>(null);
 
-  const submit = async (event: FormEvent) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (busy) return;
-    const nextErrors = {
+    setStatus(null);
+    const valid = showFieldErrors(event.currentTarget, setErrors, {
       email: email.trim() ? undefined : 'Enter your email.',
       password: password ? undefined : 'Enter your password.',
-    };
-    setErrors(nextErrors);
-    setStatus(null);
-    if (nextErrors.email || nextErrors.password) return;
+    });
+    if (!valid) return;
     setBusy('password');
     try {
       await signInWithPassword(email, password);
@@ -92,7 +91,7 @@ export function SignInPage() {
           onChange={(event) => setPassword(event.target.value)}
           error={errors.password}
         />
-        {status && <FormStatus {...status} />}
+        <FormStatus status={status} />
         <SubmitButton busy={busy === 'password'} busyLabel="Signing in…">
           Sign in
         </SubmitButton>

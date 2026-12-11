@@ -98,6 +98,14 @@
   color: var(--color-danger);
 }
 
+/*
+ * The form-level message's live region (FormStatus). While it's empty it stays on the page, for screen readers, but
+ * out of the form's grid, so it adds no gap.
+ */
+.statusRegion:empty {
+  position: absolute;
+}
+
 /* Form-level message: neutral when something isn't available yet, red when the input was wrong */
 .status {
   padding: 10px 14px;

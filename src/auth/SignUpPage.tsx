@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, navigate } from '../router';
 import { AuthLayout } from './AuthLayout';
-import { Divider, Field, FormStatus, GoogleButton, statusFrom, SubmitButton } from './FormParts';
+import { Divider, Field, FormStatus, GoogleButton, showFieldErrors, statusFrom, SubmitButton } from './FormParts';
 import type { FormStatusMessage } from './FormParts';
 import { signInWithGoogle, signUp } from './session';
 import styles from './AuthForm.module.css';
@@ -20,17 +20,16 @@ export function SignUpPage() {
   const [status, setStatus] = useState<FormStatusMessage | null>(null);
   const [busy, setBusy] = useState<'form' | 'google' | null>(null);
 
-  const submit = async (event: FormEvent) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (busy) return;
-    const nextErrors: Errors = {
+    setStatus(null);
+    const valid = showFieldErrors(event.currentTarget, setErrors, {
       name: name.trim() ? undefined : 'Enter your name.',
       email: EMAIL_PATTERN.test(email.trim()) ? undefined : 'Enter a valid email address.',
       password: password.length >= MIN_PASSWORD_LENGTH ? undefined : `Use at least ${MIN_PASSWORD_LENGTH} characters.`,
-    };
-    setErrors(nextErrors);
-    setStatus(null);
-    if (nextErrors.name || nextErrors.email || nextErrors.password) return;
+    });
+    if (!valid) return;
     setBusy('form');
     try {
       await signUp({ name: name.trim(), email: email.trim(), password });
@@ -94,7 +93,7 @@ export function SignUpPage() {
           onChange={(event) => setPassword(event.target.value)}
           error={errors.password}
         />
-        {status && <FormStatus {...status} />}
+        <FormStatus status={status} />
         <SubmitButton busy={busy === 'form'} busyLabel="Creating your account…">
           Create account
         </SubmitButton>
