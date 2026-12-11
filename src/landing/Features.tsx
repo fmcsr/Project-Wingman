@@ -13,8 +13,7 @@ const FEATURES = [
   },
   {
     title: 'Prompts that land',
-    text: 'Turn a vague idea into a structured prompt: look, behavior, technical terms, and acceptance criteria.',
-    soon: true,
+    text: 'Add elements to a brief as you browse and get a structured prompt: look, behavior, technical terms, and acceptance criteria.',
   },
   {
     title: "Speak your engineers' language",
@@ -26,7 +25,12 @@ const FEATURES = [
   },
   {
     title: 'Made for AI coding tools',
-    text: 'Copy-ready briefs for Claude Code, Cursor, and whatever your team uses next.',
+    text: 'Copy the brief or download it as Markdown, ready for Claude Code, Cursor, and whatever your team uses next.',
+  },
+  // Not built yet: only what isn't there today is marked Soon
+  {
+    title: 'In your own words',
+    text: 'Describe what you want in plain words, like “the top menu with the blurry background”, and Claude will write the brief for you.',
     soon: true,
   },
 ];
