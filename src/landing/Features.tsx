@@ -5,7 +5,7 @@ import styles from './Features.module.css';
 const FEATURES = [
   {
     title: 'Name what you see',
-    text: "Hover any element to learn what it's really called — navbar, toast, skeleton loader — and why it looks that way.",
+    text: "Hover or tap any element to learn what it's really called — navbar, toast, skeleton loader — and why it looks that way.",
   },
   {
     title: 'Explained like a friend would',

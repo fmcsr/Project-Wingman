@@ -42,7 +42,7 @@ const TABS: Tab[] = [
     id: 'without',
     label: 'Without Wingman',
     description:
-      'What an AI coding tool builds from a vague prompt, next to the same product built from a Wingman brief that names every element. Drag the line on each example and hover either side to learn the names.',
+      'What an AI coding tool builds from a vague prompt, next to the same product built from a Wingman brief that names every element. Drag the line on each example, then hover or tap either side to learn the names.',
     more: {
       text: "There's a lot more inside: a library of mobile apps, websites and watch apps, every element explained.",
       href: WORKSPACE_HREF,

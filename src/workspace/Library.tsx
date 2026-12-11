@@ -58,8 +58,8 @@ export function Library({ platform }: { platform: Platform }) {
           Every element, <span className={styles.muted}>explained.</span>
         </h1>
         <p className={styles.lead}>
-          Patterns from the apps and sites you use every day. Hover anything to learn its name; click it for the
-          full explanation.
+          Patterns from the apps and sites you use every day. Hover anything to learn its name; click or tap it
+          for the full explanation.
         </p>
         <div className={styles.guide}>
           <InteractionGuide />
