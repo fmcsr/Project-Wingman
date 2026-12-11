@@ -319,8 +319,9 @@ function Item({ resolved, index, last, onRemove, removeRef }: ItemProps) {
           </button>
         </div>
       </div>
+      {/* Named after its element too, so tabbing from note to note tells them apart: "Note for Tab bar (optional)" */}
       <label htmlFor={noteId} className={styles.noteLabel}>
-        Note <span>optional</span>
+        Note<span className="sr-only"> for {spec.name}</span> <span className={styles.optional}>(optional)</span>
       </label>
       <textarea
         id={noteId}

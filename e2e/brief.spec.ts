@@ -64,6 +64,15 @@ test.describe('brief page', () => {
     await expect(page.getByRole('heading', { name: 'Your brief is empty' })).toBeFocused();
   });
 
+  test('names each note after its element', async ({ page, context }) => {
+    await saveBrief(context, { goal: '', items: [TAB_BAR, FAB, RING] });
+    await page.goto('/app/brief');
+
+    for (const name of ['Tab bar', 'Floating action button', 'Progress ring']) {
+      await expect(page.getByRole('textbox', { name: `Note for ${name} (optional)`, exact: true })).toBeVisible();
+    }
+  });
+
   test('says when a saved element is no longer in the library, moves past it and removes it', async ({
     page,
     context,
