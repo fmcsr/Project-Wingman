@@ -1,0 +1,50 @@
+.page {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* The workspace's header bar (Workspace.module.css) without its actions, which come in with the page */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+}
+
+.headerInner {
+  display: flex;
+  align-items: center;
+  height: 64px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Where the library's and the brief's [ LABEL ] goes; it waits a moment, so a quick load shows only the bar */
+.label {
+  padding-top: 56px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+  animation: appear 300ms ease-out 600ms both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 479px) {
+  .brandName {
+    display: none;
+  }
+}

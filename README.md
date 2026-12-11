@@ -99,7 +99,9 @@ productivity). Phones, watches and elements can be inspected right in the grid; 
 sheet”, “toast”). There's no auth backend yet: email and password sign-in only works with the development account below,
 and Google sign-in and sign-ups show a “not connected yet” message.
 
-Any other address shows a not-found page, and an example id the library doesn't have says so inside the workspace.
+Any other address shows a not-found page, and an example id the library doesn't have says so inside the workspace. A
+page or a demo that fails to load says what happened and offers Reload rather than leaving the page blank; after a
+deploy, the page first reloads itself once to pick up the new files.
 
 Any element in the library can go into a brief: choose **Add to brief** in its pinned explanation or in the example's
 element list. The brief page (`/app/brief`) adds what you're building and a note per element, and turns it all into
@@ -190,7 +192,7 @@ src/
                support, footer
   auth/        Sign-in and sign-up pages, the session store (no backend yet) and the dev account
   workspace/   The signed-in area: the library's tabs, search and grids, and each example's page with its glossary
-  errors/      The not-found page
+  errors/      Error boundaries, the reload after a deploy (loadErrors.ts), and the error and not-found pages
   brief/       The brief: its store (in localStorage), the Markdown writer, the Add to brief button and the brief page
   library/     The library: types, the registry, and one folder per example (mobile/<id>, web/<id>, watch/<id>,
                elements/<id>; elements share their photos in elements/photos/)
@@ -225,7 +227,8 @@ src/library/<mobile|web|watch|elements>/<id>/
 
 - **The demo loads when it's shown:** `index.ts` holds what the grid, search, the brief and the glossary read (names,
   categories, specs) and reaches the demo only through `lazyDemo`, so a page loads just the demos it shows (a tab its
-  own, an example's page one). Render a demo with `ExampleDemo`, which holds its place while it loads.
+  own, an example's page one). Render a demo with `ExampleDemo`, which holds its place while it loads and shows a note
+  with Reload there if it fails.
 
 - **The demo is a picture:** no real links, buttons or inputs (`<a>` without `href`, `<span>`), since it sits inside
   one focusable region. Colors are `light-dark()` pairs so it follows the theme. Anything that moves holds still while

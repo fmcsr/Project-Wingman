@@ -1,0 +1,34 @@
+/* Fills the demo's box (a phone or watch screen, a tile, a site preview) with the note in the middle */
+.failed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  padding: 16px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  color: var(--color-text-muted);
+  background: var(--color-surface-2);
+}
+
+/* A small gray pill, like the workspace header's Sign out */
+.reload {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+  background: var(--color-fill-secondary);
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+
+.reload:hover {
+  background: var(--color-fill-secondary-hover);
+}

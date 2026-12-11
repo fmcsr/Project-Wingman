@@ -10,13 +10,13 @@ type StatusMessageProps = {
   title: string;
   /** One sentence under the heading. */
   text: string;
-  /** Where to go from here: the home page, the library. */
+  /** Where to go from here: Reload, the home page, the library. */
   actions: ReactNode;
 };
 
 /**
- * A message in place of a page (not found, say), set like the top of one: a mono label, a large light heading and a
- * muted sentence, then the ways on.
+ * A message in place of a page (not found, didn't load), set like the top of one: a mono label, a large light heading
+ * and a muted sentence, then the ways on.
  */
 export function StatusMessage({ label, title, text, actions }: StatusMessageProps) {
   return (

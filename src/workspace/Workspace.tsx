@@ -3,6 +3,8 @@ import { signOut } from '../auth/session';
 import { BrandMark } from '../brand/BrandMark';
 import { BriefPage } from '../brief/BriefPage';
 import { useBriefItems } from '../brief/briefStore';
+import { ErrorBoundary } from '../errors/ErrorBoundary';
+import { PageError } from '../errors/PageError';
 import { ThemeToggle } from '../landing/ThemeToggle';
 import { findExample, isPlatform } from '../library';
 import { Link, navigate, Redirect } from '../router';
@@ -20,7 +22,7 @@ type WorkspaceProps = {
 /**
  * The signed-in area: the library at /app/mobile, /app/web, /app/watch and /app/elements, each example at
  * /app/<platform>/<id>, and the brief at /app/brief; /app opens the first tab. Any other address says it isn't in the
- * library.
+ * library, and a page that fails says so in its place, under the header.
  */
 export function Workspace({ user, segments }: WorkspaceProps) {
   const briefCount = useBriefItems().length;
@@ -74,7 +76,16 @@ export function Workspace({ user, segments }: WorkspaceProps) {
             </p>
           </div>
         )}
-        <WorkspacePage segments={segments} />
+        <ErrorBoundary
+          resetKey={page}
+          fallback={(error) => (
+            <div className="container">
+              <PageError error={error} />
+            </div>
+          )}
+        >
+          <WorkspacePage segments={segments} />
+        </ErrorBoundary>
       </main>
     </div>
   );
