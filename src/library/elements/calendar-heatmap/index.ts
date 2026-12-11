@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { CalendarHeatmap } from './CalendarHeatmap';
 import { calendarHeatmapSpecs } from './specs';
 
 export const calendarHeatmap: LibraryExample = {
@@ -12,6 +12,6 @@ export const calendarHeatmap: LibraryExample = {
   inspiredBy: ['GitHub contribution graph'],
   description:
     'A year of activity as a grid of days, one shade per level of a five-step scale, with month and weekday labels, a legend and a tooltip for the day under the pointer.',
-  Component: CalendarHeatmap,
+  Component: lazyDemo(() => import('./CalendarHeatmap'), 'CalendarHeatmap'),
   specs: calendarHeatmapSpecs,
 };

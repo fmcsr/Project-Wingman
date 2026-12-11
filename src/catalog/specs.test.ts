@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { LIBRARY } from '../library';
 import { acme, muse, orbit, stride, wave } from '../library/showcase';
-import { acmeSlopSpecs, museSlopSpecs, orbitSlopSpecs, showcaseSpecs, strideSlopSpecs, waveSlopSpecs } from '.';
+import { acmeSlopSpecs, museSlopSpecs, orbitSlopSpecs, strideSlopSpecs, waveSlopSpecs } from '.';
 import type { UiElementSpec } from '.';
+import { showcaseSpecs } from './showcase';
 
 /**
  * Every list of element descriptions: each library example's (elements included, which the landing page's gallery

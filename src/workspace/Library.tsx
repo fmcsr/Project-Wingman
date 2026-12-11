@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AddToBrief } from '../brief/AddToBrief';
 import { InspectSurface } from '../inspector/InspectSurface';
 import { InspectorLayerHost } from '../inspector/InspectorLayer';
-import { examplesFor, matchesQuery, PLATFORMS, platformLabel } from '../library';
+import { ExampleDemo, examplesFor, matchesQuery, PLATFORMS, platformLabel } from '../library';
 import type { Category, LibraryExample, Platform } from '../library';
 import { Link, useDocumentTitle } from '../router';
 import { FitPhone } from '../showcase/FitPhone';
@@ -159,7 +159,6 @@ export function Library({ platform }: { platform: Platform }) {
 
 /** A phone or a watch, inspectable in place. */
 function DeviceCard({ example }: { example: LibraryExample }) {
-  const { Component } = example;
   const Frame = example.platform === 'watch' ? FitWatch : FitPhone;
   return (
     <li className={styles.card}>
@@ -177,7 +176,7 @@ function DeviceCard({ example }: { example: LibraryExample }) {
           fill
           renderAction={(spec) => <AddToBrief example={example} specId={spec.id} tone="balloon" />}
         >
-          <Component />
+          <ExampleDemo example={example} />
         </InspectSurface>
       </Frame>
       <p className={styles.inspired}>Inspired by {example.inspiredBy.join(', ')}</p>
@@ -187,7 +186,6 @@ function DeviceCard({ example }: { example: LibraryExample }) {
 
 /** An element's tile in the bento grid, inspectable in place; its name opens the element's page. */
 function ElementCard({ example }: { example: LibraryExample }) {
-  const { Component } = example;
   return (
     <li className={tiles.tile} data-size={example.size}>
       <div className={tiles.picture}>
@@ -197,7 +195,7 @@ function ElementCard({ example }: { example: LibraryExample }) {
           fill
           renderAction={(spec) => <AddToBrief example={example} specId={spec.id} tone="balloon" />}
         >
-          <Component />
+          <ExampleDemo example={example} />
         </InspectSurface>
       </div>
       <div className={tiles.caption}>
@@ -215,7 +213,7 @@ function WebCard({ example }: { example: LibraryExample }) {
   return (
     <li className={styles.webCard}>
       <div className={styles.thumb}>
-        <SitePreview Component={example.Component} />
+        <SitePreview example={example} />
       </div>
       <div className={styles.meta}>
         <Link href={`/app/web/${example.id}`} className={`${styles.name} ${styles.cardLink}`}>

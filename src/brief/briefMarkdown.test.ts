@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import { describe, expect, it } from 'vitest';
 import type { UiElementSpec } from '../catalog';
 import type { LibraryExample } from '../library';
@@ -13,7 +14,7 @@ const example: LibraryExample = {
   inspiredBy: ['Linear'],
   description: 'A SaaS landing page.',
   url: 'acme.app',
-  Component: () => null,
+  Component: lazy(async () => ({ default: () => null })),
   specs: [],
 };
 

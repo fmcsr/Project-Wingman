@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { ContextMenu } from './ContextMenu';
 import { contextMenuSpecs } from './specs';
 
 export const contextMenu: LibraryExample = {
@@ -12,6 +12,6 @@ export const contextMenu: LibraryExample = {
   inspiredBy: ['macOS Finder', 'Figma', 'VS Code'],
   description:
     'A right-click on a file opens a menu at the pointer: icons, labels and shortcuts in groups, Share with its submenu, and Delete in red at the bottom.',
-  Component: ContextMenu,
+  Component: lazyDemo(() => import('./ContextMenu'), 'ContextMenu'),
   specs: contextMenuSpecs,
 };

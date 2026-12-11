@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { RangeSlider } from './RangeSlider';
 import { rangeSliderSpecs } from './specs';
 
 export const rangeSlider: LibraryExample = {
@@ -12,6 +12,6 @@ export const rangeSlider: LibraryExample = {
   inspiredBy: ['Airbnb', 'Booking.com'],
   description:
     'A price filter with two thumbs over a histogram of nightly prices: the bars between them in color, a tooltip with the price over the thumb being dragged, and Minimum and Maximum fields that follow.',
-  Component: RangeSlider,
+  Component: lazyDemo(() => import('./RangeSlider'), 'RangeSlider'),
   specs: rangeSliderSpecs,
 };

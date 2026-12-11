@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { AnimatedTabs } from './AnimatedTabs';
 import { animatedTabsSpecs } from './specs';
 
 export const animatedTabs: LibraryExample = {
@@ -12,6 +12,6 @@ export const animatedTabs: LibraryExample = {
   inspiredBy: ['Vercel', 'Linear', 'GitHub'],
   description:
     'A project page’s tab bar: a gray highlight follows the pointer from tab to tab, the underline slides over and fits itself to each new tab, and the page below crossfades.',
-  Component: AnimatedTabs,
+  Component: lazyDemo(() => import('./AnimatedTabs'), 'AnimatedTabs'),
   specs: animatedTabsSpecs,
 };

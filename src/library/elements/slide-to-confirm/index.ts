@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { SlideToConfirm } from './SlideToConfirm';
 import { slideToConfirmSpecs } from './specs';
 
 export const slideToConfirm: LibraryExample = {
@@ -12,6 +12,6 @@ export const slideToConfirm: LibraryExample = {
   inspiredBy: ['iPhone slide to unlock', 'Uber Driver'],
   description:
     "A transfer confirmed by sliding a thumb along a pill track: a light sweep runs across the label, the fill grows behind the thumb and the track turns green once it's sent.",
-  Component: SlideToConfirm,
+  Component: lazyDemo(() => import('./SlideToConfirm'), 'SlideToConfirm'),
   specs: slideToConfirmSpecs,
 };

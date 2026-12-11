@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { RadarChart } from './RadarChart';
 import { radarChartSpecs } from './specs';
 
 export const radarChart: LibraryExample = {
@@ -12,6 +12,6 @@ export const radarChart: LibraryExample = {
   inspiredBy: ['FIFA player ratings', 'Strava'],
   description:
     'Two products rated on six axes, speed to features: a translucent polygon for each over hexagonal grid rings, with a legend, the scores at the corners of the one in focus and a tooltip comparing an axis.',
-  Component: RadarChart,
+  Component: lazyDemo(() => import('./RadarChart'), 'RadarChart'),
   specs: radarChartSpecs,
 };

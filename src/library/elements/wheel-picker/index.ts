@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { WheelPicker } from './WheelPicker';
 import { wheelPickerSpecs } from './specs';
 
 export const wheelPicker: LibraryExample = {
@@ -12,6 +12,6 @@ export const wheelPicker: LibraryExample = {
   inspiredBy: ['iOS Clock'],
   description:
     "The alarm sheet's time picker: hours, minutes and AM/PM on wheels that curve away from a gray selection band, flicked and settling into place.",
-  Component: WheelPicker,
+  Component: lazyDemo(() => import('./WheelPicker'), 'WheelPicker'),
   specs: wheelPickerSpecs,
 };

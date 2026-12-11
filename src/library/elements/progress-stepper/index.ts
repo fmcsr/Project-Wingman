@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { ProgressStepper } from './ProgressStepper';
 import { progressStepperSpecs } from './specs';
 
 export const progressStepper: LibraryExample = {
@@ -12,6 +12,6 @@ export const progressStepper: LibraryExample = {
   inspiredBy: ['Stripe', 'Shopify'],
   description:
     'Four onboarding steps in a row, numbered circles joined by lines: Continue checks a step off, fills the line and moves the ring to the next, as the form below slides on.',
-  Component: ProgressStepper,
+  Component: lazyDemo(() => import('./ProgressStepper'), 'ProgressStepper'),
   specs: progressStepperSpecs,
 };

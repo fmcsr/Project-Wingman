@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { SkeletonScreen } from './SkeletonScreen';
 import { skeletonScreenSpecs } from './specs';
 
 export const skeletonScreen: LibraryExample = {
@@ -12,6 +12,6 @@ export const skeletonScreen: LibraryExample = {
   inspiredBy: ['Instagram', 'LinkedIn'],
   description:
     "Gray shapes where an activity feed's avatars, text and photos will go, a shimmer sweeping across them, then each row replaced by its content without a jump.",
-  Component: SkeletonScreen,
+  Component: lazyDemo(() => import('./SkeletonScreen'), 'SkeletonScreen'),
   specs: skeletonScreenSpecs,
 };

@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { CollapsibleSidebar } from './CollapsibleSidebar';
 import { collapsibleSidebarSpecs } from './specs';
 
 export const collapsibleSidebar: LibraryExample = {
@@ -12,6 +12,6 @@ export const collapsibleSidebar: LibraryExample = {
   inspiredBy: ['Linear', 'Notion', 'Slack'],
   description:
     'An issue tracker’s sidebar with its workspace switcher, counts and a Favorites section that folds; the sidebar collapses into an icon rail with tooltips while the list widens into the room.',
-  Component: CollapsibleSidebar,
+  Component: lazyDemo(() => import('./CollapsibleSidebar'), 'CollapsibleSidebar'),
   specs: collapsibleSidebarSpecs,
 };

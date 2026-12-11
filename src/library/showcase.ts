@@ -1,10 +1,6 @@
-import { showcaseSpecs } from '../catalog';
 import type { UiElementSpec } from '../catalog';
-import { AcmeSite } from '../demos/AcmeSite';
-import { MuseApp } from '../demos/MuseApp';
-import { OrbitDashboard } from '../demos/OrbitDashboard';
-import { StrideApp } from '../demos/StrideApp';
-import { WaveApp } from '../demos/WaveApp';
+import { showcaseSpecs } from '../catalog/showcase';
+import { lazyDemo } from './lazyDemo';
 import type { LibraryExample } from './types';
 
 /** The original examples share one catalog; each gets exactly the elements it shows, in the order they appear. */
@@ -26,7 +22,7 @@ export const wave: LibraryExample = {
   inspiredBy: ['Streaks', 'Gentler Streak', 'Apple Fitness'],
   description:
     "A habit tracker's Today screen: a Day/Week segmented control, a summary card with a segmented progress ring, streak counts, habit rows with week dots and round check buttons, and a floating glass tab bar beside an add button.",
-  Component: WaveApp,
+  Component: lazyDemo(() => import('../demos/WaveApp'), 'WaveApp'),
   specs: pick(
     'status-bar',
     'large-title',
@@ -55,7 +51,7 @@ export const muse: LibraryExample = {
   inspiredBy: ['ChatGPT', 'Claude', 'Perplexity'],
   description:
     'An AI chat mid-conversation: Liquid Glass buttons and a model menu up top, a sent bubble, then a formatted answer with a reasoning line, a citation, a table and a checklist, message actions, follow-up chips and a composer with a voice button.',
-  Component: MuseApp,
+  Component: lazyDemo(() => import('../demos/MuseApp'), 'MuseApp'),
   specs: pick(
     'status-bar',
     'liquid-glass-navbar',
@@ -85,7 +81,7 @@ export const stride: LibraryExample = {
   inspiredBy: ['Nike'],
   description:
     'A sneaker product page: a navigation bar, a full-width photo on a gray backdrop with a badge and page dots, a sale price, photo color swatches, a size grid with sold-out sizes, and stacked Add to Bag and Favorite pill buttons.',
-  Component: StrideApp,
+  Component: lazyDemo(() => import('../demos/StrideApp'), 'StrideApp'),
   specs: pick(
     'status-bar',
     'navigation-bar',
@@ -116,7 +112,7 @@ export const acme: LibraryExample = {
   description:
     'A SaaS landing page: a frosted sticky navbar, a hero with a product screenshot, a logo cloud, feature cards and a CTA banner.',
   url: 'acme.app',
-  Component: AcmeSite,
+  Component: lazyDemo(() => import('../demos/AcmeSite'), 'AcmeSite'),
   specs: pick(
     'navbar',
     'logo',
@@ -144,7 +140,7 @@ export const orbit: LibraryExample = {
   description:
     'A revenue dashboard mid-launch: a workspace switcher, a date range with a compare switch, KPI cards with sparklines, an annotated chart with a hover tooltip, bar-list breakdowns and a payments table.',
   url: 'app.orbit.io',
-  Component: OrbitDashboard,
+  Component: lazyDemo(() => import('../demos/OrbitDashboard'), 'OrbitDashboard'),
   specs: pick(
     'sidebar',
     'workspace-switcher',

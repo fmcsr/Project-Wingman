@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { DocsSite } from './DocsSite';
 import { docsSpecs } from './specs';
 
 export const docs: LibraryExample = {
@@ -12,6 +12,6 @@ export const docs: LibraryExample = {
   description:
     'A documentation page: a docs tree with collapsible groups, breadcrumbs, callouts, tabbed install commands, a code block with a highlighted line, a props table and an “On this page” list that follows your scroll.',
   url: 'docs.forge.dev',
-  Component: DocsSite,
+  Component: lazyDemo(() => import('./DocsSite'), 'DocsSite'),
   specs: docsSpecs,
 };

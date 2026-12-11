@@ -205,8 +205,13 @@ src/library/<mobile|web|watch|elements>/<id>/
   <Name>.tsx         the demo (a named export)
   <Name>.module.css  its styles
   specs.ts           a UiElementSpec for every data-inspect id the demo uses
-  index.ts           export const <id>: LibraryExample = { id, platform, name, kind, category, inspiredBy, … }
+  index.ts           export const <id>: LibraryExample = { id, platform, name, kind, category, inspiredBy, …,
+                       Component: lazyDemo(() => import('./<Name>'), '<Name>'), specs }
 ```
+
+- **The demo loads when it's shown:** `index.ts` holds what the grid, search, the brief and the glossary read (names,
+  categories, specs) and reaches the demo only through `lazyDemo`, so a page loads just the demos it shows (a tab its
+  own, an example's page one). Render a demo with `ExampleDemo`, which holds its place while it loads.
 
 - **The demo is a picture:** no real links, buttons or inputs (`<a>` without `href`, `<span>`), since it sits inside
   one focusable region. Colors are `light-dark()` pairs so it follows the theme. Anything that moves holds still while

@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { DynamicIsland } from './DynamicIsland';
 import { dynamicIslandSpecs } from './specs';
 
 export const dynamicIsland: LibraryExample = {
@@ -12,6 +12,6 @@ export const dynamicIsland: LibraryExample = {
   inspiredBy: ['iPhone Dynamic Island', 'Uber'],
   description:
     "The pill around the iPhone's front camera hosting a ride's Live Activity: compact, with the car and the minutes to pickup on either side of the camera, then expanded with the driver, the plate and the route.",
-  Component: DynamicIsland,
+  Component: lazyDemo(() => import('./DynamicIsland'), 'DynamicIsland'),
   specs: dynamicIslandSpecs,
 };

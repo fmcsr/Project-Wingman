@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { FileDropzone } from './FileDropzone';
 import { fileDropzoneSpecs } from './specs';
 
 export const fileDropzone: LibraryExample = {
@@ -12,6 +12,6 @@ export const fileDropzone: LibraryExample = {
   inspiredBy: ['Dropbox', 'Google Drive', 'Linear'],
   description:
     'A dashed drop area beside the list of uploads: a dragged file lights the zone up, a dropped one gets a row whose progress bar and size count up to a check, and a file over the limit is turned away with the reason.',
-  Component: FileDropzone,
+  Component: lazyDemo(() => import('./FileDropzone'), 'FileDropzone'),
   specs: fileDropzoneSpecs,
 };

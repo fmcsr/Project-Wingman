@@ -1,8 +1,3 @@
-import { assistant } from './assistant';
-import { commerce } from './commerce';
-import { dashboard } from './dashboard';
-import { marketing } from './marketing';
-import { mobile } from './mobile';
 import type { ThemedValue, UiElementSpec } from './types';
 
 /** An example's element descriptions, keyed by `data-inspect` id. */
@@ -11,12 +6,6 @@ export type Catalog = Record<string, UiElementSpec>;
 export function catalogOf(specs: readonly UiElementSpec[]): Catalog {
   return Object.fromEntries(specs.map((spec) => [spec.id, spec]));
 }
-
-/**
- * Elements of the five original examples (Acme, Orbit, Wave, Muse, Stride). They share one list because they
- * reuse each other's elements (avatar, nav link, icon button). Newer examples bring their own list.
- */
-export const showcaseSpecs: UiElementSpec[] = [...marketing, ...dashboard, ...mobile, ...assistant, ...commerce];
 
 /** Returns the explanation for a `data-inspect` id; warns in development if the example's catalog lacks it. */
 export function getSpec(catalog: Catalog, id: string | undefined): UiElementSpec | undefined {

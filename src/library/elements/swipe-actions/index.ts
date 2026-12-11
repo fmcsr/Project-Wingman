@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { SwipeActions } from './SwipeActions';
 import { swipeActionsSpecs } from './specs';
 
 export const swipeActions: LibraryExample = {
@@ -12,6 +12,6 @@ export const swipeActions: LibraryExample = {
   inspiredBy: ['iOS Mail'],
   description:
     'Mail rows that slide aside to reveal actions: More, Flag and Trash on the trailing side, Unread on the leading side, and a full swipe that deletes.',
-  Component: SwipeActions,
+  Component: lazyDemo(() => import('./SwipeActions'), 'SwipeActions'),
   specs: swipeActionsSpecs,
 };

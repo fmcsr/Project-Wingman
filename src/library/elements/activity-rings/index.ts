@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { ActivityRings } from './ActivityRings';
 import { activityRingsSpecs } from './specs';
 
 export const activityRings: LibraryExample = {
@@ -12,6 +12,6 @@ export const activityRings: LibraryExample = {
   inspiredBy: ['Apple Fitness'],
   description:
     'Move, Exercise and Stand as three concentric rings on the Fitness summary card, each over a dark track, with the ring past its goal casting a shadow where it overlaps itself.',
-  Component: ActivityRings,
+  Component: lazyDemo(() => import('./ActivityRings'), 'ActivityRings'),
   specs: activityRingsSpecs,
 };

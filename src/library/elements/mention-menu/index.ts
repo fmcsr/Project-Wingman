@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { MentionMenu } from './MentionMenu';
 import { mentionMenuSpecs } from './specs';
 
 export const mentionMenu: LibraryExample = {
@@ -12,6 +12,6 @@ export const mentionMenu: LibraryExample = {
   inspiredBy: ['Slack', 'Linear', 'Notion'],
   description:
     'Typing @ in a message opens a list of people that narrows as you type; the highlighted one goes in as a mention chip.',
-  Component: MentionMenu,
+  Component: lazyDemo(() => import('./MentionMenu'), 'MentionMenu'),
   specs: mentionMenuSpecs,
 };
