@@ -17,13 +17,15 @@ const heading = (page: Page) => page.getByRole('heading', { level: 1 });
 test.use({ reducedMotion: 'reduce' });
 
 test.describe('a page asked for before signing in', () => {
-  test('opens once the visitor has signed in', async ({ page }) => {
+  test('opens once the visitor has signed in, with focus on its heading', async ({ page }) => {
     await page.goto('/app/web/ledger');
     await expect(page).toHaveURL(/\/sign-in\?next=\/app\/web\/ledger$/);
 
     await signInWithForm(page);
     await expect(page).toHaveURL(/\/app\/web\/ledger$/);
     await expect(heading(page)).toContainText('Ledger');
+    // The sign-in button went with the sign-in page, so focus starts over at the new page
+    await expect(heading(page)).toBeFocused();
   });
 
   test("stays on the links between sign-in and sign-up, from the landing page's Explore all elements", async ({
@@ -103,5 +105,45 @@ test.describe('an address with nothing behind it', () => {
       await page.goto('/app');
       await expect(page).toHaveURL(/\/app\/mobile$/);
     });
+  });
+});
+
+test.describe('focus, on moving to another page', () => {
+  test.beforeEach(async ({ context }) => {
+    await signIn(context);
+  });
+
+  test('is left to the browser on the first load', async ({ page }) => {
+    await page.goto('/app/mobile');
+    await expect(heading(page)).toBeVisible();
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  });
+
+  test("goes to the example's heading after Enter on a library card", async ({ page }) => {
+    await page.goto('/app/mobile');
+    await page.getByRole('link', { name: 'Munch', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/app\/mobile\/munch$/);
+    await expect(heading(page)).toContainText('Munch');
+    await expect(heading(page)).toBeFocused();
+  });
+
+  test("goes to the next example's heading after Enter on the pager's Next link", async ({ page }) => {
+    await page.goto('/app/mobile/munch');
+    await page.getByRole('navigation', { name: 'More examples' }).getByRole('link', { name: /^Next/ }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page).not.toHaveURL(/\/munch$/);
+    await expect(heading(page)).not.toContainText('Munch');
+    await expect(heading(page)).toBeFocused();
+  });
+
+  test('stays on a link that stays, like the tab just opened', async ({ page }) => {
+    await page.goto('/app/mobile');
+    const web = page.getByRole('navigation', { name: 'Platform' }).getByRole('link', { name: /^Web/ });
+    await web.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/app\/web$/);
+    await expect(web).toHaveAttribute('aria-current', 'page');
+    await expect(web).toBeFocused();
   });
 });

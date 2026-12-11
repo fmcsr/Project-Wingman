@@ -39,7 +39,7 @@ export function BriefPage() {
     <div className={`container ${styles.page}`}>
       <header className={styles.header}>
         <p className={styles.kicker}>[ Brief ]</p>
-        <h1 className={styles.title}>
+        <h1 className={styles.title} tabIndex={-1}>
           Your brief <span className={styles.muted}>for AI coding tools</span>
         </h1>
         <p className={styles.lead}>

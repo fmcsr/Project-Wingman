@@ -7,7 +7,7 @@ import { ErrorBoundary } from './errors/ErrorBoundary';
 import { NotFoundPage } from './errors/NotFoundPage';
 import { ErrorPage } from './errors/PageError';
 import { LandingPage } from './landing/LandingPage';
-import { Redirect, usePath, useScrollOnNavigate } from './router';
+import { Redirect, useFocusOnNavigate, usePath, useScrollOnNavigate } from './router';
 import { WorkspaceLoading } from './workspace/WorkspaceLoading';
 
 // The signed-in area carries the whole library, so it loads separately and the landing page stays light
@@ -21,6 +21,7 @@ const Workspace = lazy(() => import('./workspace/Workspace').then((module) => ({
 export function App() {
   const path = usePath();
   useScrollOnNavigate(path);
+  useFocusOnNavigate(path);
   const segments = path.split('/').filter(Boolean);
 
   return (

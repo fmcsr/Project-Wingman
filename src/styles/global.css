@@ -44,6 +44,11 @@ kbd {
   outline-offset: 2px;
 }
 
+/* A page's heading takes focus when the page opens (router.tsx), for screen readers; it isn't a control to ring */
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+
 /* Page width and side padding; every section shares the same alignment */
 .container {
   width: 100%;

@@ -54,7 +54,7 @@ export function Library({ platform }: { platform: Platform }) {
     <div className={`container ${styles.page}`}>
       <header className={styles.header}>
         <p className={styles.kicker}>[ Library ]</p>
-        <h1 className={styles.title}>
+        <h1 className={styles.title} tabIndex={-1}>
           Every element, <span className={styles.muted}>explained.</span>
         </h1>
         <p className={styles.lead}>

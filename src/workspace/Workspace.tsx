@@ -7,7 +7,7 @@ import { ErrorBoundary } from '../errors/ErrorBoundary';
 import { PageError } from '../errors/PageError';
 import { ThemeToggle } from '../landing/ThemeToggle';
 import { findExample, isPlatform } from '../library';
-import { Link, navigate, Redirect } from '../router';
+import { Link, navigate, Redirect, useFocusOnNavigate } from '../router';
 import { ExamplePage } from './ExamplePage';
 import { Library } from './Library';
 import { NotInLibrary } from './NotInLibrary';
@@ -27,6 +27,8 @@ type WorkspaceProps = {
 export function Workspace({ user, segments }: WorkspaceProps) {
   const briefCount = useBriefItems().length;
   const page = segments.join('/');
+  // App does this too, but when the workspace's code is still loading as the address changes, the page isn't there yet
+  useFocusOnNavigate(page);
   if (segments.length === 0) return <Redirect to="/app/mobile" />;
 
   const leave = () => {

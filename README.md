@@ -208,7 +208,7 @@ src/
                the watch, and the elements' bento grid (TileGrid.module.css)
   brand/       Logo and the hero's animated line art (with the shooting star)
   styles/      Design tokens (light-dark) and global styles
-  router.tsx   A tiny client-side router: current path, links, redirects, page titles
+  router.tsx   A tiny client-side router: current path, links, redirects, page titles, focus on moving to a page
   theme.ts     Light/dark theme: read, set, subscribe to changes
 e2e/           End-to-end checks (Playwright); unit tests sit next to the code as *.test.ts
 docs/

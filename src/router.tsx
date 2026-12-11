@@ -78,3 +78,31 @@ export function useScrollOnNavigate(path: string) {
     else window.scrollTo({ top: 0, behavior: 'instant' });
   }, [path]);
 }
+
+// The first load lasts until the visitor presses a key or a pointer. (`navigator.userActivation` can't tell: Chromium
+// may count the page as activated before anything is pressed.)
+let interacted = false;
+if (typeof window !== 'undefined') {
+  for (const type of ['keydown', 'pointerdown']) {
+    window.addEventListener(type, () => (interacted = true), { capture: true, once: true });
+  }
+}
+
+/**
+ * When `page` changes, moves focus to the page's heading (`<h1 tabIndex={-1}>` in `<main>`) if the focused element left
+ * with the old page, so the next Tab starts at the top of the new one and screen readers announce it. An element that
+ * stays, like the library's tabs or the header's links, keeps focus. The first load is left to the browser: focus only
+ * moves once the visitor has pressed a key or a pointer.
+ *
+ * App runs it for every path. The workspace and the page-sized messages run it too, as they can show up after the
+ * address changes: once the workspace's code is in, or when something fails.
+ */
+export function useFocusOnNavigate(page: string) {
+  useEffect(() => {
+    if (!interacted) return;
+    const focused = document.activeElement;
+    if (focused && focused !== document.body) return;
+    // preventScroll leaves the scroll position to useScrollOnNavigate
+    document.querySelector<HTMLElement>('main h1[tabindex="-1"]')?.focus({ preventScroll: true });
+  }, [page]);
+}
