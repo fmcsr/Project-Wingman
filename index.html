@@ -12,10 +12,17 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Project Wingman · The PM's best friend for design</title>
     <script>
-      // Apply the chosen theme before the first paint; otherwise the page flashes in the wrong theme
+      // Apply the chosen theme before the first paint; otherwise the page flashes in the wrong theme. The browser's
+      // toolbar takes its color too, as the theme toggle sets it (THEME_COLOR in src/theme.ts)
       try {
         var theme = localStorage.getItem('pw-theme');
-        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.dataset.theme = theme;
+          var color = theme === 'dark' ? '#141414' : '#fcfcfc';
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+            meta.setAttribute('content', color);
+          });
+        }
       } catch (error) {}
     </script>
   </head>
