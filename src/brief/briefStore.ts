@@ -83,20 +83,23 @@ export function itemKey(ref: ElementRef) {
 }
 
 /**
+ * The item with its example and description, or null if either is no longer in the library (renamed in a later
+ * version).
+ */
+function resolve(item: BriefItem): ResolvedItem | null {
+  const example = findExample(item.platform, item.exampleId);
+  const spec = example?.specs.find((candidate) => candidate.id === item.specId);
+  return example && spec ? { key: itemKey(item), item, example, spec } : null;
+}
+
+/**
  * The brief's items with their examples and descriptions. Items whose example or element no longer exists
- * (renamed in a later version) are left out.
+ * (renamed in a later version) are left out, but stay saved until `removeMissingFromBrief`: the brief page says how
+ * many there are.
  */
 export function useBriefItems() {
   const { items } = useBrief();
-  return useMemo(
-    () =>
-      items.flatMap((item): ResolvedItem[] => {
-        const example = findExample(item.platform, item.exampleId);
-        const spec = example?.specs.find((candidate) => candidate.id === item.specId);
-        return example && spec ? [{ key: itemKey(item), item, example, spec }] : [];
-      }),
-    [items],
-  );
+  return useMemo(() => items.flatMap((item) => resolve(item) ?? []), [items]);
 }
 
 export function isInBrief(brief: Brief, ref: ElementRef) {
@@ -118,12 +121,22 @@ export function removeFromBrief(key: string) {
   setBrief({ ...current, items: current.items.filter((item) => itemKey(item) !== key) });
 }
 
-/** Moves an item one place up (-1) or down (1). */
+/** Takes out the items whose example or element is no longer in the library; the others keep their order. */
+export function removeMissingFromBrief() {
+  setBrief({ ...current, items: current.items.filter((item) => resolve(item) !== null) });
+}
+
+/**
+ * Moves an item one place up (-1) or down (1) in the brief as it's shown: it swaps places with the nearest item that's
+ * still in the library, so items left out in between stay where they are.
+ */
 export function moveInBrief(key: string, offset: -1 | 1) {
   const items = [...current.items];
   const from = items.findIndex((item) => itemKey(item) === key);
-  const to = from + offset;
-  if (from < 0 || to < 0 || to >= items.length) return;
+  if (from < 0) return;
+  let to = from + offset;
+  while (to >= 0 && to < items.length && !resolve(items[to])) to += offset;
+  if (to < 0 || to >= items.length) return;
   [items[from], items[to]] = [items[to], items[from]];
   setBrief({ ...current, items });
 }

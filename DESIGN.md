@@ -96,7 +96,7 @@ Older library demos use `useInspectActivity()`, which holds the whole example: C
   - The goal, then one instruction: match the look and behavior, and use the project's own components and design tokens where they exist.
   - Each element: name, HTML tag, variant, summary, what people also call it, then its Look and Behavior terms with the example's values. A color that differs by theme gives both values. The user's note follows.
   - Acceptance criteria: each behavior, each note, and a line on light and dark mode when colors differ.
-- **Storage:** The brief lives in `localStorage` (`pw-brief`) and follows along in other tabs. Items point at an element of an example rather than copying it, so descriptions stay current; items whose element no longer exists drop out. It moves to the account once there's a backend.
+- **Storage:** The brief lives in `localStorage` (`pw-brief`) and follows along in other tabs. Items point at an element of an example rather than copying it, so descriptions stay current; items whose element no longer exists drop out, and the page says how many with a button that removes them from storage. It moves to the account once there's a backend.
 
 ## Sign-in and sign-up
 

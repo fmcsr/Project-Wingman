@@ -8,6 +8,7 @@ import {
   clearBrief,
   moveInBrief,
   removeFromBrief,
+  removeMissingFromBrief,
   setBriefGoal,
   setBriefNote,
   useBrief,
@@ -22,10 +23,13 @@ import styles from './BriefPage.module.css';
  */
 export function BriefPage() {
   useDocumentTitle('Brief · Project Wingman');
-  const { goal } = useBrief();
+  const { goal, items: saved } = useBrief();
   const items = useBriefItems();
   const markdown = useMemo(() => briefToMarkdown(goal, items), [goal, items]);
   const emptyTitle = useRef<HTMLHeadingElement>(null);
+  const elementsTitle = useRef<HTMLHeadingElement>(null);
+  // Saved items whose example or element is no longer in the library are left out of the list and the Markdown
+  const missing = saved.length - items.length;
 
   return (
     <div className={`container ${styles.page}`}>
@@ -40,17 +44,62 @@ export function BriefPage() {
         </p>
       </header>
 
+      {missing > 0 && (
+        <MissingNotice
+          count={missing}
+          onRemoved={() => (items.length > 0 ? elementsTitle.current : emptyTitle.current)?.focus()}
+        />
+      )}
+
       {items.length === 0 ? (
         <EmptyState titleRef={emptyTitle} />
       ) : (
         <div className={styles.layout}>
           <div className={styles.editor}>
             <GoalField goal={goal} />
-            <ItemList items={items} onEmptied={() => emptyTitle.current?.focus()} />
+            <ItemList items={items} titleRef={elementsTitle} onEmptied={() => emptyTitle.current?.focus()} />
           </div>
           <Preview markdown={markdown} />
         </div>
       )}
+    </div>
+  );
+}
+
+type MissingNoticeProps = {
+  count: number;
+  /** Called once they're removed and the notice is gone. */
+  onRemoved: () => void;
+};
+
+/**
+ * Says how many saved elements are left out because their example or element is no longer in the library (renamed
+ * in a later version), and removes them from the saved brief.
+ */
+function MissingNotice({ count, onRemoved }: MissingNoticeProps) {
+  const textId = useId();
+  const one = count === 1;
+
+  // The notice goes, the focused button with it, so focus moves on to the elements or the empty state
+  const remove = () => {
+    flushSync(() => removeMissingFromBrief());
+    onRemoved();
+  };
+
+  return (
+    <div className={styles.notice}>
+      <p id={textId}>
+        {one ? 'An element you added is' : `${count} elements you added are`} no longer in the library, so{' '}
+        {one ? "it's" : "they're"} left out of the brief.
+      </p>
+      <button
+        type="button"
+        className={`${styles.textButton} ${styles.strong}`}
+        onClick={remove}
+        aria-describedby={textId}
+      >
+        Remove {one ? 'it' : 'them'}
+      </button>
     </div>
   );
 }
@@ -106,11 +155,13 @@ function GoalField({ goal }: { goal: string }) {
 
 type ItemListProps = {
   items: ResolvedItem[];
+  /** The list's heading, which takes focus when the elements left out above it are removed. */
+  titleRef: Ref<HTMLHeadingElement>;
   /** Called once the last element is gone, removed or cleared, and the empty state shows. */
   onEmptied: () => void;
 };
 
-function ItemList({ items, onEmptied }: ItemListProps) {
+function ItemList({ items, titleRef, onEmptied }: ItemListProps) {
   const [confirming, setConfirming] = useState(false);
   const clearRef = useRef<HTMLButtonElement>(null);
   const removeButtons = useRef(new Map<string, HTMLButtonElement>());
@@ -140,7 +191,7 @@ function ItemList({ items, onEmptied }: ItemListProps) {
   return (
     <section aria-labelledby="brief-elements">
       <div className={styles.listHead}>
-        <h2 id="brief-elements" className={styles.sectionTitle}>
+        <h2 ref={titleRef} id="brief-elements" className={styles.sectionTitle} tabIndex={-1}>
           Elements <span className={styles.count}>{items.length}</span>
         </h2>
         {confirming ? (

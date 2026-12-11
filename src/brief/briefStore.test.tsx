@@ -7,8 +7,12 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 type Store = typeof import('./briefStore');
 
 const KEY = 'pw-brief';
-/** An element that exists: Wave's progress ring (Wave is one of the landing page's examples). */
+/** Elements that exist: Wave's progress ring, tab bar and floating action button (Wave is on the landing page). */
 const RING = { platform: 'mobile', exampleId: 'wave', specId: 'progress-ring', note: '' } as const;
+const TAB_BAR = { ...RING, specId: 'tab-bar' } as const;
+const FAB = { ...RING, specId: 'fab' } as const;
+/** An element whose example is still there but which isn't, as after a rename. */
+const GONE = { ...RING, specId: 'retired-element' } as const;
 
 beforeAll(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -30,6 +34,11 @@ async function loadStore(saved?: string): Promise<Store> {
   if (saved !== undefined) localStorage.setItem(KEY, saved);
   vi.resetModules();
   return import('./briefStore');
+}
+
+/** The brief as saved in localStorage. */
+function saved() {
+  return JSON.parse(localStorage.getItem(KEY) ?? 'null');
 }
 
 /** What the store's hooks return, read from a component rendered once. */
@@ -89,9 +98,35 @@ describe('brief store', () => {
   it('saves what is added and taken out', async () => {
     const store = await loadStore();
     store.toggleInBrief(RING);
-    expect(JSON.parse(localStorage.getItem(KEY) ?? 'null')).toEqual({ goal: '', items: [RING] });
+    expect(saved()).toEqual({ goal: '', items: [RING] });
 
     store.toggleInBrief(RING);
-    expect(JSON.parse(localStorage.getItem(KEY) ?? 'null')).toEqual({ goal: '', items: [] });
+    expect(saved()).toEqual({ goal: '', items: [] });
+  });
+
+  it('moves an item past the ones left out, which keep their places', async () => {
+    const store = await loadStore(JSON.stringify({ goal: '', items: [TAB_BAR, GONE, FAB] }));
+    const fab = store.itemKey(FAB);
+
+    store.moveInBrief(fab, -1);
+    expect(saved().items).toEqual([FAB, GONE, TAB_BAR]);
+    expect(readStore(store).items.map(({ spec }) => spec.name)).toEqual(['Floating action button', 'Tab bar']);
+
+    // First of the items shown: only a left-out item is above it
+    store.moveInBrief(fab, -1);
+    expect(saved().items).toEqual([FAB, GONE, TAB_BAR]);
+
+    store.moveInBrief(fab, 1);
+    expect(saved().items).toEqual([TAB_BAR, GONE, FAB]);
+  });
+
+  it('removes the items left out and keeps the others in order', async () => {
+    const goneExample = { ...RING, exampleId: 'retired-app' };
+    const items = [goneExample, TAB_BAR, GONE, FAB];
+    const store = await loadStore(JSON.stringify({ goal: 'A habit tracker', items }));
+
+    store.removeMissingFromBrief();
+    expect(saved()).toEqual({ goal: 'A habit tracker', items: [TAB_BAR, FAB] });
+    expect(readStore(store).brief.items).toEqual([TAB_BAR, FAB]);
   });
 });

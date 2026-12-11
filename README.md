@@ -150,8 +150,9 @@ has a “Fill in” shortcut). It only works with `npm run dev` and must be remo
   no console errors, nothing focusable or scrollable inside a demo, no sideways scrolling, every `data-inspect` id
   described and every description shown. On the landing page they also move the comparison lines with the keyboard,
   keep each AI slop site within its Wingman site's height, and hover an element through name tag, balloon, pin and
-  Esc. On the brief page they check where focus goes when an element is removed or the brief is cleared. They build
-  the app in development mode into `dist-e2e` and serve it on port 5199, or use the server running there; install the
+  Esc. On the brief page they check where focus goes when an element is removed or the brief is cleared, and that a
+  saved element no longer in the library is reported, skipped when reordering and removed on request. They build the
+  app in development mode into `dist-e2e` and serve it on port 5199, or use the server running there; install the
   browser once with `npx playwright install chromium`.
 
 CI (`.github/workflows/ci.yml`) runs them all on every pull request and push to `main`, and keeps the Playwright report
