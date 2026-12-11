@@ -1,11 +1,61 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+// TODO(before launch): sign in another way once the dev account is gone (README → Before going live)
+import { DEV_ACCOUNT } from '../src/auth/devAccount';
 import { signIn } from './checks';
+
+/** Signs in on the sign-in page with the dev account, as a visitor would. */
+async function signInWithForm(page: Page) {
+  await page.getByLabel('Email').fill(DEV_ACCOUNT.identifier);
+  await page.getByLabel('Password', { exact: true }).fill(DEV_ACCOUNT.password);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+}
 
 const heading = (page: Page) => page.getByRole('heading', { level: 1 });
 
 // Reduced motion: the demos show their finished state at once
 test.use({ reducedMotion: 'reduce' });
+
+test.describe('a page asked for before signing in', () => {
+  test('opens once the visitor has signed in', async ({ page }) => {
+    await page.goto('/app/web/ledger');
+    await expect(page).toHaveURL(/\/sign-in\?next=\/app\/web\/ledger$/);
+
+    await signInWithForm(page);
+    await expect(page).toHaveURL(/\/app\/web\/ledger$/);
+    await expect(heading(page)).toContainText('Ledger');
+  });
+
+  test("stays on the links between sign-in and sign-up, from the landing page's Explore all elements", async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Explore all elements' }).click();
+    await expect(page).toHaveURL(/\/sign-in\?next=\/app\/elements$/);
+
+    await page.getByRole('link', { name: 'Sign up', exact: true }).click();
+    await expect(page).toHaveURL(/\/sign-up\?next=\/app\/elements$/);
+    await page.getByRole('link', { name: 'Sign in', exact: true }).click();
+    await expect(page).toHaveURL(/\/sign-in\?next=\/app\/elements$/);
+
+    await signInWithForm(page);
+    await expect(page).toHaveURL(/\/app\/elements$/);
+    await expect(page.getByRole('link', { name: /^Elements/, exact: false })).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('opens right away for a visitor who is signed in already', async ({ context, page }) => {
+    await signIn(context);
+    await page.goto('/sign-in?next=/app/watch');
+    await expect(page).toHaveURL(/\/app\/watch$/);
+    await expect(heading(page)).toContainText('Every element');
+  });
+
+  test('is left aside when it leads anywhere but the workspace', async ({ page }) => {
+    await page.goto('/sign-in?next=//evil.example/app');
+    await signInWithForm(page);
+    await expect(page).toHaveURL(/\/app\/mobile$/);
+  });
+});
 
 test.describe('an address with nothing behind it', () => {
   test('shows the not-found page, which asks search engines to leave it out', async ({ page }) => {

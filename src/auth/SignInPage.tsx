@@ -5,10 +5,13 @@ import { AuthLayout } from './AuthLayout';
 import { DevAccountNote } from './DevAccountNote';
 import { Divider, Field, FormStatus, GoogleButton, showFieldErrors, statusFrom, SubmitButton } from './FormParts';
 import type { FormStatusMessage } from './FormParts';
+import { authHref, nextPath } from './next';
 import { signInWithGoogle, signInWithPassword } from './session';
 import styles from './AuthForm.module.css';
 
 export function SignInPage() {
+  // The page the visitor asked for before signing in (`?next=`), or the workspace
+  const next = nextPath();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
@@ -27,7 +30,7 @@ export function SignInPage() {
     setBusy('password');
     try {
       await signInWithPassword(email, password);
-      navigate('/app');
+      navigate(next);
     } catch (error) {
       setStatus(statusFrom(error));
       setBusy(null);
@@ -40,7 +43,7 @@ export function SignInPage() {
     setBusy('google');
     try {
       await signInWithGoogle();
-      navigate('/app');
+      navigate(next);
     } catch (error) {
       setStatus(statusFrom(error));
       setBusy(null);
@@ -54,7 +57,7 @@ export function SignInPage() {
       lead="Sign in to pick up where you left off."
       footer={
         <>
-          Don't have an account? <Link href="/sign-up">Sign up</Link>
+          Don't have an account? <Link href={authHref('/sign-up', next)}>Sign up</Link>
         </>
       }
       aside={

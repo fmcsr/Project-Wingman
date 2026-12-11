@@ -4,6 +4,7 @@ import { Link, navigate } from '../router';
 import { AuthLayout } from './AuthLayout';
 import { Divider, Field, FormStatus, GoogleButton, showFieldErrors, statusFrom, SubmitButton } from './FormParts';
 import type { FormStatusMessage } from './FormParts';
+import { authHref, nextPath } from './next';
 import { signInWithGoogle, signUp } from './session';
 import styles from './AuthForm.module.css';
 
@@ -13,6 +14,8 @@ const MIN_PASSWORD_LENGTH = 8;
 type Errors = { name?: string; email?: string; password?: string };
 
 export function SignUpPage() {
+  // The page the visitor asked for before signing up (`?next=`), or the workspace
+  const next = nextPath();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -33,7 +36,7 @@ export function SignUpPage() {
     setBusy('form');
     try {
       await signUp({ name: name.trim(), email: email.trim(), password });
-      navigate('/app');
+      navigate(next);
     } catch (error) {
       setStatus(statusFrom(error));
       setBusy(null);
@@ -46,7 +49,7 @@ export function SignUpPage() {
     setBusy('google');
     try {
       await signInWithGoogle();
-      navigate('/app');
+      navigate(next);
     } catch (error) {
       setStatus(statusFrom(error));
       setBusy(null);
@@ -60,7 +63,7 @@ export function SignUpPage() {
       lead="Learn the names behind every interface. Free for everyone, always."
       footer={
         <>
-          Already have an account? <Link href="/sign-in">Sign in</Link>
+          Already have an account? <Link href={authHref('/sign-in', next)}>Sign in</Link>
         </>
       }
     >

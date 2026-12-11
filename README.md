@@ -97,7 +97,8 @@ of single elements in the gallery's bento grid, filtered by family (forms, navig
 productivity). Phones, watches and elements can be inspected right in the grid; every example also has its own page
 (`/app/<platform>/<id>`) with all of its elements written out. A search finds examples by name or by element (“bottom
 sheet”, “toast”). There's no auth backend yet: email and password sign-in only works with the development account below,
-and Google sign-in and sign-ups show a “not connected yet” message.
+and Google sign-in and sign-ups show a “not connected yet” message. A library link opened while signed out leads to
+sign-in and back to that page afterwards (`/sign-in?next=/app/web/ledger`).
 
 Any other address shows a not-found page, and an example id the library doesn't have says so inside the workspace. A
 page or a demo that fails to load says what happened and offers Reload rather than leaving the page blank; after a
@@ -115,7 +116,8 @@ Out of scope for now (later phases): a real auth backend (sign-ups open once it 
 
 - [ ] **Remove the dev sign-in account.** Delete `src/auth/devAccount.ts` and `src/auth/DevAccountNote.tsx`, and
       their uses in `session.ts`, `SignInPage.tsx`, `Workspace.tsx` and the end-to-end tests' sign-in
-      (`e2e/checks.ts`; search for `TODO(before launch)`). It only works in development builds, but it must not ship.
+      (`e2e/checks.ts`, `e2e/navigation.spec.ts`; search for `TODO(before launch)`). It only works in development
+      builds, but it must not ship.
 - [ ] Connect a real auth provider for email and password, Google sign-in and sign-ups (`src/auth/session.ts`).
 - [ ] Configure the host to serve `index.html` for any path that isn't a file: the app routes (`/sign-in`, `/sign-up`,
       `/app`) and every other address, which gets the app's not-found page (marked `noindex`).
@@ -190,7 +192,8 @@ src/
   landing/     Landing page sections: header, theme toggle, hero, the examples (Examples.tsx: the With Wingman tab's
                gallery, Gallery.tsx, and the Without Wingman tab's comparisons, Comparisons.tsx), feature cards,
                support, footer
-  auth/        Sign-in and sign-up pages, the session store (no backend yet) and the dev account
+  auth/        Sign-in and sign-up pages, the session store (no backend yet), the `next` page after sign-in and the
+               dev account
   workspace/   The signed-in area: the library's tabs, search and grids, and each example's page with its glossary
   errors/      Error boundaries, the reload after a deploy (loadErrors.ts), and the error and not-found pages
   brief/       The brief: its store (in localStorage), the Markdown writer, the Add to brief button and the brief page

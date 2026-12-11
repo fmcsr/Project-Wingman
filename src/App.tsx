@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { authHref, nextPath } from './auth/next';
 import { SignInPage } from './auth/SignInPage';
 import { SignUpPage } from './auth/SignUpPage';
 import { useUser } from './auth/session';
@@ -40,7 +41,11 @@ function Page({ segments }: { segments: string[] }) {
   const [section, ...rest] = segments;
 
   if (section === 'app') {
-    if (!user) return <Redirect to="/sign-in" />;
+    if (!user) {
+      // Signing in leads back here, so a shared link or the landing page's "Explore all elements" isn't lost
+      const { pathname, search, hash } = window.location;
+      return <Redirect to={authHref('/sign-in', pathname + search + hash)} />;
+    }
     return (
       <Suspense fallback={<WorkspaceLoading />}>
         <Workspace user={user} segments={rest} />
@@ -52,9 +57,9 @@ function Page({ segments }: { segments: string[] }) {
     case '':
       return <LandingPage />;
     case 'sign-in':
-      return user ? <Redirect to="/app" /> : <SignInPage />;
+      return user ? <Redirect to={nextPath()} /> : <SignInPage />;
     case 'sign-up':
-      return user ? <Redirect to="/app" /> : <SignUpPage />;
+      return user ? <Redirect to={nextPath()} /> : <SignUpPage />;
     default:
       return <NotFoundPage />;
   }
