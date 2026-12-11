@@ -82,3 +82,31 @@ for (const platform of ['mobile', 'web', 'watch', 'elements']) {
     }
   });
 }
+
+test('names the category when nothing in it matches, and searches every category in one click', async ({ page }) => {
+  await page.goto('/app/mobile');
+  const search = page.getByRole('searchbox', { name: 'Search the library' });
+  const all = page.getByRole('button', { name: 'All', exact: true });
+  const searchAll = page.getByRole('button', { name: 'Search all categories' });
+
+  await page.getByRole('button', { name: 'Health', exact: true }).click();
+  await search.fill('chat');
+  await expect(page.getByText('No mobile examples in Health match “chat”.')).toBeVisible();
+
+  // The search stays; the category goes back to All, where focus moves as the button goes
+  await searchAll.click();
+  await expect(all).toHaveAttribute('aria-pressed', 'true');
+  await expect(all).toBeFocused();
+  await expect(search).toHaveValue('chat');
+  for (const name of ['Muse', 'Chatter', 'Lexi']) {
+    await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
+  }
+
+  // Nothing matches in any category: no category to name, and Clear search starts over
+  await search.fill('no such element');
+  await expect(page.getByText('No mobile examples match “no such element”.')).toBeVisible();
+  await expect(searchAll).toHaveCount(0);
+  await page.getByRole('button', { name: 'Clear search' }).click();
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
+});
