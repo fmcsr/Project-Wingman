@@ -137,6 +137,9 @@ function EmptyState({ titleRef }: { titleRef: Ref<HTMLHeadingElement> }) {
         <ButtonLink href="/app/watch" size="sm">
           Browse watch apps
         </ButtonLink>
+        <ButtonLink href="/app/elements" size="sm">
+          Browse elements
+        </ButtonLink>
       </div>
     </div>
   );

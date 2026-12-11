@@ -64,6 +64,20 @@ test.describe('brief page', () => {
     await expect(page.getByRole('heading', { name: 'Your brief is empty' })).toBeFocused();
   });
 
+  test("leads from the empty brief to each of the library's tabs", async ({ page }) => {
+    await page.goto('/app/brief');
+    const tabs = {
+      'Browse apps': 'mobile',
+      'Browse websites': 'web',
+      'Browse watch apps': 'watch',
+      'Browse elements': 'elements',
+    };
+
+    for (const [name, platform] of Object.entries(tabs)) {
+      await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute('href', `/app/${platform}`);
+    }
+  });
+
   test('names each note after its element', async ({ page, context }) => {
     await saveBrief(context, { goal: '', items: [TAB_BAR, FAB, RING] });
     await page.goto('/app/brief');
