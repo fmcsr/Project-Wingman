@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { Funnel } from './Funnel';
 import { funnelSpecs } from './specs';
 
 export const funnel: LibraryExample = {
@@ -12,6 +12,6 @@ export const funnel: LibraryExample = {
   inspiredBy: ['Amplitude', 'Mixpanel'],
   description:
     'A sign-up funnel as bars that shrink step by step, with the drop-off shaded above each one, the conversion rate between steps and a tooltip for the step under the pointer.',
-  Component: Funnel,
+  Component: lazyDemo(() => import('./Funnel'), 'Funnel'),
   specs: funnelSpecs,
 };

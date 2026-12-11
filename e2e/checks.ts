@@ -40,8 +40,13 @@ export function trackErrors(page: Page) {
   return errors;
 }
 
-/** Waits until the page stops changing on its own: web fonts in, every image loaded (or failed). */
+/**
+ * Waits until the page stops changing on its own: every demo in (each loads the first time it's shown, see
+ * ExampleDemo) and nothing busy (the landing page's examples panel while a tab's content loads), web fonts in, every
+ * image loaded (or failed).
+ */
 export async function settle(page: Page) {
+  await page.waitForFunction(() => !document.querySelector('[data-demo-loading], [aria-busy="true"]'));
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await page.waitForFunction(() => [...document.images].every((image) => image.complete));
 }

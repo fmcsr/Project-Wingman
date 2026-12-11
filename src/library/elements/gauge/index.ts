@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { Gauge } from './Gauge';
 import { gaugeSpecs } from './specs';
 
 export const gauge: LibraryExample = {
@@ -12,6 +12,6 @@ export const gauge: LibraryExample = {
   inspiredBy: ['Credit Karma', 'Google PageSpeed'],
   description:
     'A credit score on a half-circle dial in five colored zones, with a marker that sweeps up to the score, the band it lands in and a badge for how far it moved.',
-  Component: Gauge,
+  Component: lazyDemo(() => import('./Gauge'), 'Gauge'),
   specs: gaugeSpecs,
 };

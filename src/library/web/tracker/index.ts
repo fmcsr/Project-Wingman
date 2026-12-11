@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { TrackerSite } from './TrackerSite';
 import { trackerSpecs } from './specs';
 
 export const tracker: LibraryExample = {
@@ -12,6 +12,6 @@ export const tracker: LibraryExample = {
   description:
     'A dense, keyboard-first issue list: a workspace sidebar, breadcrumbs and view tabs, filter chips, sticky group headers, status and priority icons, and a right-click menu with shortcuts.',
   url: 'tracker.app',
-  Component: TrackerSite,
+  Component: lazyDemo(() => import('./TrackerSite'), 'TrackerSite'),
   specs: trackerSpecs,
 };

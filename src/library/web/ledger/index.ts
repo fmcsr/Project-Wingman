@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { LedgerSite } from './LedgerSite';
 import { ledgerSpecs } from './specs';
 
 export const ledger: LibraryExample = {
@@ -12,6 +12,6 @@ export const ledger: LibraryExample = {
   description:
     'A developer-first fintech homepage: an announcement bar, an open mega menu, a mesh-gradient hero with gradient text, a tabbed code block with a copy tooltip and a stats band.',
   url: 'ledger.dev',
-  Component: LedgerSite,
+  Component: lazyDemo(() => import('./LedgerSite'), 'LedgerSite'),
   specs: ledgerSpecs,
 };

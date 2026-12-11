@@ -1,5 +1,7 @@
 import { InspectSurface } from '../inspector/InspectSurface';
 import { InspectorLayerHost } from '../inspector/InspectorLayer';
+// Not from '../library', the registry: it would bring every example's metadata to the landing page
+import { ExampleDemo } from '../library/ExampleDemo';
 import tiles from '../showcase/TileGrid.module.css';
 import { TILES } from './gallery/tiles';
 import styles from './Gallery.module.css';
@@ -15,18 +17,18 @@ export function Gallery() {
     <div className={`container ${styles.stage}`}>
       <InspectorLayerHost className={styles.layer}>
         <ol className={tiles.grid}>
-          {TILES.map(({ id, name, size, specs, Component }, index) => (
-            <li key={id} className={tiles.tile} data-size={size} data-tile={id}>
+          {TILES.map((example, index) => (
+            <li key={example.id} className={tiles.tile} data-size={example.size} data-tile={example.id}>
               <div className={tiles.picture}>
-                <InspectSurface specs={specs} label={name} fill>
-                  <Component />
+                <InspectSurface specs={example.specs} label={example.name} fill>
+                  <ExampleDemo example={example} />
                 </InspectSurface>
               </div>
               <h3 className={tiles.caption}>
                 <span className={styles.index} aria-hidden="true">
                   [{String(index + 1).padStart(2, '0')}]
                 </span>
-                <span className={styles.name}>{name}</span>
+                <span className={styles.name}>{example.name}</span>
               </h3>
             </li>
           ))}

@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { SelectableCards } from './SelectableCards';
 import { selectableCardsSpecs } from './specs';
 
 export const selectableCards: LibraryExample = {
@@ -12,6 +12,6 @@ export const selectableCards: LibraryExample = {
   inspiredBy: ['Stripe', 'Vercel', 'Linear'],
   description:
     'Three plans as cards in a radio group, each with its radio circle, price and a line on who it’s for: a click moves the accent border, the fill and the check from card to card.',
-  Component: SelectableCards,
+  Component: lazyDemo(() => import('./SelectableCards'), 'SelectableCards'),
   specs: selectableCardsSpecs,
 };

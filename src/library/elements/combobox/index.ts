@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { Combobox } from './Combobox';
 import { comboboxSpecs } from './specs';
 
 export const combobox: LibraryExample = {
@@ -12,6 +12,6 @@ export const combobox: LibraryExample = {
   inspiredBy: ['Stripe Dashboard', 'Linear', 'Headless UI'],
   description:
     'A settings form’s Time zone field, open: typing narrows a list grouped by region, the matching letters in bold, the arrow keys move the highlight and a check marks the current value.',
-  Component: Combobox,
+  Component: lazyDemo(() => import('./Combobox'), 'Combobox'),
   specs: comboboxSpecs,
 };

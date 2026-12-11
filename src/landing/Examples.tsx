@@ -1,12 +1,18 @@
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useDeferredValue, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { InteractionGuide } from '../showcase/InteractionGuide';
 import { ButtonLink } from './ButtonLink';
-import { Comparisons } from './Comparisons';
 import { Gallery } from './Gallery';
 import { ELEMENTS_HREF, WORKSPACE_HREF } from './links';
 import { SectionHeader } from './SectionHeader';
 import styles from './Examples.module.css';
+
+// The Without Wingman tab's comparisons, ten demos, load when the tab first opens: the landing page starts with the
+// gallery. Pointing at the tabs or focusing them starts the download, so the comparisons are usually in by the click
+const loadComparisons = () => import('./Comparisons');
+const Comparisons = lazy(() => loadComparisons().then((module) => ({ default: module.Comparisons })));
+/** A failed download shows when the tab opens, so this one stays quiet. */
+const preloadComparisons = () => void loadComparisons().catch(() => undefined);
 
 type TabId = 'with' | 'without';
 
@@ -52,8 +58,11 @@ const TABS: Tab[] = [
  */
 export function Examples() {
   const [tab, setTab] = useState<TabId>('with');
+  // The section follows the tab once its content is ready: the first time the comparisons open, the gallery stays
+  // while they load, rather than an empty panel that would pull everything under it up and push it back down
+  const shown = useDeferredValue(tab);
   const buttons = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
-  const current = TABS.find((entry) => entry.id === tab) ?? TABS[0];
+  const current = TABS.find((entry) => entry.id === shown) ?? TABS[0];
 
   // Tabs pattern: one tab stop; the arrow keys, Home and End move between the tabs and open them
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -83,7 +92,14 @@ export function Examples() {
           description={current.description}
         />
         <div className={styles.controls}>
-          <div role="tablist" aria-label="Examples" className={styles.tabs} onKeyDown={onKeyDown}>
+          <div
+            role="tablist"
+            aria-label="Examples"
+            className={styles.tabs}
+            onKeyDown={onKeyDown}
+            onPointerEnter={preloadComparisons}
+            onFocus={preloadComparisons}
+          >
             {TABS.map((entry) => (
               <button
                 key={entry.id}
@@ -107,8 +123,8 @@ export function Examples() {
         </div>
       </div>
 
-      <div id="examples-panel" role="tabpanel" aria-labelledby={`examples-tab-${tab}`}>
-        {tab === 'with' ? <Gallery /> : <Comparisons />}
+      <div id="examples-panel" role="tabpanel" aria-labelledby={`examples-tab-${shown}`} aria-busy={shown !== tab}>
+        <Suspense fallback={null}>{shown === 'with' ? <Gallery /> : <Comparisons />}</Suspense>
       </div>
 
       <div className={`container ${styles.more}`}>

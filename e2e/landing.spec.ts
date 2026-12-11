@@ -1,14 +1,8 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import {
-  acmeSlopSpecs,
-  museSlopSpecs,
-  orbitSlopSpecs,
-  showcaseSpecs,
-  strideSlopSpecs,
-  waveSlopSpecs,
-} from '../src/catalog';
+import { acmeSlopSpecs, museSlopSpecs, orbitSlopSpecs, strideSlopSpecs, waveSlopSpecs } from '../src/catalog';
 import type { UiElementSpec } from '../src/catalog';
+import { showcaseSpecs } from '../src/catalog/showcase';
 import { demoProblems, horizontalOverflow, inspectIds, settle, SURFACE, trackErrors } from './checks';
 
 const WIDTHS = [

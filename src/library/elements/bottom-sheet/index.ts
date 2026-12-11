@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { BottomSheet } from './BottomSheet';
 import { bottomSheetSpecs } from './specs';
 
 export const bottomSheet: LibraryExample = {
@@ -12,6 +12,6 @@ export const bottomSheet: LibraryExample = {
   inspiredBy: ['iOS Stocks', 'Apple Maps'],
   description:
     'A news sheet over a stock watchlist that rests at set heights: floating inset at the small and medium detents, edge to edge at the large one, with the grabber on top.',
-  Component: BottomSheet,
+  Component: lazyDemo(() => import('./BottomSheet'), 'BottomSheet'),
   specs: bottomSheetSpecs,
 };

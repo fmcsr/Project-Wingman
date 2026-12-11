@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { Scrollspy } from './Scrollspy';
 import { scrollspySpecs } from './specs';
 
 export const scrollspy: LibraryExample = {
@@ -12,6 +12,6 @@ export const scrollspy: LibraryExample = {
   inspiredBy: ['Stripe Docs', 'MDN', 'Tailwind CSS'],
   description:
     'A docs page whose “On this page” list follows the reading: as the article scrolls, an indicator slides to the current section, and on narrow screens the list folds into a bar that names it.',
-  Component: Scrollspy,
+  Component: lazyDemo(() => import('./Scrollspy'), 'Scrollspy'),
   specs: scrollspySpecs,
 };

@@ -1,5 +1,5 @@
-import type { ComponentType } from 'react';
 import type { UiElementSpec } from '../catalog';
+import type { LazyDemo } from './lazyDemo';
 
 export type Platform = 'mobile' | 'web' | 'watch' | 'elements';
 
@@ -52,9 +52,10 @@ export type LibraryExample = {
   size?: TileSize;
   /**
    * The demo. Mobile demos fill a 280 × 600 phone screen, watch demos a 208 × 248 watch screen; web demos fill the
-   * browser window's width; elements fill their tile (sizes in README → Adding an element).
+   * browser window's width; elements fill their tile (sizes in README → Adding an element). Its code loads the first
+   * time it's shown (`lazyDemo`), so render it with `ExampleDemo`.
    */
-  Component: ComponentType;
+  Component: LazyDemo;
   /** Descriptions of every element the demo marks with `data-inspect`. */
   specs: readonly UiElementSpec[];
 };

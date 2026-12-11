@@ -1,6 +1,6 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
 import { tempoSpecs } from './specs';
-import { TempoApp } from './TempoApp';
 
 export const tempo: LibraryExample = {
   id: 'tempo',
@@ -11,6 +11,6 @@ export const tempo: LibraryExample = {
   inspiredBy: ['Spotify'],
   description:
     'A Now Playing screen tinted by its cover: a square album cover, a save button, a scrubber, transport controls with a repeat toggle, a device picker, share and queue buttons and a peeking lyrics card.',
-  Component: TempoApp,
+  Component: lazyDemo(() => import('./TempoApp'), 'TempoApp'),
   specs: tempoSpecs,
 };

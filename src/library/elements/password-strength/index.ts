@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { PasswordStrength } from './PasswordStrength';
 import { passwordStrengthSpecs } from './specs';
 
 export const passwordStrength: LibraryExample = {
@@ -12,6 +12,6 @@ export const passwordStrength: LibraryExample = {
   inspiredBy: ['Dropbox', '1Password', 'Stripe'],
   description:
     'A new password typed as dots: a four-segment meter steps from red to green as each rule is met, the checklist ticks, and the eye shows the text for a moment.',
-  Component: PasswordStrength,
+  Component: lazyDemo(() => import('./PasswordStrength'), 'PasswordStrength'),
   specs: passwordStrengthSpecs,
 };

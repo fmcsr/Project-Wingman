@@ -60,8 +60,8 @@ describe('library registry', () => {
       for (const product of example.inspiredBy) expect(product.trim()).not.toBe('');
     });
 
-    it('has a demo and descriptions of its elements', () => {
-      expect(typeof example.Component).toBe('function');
+    it('has a demo that loads when it is shown, and descriptions of its elements', () => {
+      expect(example.Component.$$typeof).toBe(Symbol.for('react.lazy'));
       expect(example.specs.length).toBeGreaterThan(0);
     });
   });

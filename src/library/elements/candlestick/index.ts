@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { Candlestick } from './Candlestick';
 import { candlestickSpecs } from './specs';
 
 export const candlestick: LibraryExample = {
@@ -12,6 +12,6 @@ export const candlestick: LibraryExample = {
   inspiredBy: ['TradingView', 'Robinhood'],
   description:
     'A stock’s minute-by-minute price as green and red candles with wicks, volume bars along the bottom, the live price’s label on the axis and a crosshair whose tooltip reads open, high, low and close.',
-  Component: Candlestick,
+  Component: lazyDemo(() => import('./Candlestick'), 'Candlestick'),
   specs: candlestickSpecs,
 };

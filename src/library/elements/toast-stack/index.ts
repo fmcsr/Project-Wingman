@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { ToastStack } from './ToastStack';
 import { toastStackSpecs } from './specs';
 
 export const toastStack: LibraryExample = {
@@ -12,6 +12,6 @@ export const toastStack: LibraryExample = {
   inspiredBy: ['Sonner', 'Vercel'],
   description:
     'Short messages stacked at the bottom of an app, newest in front and older ones peeking behind, spreading into a list on hover, with an undo action and a loading toast that resolves.',
-  Component: ToastStack,
+  Component: lazyDemo(() => import('./ToastStack'), 'ToastStack'),
   specs: toastStackSpecs,
 };

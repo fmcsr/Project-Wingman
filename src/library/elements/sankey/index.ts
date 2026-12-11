@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { Sankey } from './Sankey';
 import { sankeySpecs } from './specs';
 
 export const sankey: LibraryExample = {
@@ -12,6 +12,6 @@ export const sankey: LibraryExample = {
   inspiredBy: ['Income statement charts', 'Google Analytics'],
   description:
     'A quarter’s money as flows from revenue streams through gross and operating profit to net income, every band as thick as its amount, with one path highlighted and its tooltip.',
-  Component: Sankey,
+  Component: lazyDemo(() => import('./Sankey'), 'Sankey'),
   specs: sankeySpecs,
 };

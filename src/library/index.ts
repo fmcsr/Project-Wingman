@@ -54,4 +54,5 @@ export function matchesQuery(example: LibraryExample, query: string) {
   return haystack.some((text) => text.toLowerCase().includes(needle));
 }
 
+export { ExampleDemo } from './ExampleDemo';
 export type { Category, LibraryExample, Platform, TileSize } from './types';

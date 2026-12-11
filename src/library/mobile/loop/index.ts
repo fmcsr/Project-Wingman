@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { LoopApp } from './LoopApp';
 import { loopSpecs } from './specs';
 
 export const loop: LibraryExample = {
@@ -11,6 +11,6 @@ export const loop: LibraryExample = {
   inspiredBy: ['Instagram'],
   description:
     'A photo home feed: a wordmark with dot and count badges, story rings, a carousel post with its header, action bar and page dots, a like line with a facepile, a one-line caption, the comments link, a timestamp and a tab bar that ends in your photo.',
-  Component: LoopApp,
+  Component: lazyDemo(() => import('./LoopApp'), 'LoopApp'),
   specs: loopSpecs,
 };

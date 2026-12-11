@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { HoldToConfirm } from './HoldToConfirm';
 import { holdToConfirmSpecs } from './specs';
 
 export const holdToConfirm: LibraryExample = {
@@ -12,6 +12,6 @@ export const holdToConfirm: LibraryExample = {
   inspiredBy: ['Discord', 'Uber', 'Apple Watch'],
   description:
     'A delete dialog whose button has to be held: a red fill sweeps across it while it’s pressed, drains back when let go early, and turns into Deleted with a check once held to the end.',
-  Component: HoldToConfirm,
+  Component: lazyDemo(() => import('./HoldToConfirm'), 'HoldToConfirm'),
   specs: holdToConfirmSpecs,
 };

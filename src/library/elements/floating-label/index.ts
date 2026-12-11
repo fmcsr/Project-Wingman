@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { FloatingLabel } from './FloatingLabel';
 import { floatingLabelSpecs } from './specs';
 
 export const floatingLabel: LibraryExample = {
@@ -12,6 +12,6 @@ export const floatingLabel: LibraryExample = {
   inspiredBy: ['Material Design', 'Stripe Checkout'],
   description:
     'A sign-up card’s outlined fields: the empty one’s label rests inside like a placeholder, then floats up into a notch in the border as the field takes focus and an address types out.',
-  Component: FloatingLabel,
+  Component: lazyDemo(() => import('./FloatingLabel'), 'FloatingLabel'),
   specs: floatingLabelSpecs,
 };

@@ -1,5 +1,5 @@
+import { lazyDemo } from '../../lazyDemo';
 import type { LibraryExample } from '../../types';
-import { StickyHeader } from './StickyHeader';
 import { stickyHeaderSpecs } from './specs';
 
 export const stickyHeader: LibraryExample = {
@@ -12,6 +12,6 @@ export const stickyHeader: LibraryExample = {
   inspiredBy: ['Apple', 'Medium'],
   description:
     'A product page whose tall header, the name in big type, shrinks into a slim frosted bar as the page scrolls under it, a Buy button coming in; scrolling back up grows it again.',
-  Component: StickyHeader,
+  Component: lazyDemo(() => import('./StickyHeader'), 'StickyHeader'),
   specs: stickyHeaderSpecs,
 };
