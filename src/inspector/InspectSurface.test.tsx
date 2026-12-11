@@ -119,6 +119,15 @@ describe('InspectSurface', () => {
     press('Enter');
   }
 
+  it('is an application named after the example and described by its keys', () => {
+    const { surface } = renderExample();
+
+    expect(surface.getAttribute('role')).toBe('application');
+    expect(surface.tabIndex).toBe(0);
+    const hint = document.getElementById(surface.getAttribute('aria-describedby') ?? '');
+    expect(hint?.textContent).toMatch(/arrow keys.*Enter.*Tab.*Escape/);
+  });
+
   it('takes Tab from the example into its pinned balloon, and Shift+Tab back', () => {
     const { surface, balloon, button } = renderExample();
     pinFirst(surface);

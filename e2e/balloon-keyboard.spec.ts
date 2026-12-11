@@ -17,6 +17,12 @@ test.describe('a pinned balloon in the tab order', () => {
     const wave = page.getByLabel('Wave habit tracker, interactive example', { exact: true });
     const balloon = shownBalloons(page);
 
+    // Screen readers in browse mode pass the keys on to an application, named after the example and described by
+    // its keys
+    await expect(wave).toHaveRole('application');
+    await expect(wave).toHaveAccessibleName('Wave habit tracker, interactive example');
+    await expect(wave).toHaveAccessibleDescription(/arrow keys.*Enter.*Tab.*Escape/);
+
     await page.getByRole('link', { name: 'Wave', exact: true }).focus();
     await page.keyboard.press('Tab');
     await expect(wave).toBeFocused();

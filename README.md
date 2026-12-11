@@ -148,7 +148,7 @@ has a “Fill in” shortcut). It only works with `npm run dev` and must be remo
   its `CREDITS.md` with its Unsplash link and license), the brief (the saved items it keeps, moves and removes, a
   change the browser won't save, the Markdown it writes), the sign-in and sign-up forms' errors (each field described
   by its error, focus on the first wrong one, the form's message in a live region) and an example's keyboard use (Tab
-  through its pinned balloon and back).
+  through its pinned balloon and back, its role for screen readers).
 - **End-to-end tests** (`e2e/`) open the landing page, the library's tabs and every example's page at 1440 and 390 px:
   no console errors, nothing focusable or scrollable inside a demo, no sideways scrolling, every `data-inspect` id
   described and every description shown. On the landing page they also move the comparison lines with the keyboard,
