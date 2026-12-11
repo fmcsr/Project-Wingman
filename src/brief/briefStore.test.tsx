@@ -43,9 +43,11 @@ function saved() {
 
 /** What the store's hooks return, read from a component rendered once. */
 function readStore(store: Store) {
-  let result: { brief: ReturnType<Store['useBrief']>; items: ReturnType<Store['useBriefItems']> } | undefined;
+  let result:
+    | { brief: ReturnType<Store['useBrief']>; items: ReturnType<Store['useBriefItems']>; saved: boolean }
+    | undefined;
   function Probe() {
-    result = { brief: store.useBrief(), items: store.useBriefItems() };
+    result = { brief: store.useBrief(), items: store.useBriefItems(), saved: store.useBriefSaved() };
     return null;
   }
   const root = createRoot(document.createElement('div'));
@@ -118,6 +120,32 @@ describe('brief store', () => {
 
     store.moveInBrief(fab, 1);
     expect(saved().items).toEqual([TAB_BAR, GONE, FAB]);
+  });
+
+  it('says when a change could not be saved, until one can', async () => {
+    const store = await loadStore(JSON.stringify({ goal: '', items: [RING] }));
+    const ring = store.itemKey(RING);
+    // Storage refuses a brief past a certain size, as a full one would
+    const setItem = localStorage.setItem.bind(localStorage);
+    const full = vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
+      if (value.length > 1000) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+      setItem(key, value);
+    });
+
+    try {
+      expect(readStore(store).saved).toBe(true);
+      store.setBriefNote(ring, 'x'.repeat(2000));
+      expect(readStore(store).saved).toBe(false);
+      // The tab keeps the change; storage still has the brief from before it
+      expect(readStore(store).brief.items[0].note).toHaveLength(2000);
+      expect(saved().items[0].note).toBe('');
+
+      store.setBriefNote(ring, 'Use our brand color');
+      expect(readStore(store).saved).toBe(true);
+      expect(saved().items[0].note).toBe('Use our brand color');
+    } finally {
+      full.mockRestore();
+    }
   });
 
   it('removes the items left out and keeps the others in order', async () => {

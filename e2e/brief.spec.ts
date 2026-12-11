@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import type { BrowserContext } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 import { signIn, trackErrors } from './checks';
 
 /** Elements of Wave, one of the landing page's examples, as the brief saves them. */
@@ -14,6 +14,19 @@ async function saveBrief(context: BrowserContext, brief: { goal: string; items: 
     sessionStorage.setItem('brief-saved', 'yes');
     localStorage.setItem('pw-brief', value);
   }, JSON.stringify(brief));
+}
+
+/** Makes the browser's storage refuse every write, as when it's full, or take them again. */
+async function refuseWrites(page: Page, refuse: boolean) {
+  await page.evaluate((on) => {
+    const storage = Storage.prototype as Storage & { takeItem?: Storage['setItem'] };
+    storage.takeItem ??= storage.setItem;
+    storage.setItem = on
+      ? () => {
+          throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+        }
+      : storage.takeItem;
+  }, refuse);
 }
 
 test.beforeEach(async ({ context }) => {
@@ -72,5 +85,34 @@ test.describe('brief page', () => {
     await page.reload();
     await expect(names).toHaveText([/^Floating action button/, /^Tab bar/]);
     await expect(notice).toBeHidden();
+  });
+
+  test("caps the goal and the notes, and says when the brief can't be saved until it can again", async ({
+    page,
+    context,
+  }) => {
+    await saveBrief(context, { goal: '', items: [TAB_BAR] });
+    await page.goto('/app/brief');
+    const goal = page.getByRole('textbox', { name: 'What are you building?' });
+    const note = page.getByRole('textbox', { name: /^Note/ });
+
+    // A pasted wall of text stops at the field's limit
+    for (const field of [goal, note]) {
+      const limit = Number(await field.getAttribute('maxlength'));
+      expect(limit).toBeGreaterThan(0);
+      await field.fill('x'.repeat(limit + 100));
+      expect((await field.inputValue()).length).toBe(limit);
+    }
+
+    await refuseWrites(page, true);
+    await goal.fill('A habit tracker');
+    const unsaved = page.getByRole('alert');
+    await expect(unsaved).toContainText("Your brief couldn't be saved in this browser.");
+
+    await refuseWrites(page, false);
+    await goal.fill('A habit tracker for teams');
+    await expect(unsaved).toBeHidden();
+    await page.reload();
+    await expect(goal).toHaveValue('A habit tracker for teams');
   });
 });

@@ -6,13 +6,16 @@ import { Link, useDocumentTitle } from '../router';
 import { briefToMarkdown } from './briefMarkdown';
 import {
   clearBrief,
+  GOAL_MAX_LENGTH,
   moveInBrief,
+  NOTE_MAX_LENGTH,
   removeFromBrief,
   removeMissingFromBrief,
   setBriefGoal,
   setBriefNote,
   useBrief,
   useBriefItems,
+  useBriefSaved,
 } from './briefStore';
 import type { ResolvedItem } from './briefStore';
 import styles from './BriefPage.module.css';
@@ -25,6 +28,7 @@ export function BriefPage() {
   useDocumentTitle('Brief · Project Wingman');
   const { goal, items: saved } = useBrief();
   const items = useBriefItems();
+  const isSaved = useBriefSaved();
   const markdown = useMemo(() => briefToMarkdown(goal, items), [goal, items]);
   const emptyTitle = useRef<HTMLHeadingElement>(null);
   const elementsTitle = useRef<HTMLHeadingElement>(null);
@@ -61,6 +65,14 @@ export function BriefPage() {
           </div>
           <Preview markdown={markdown} />
         </div>
+      )}
+
+      {!isSaved && (
+        <p className={styles.unsaved} role="alert">
+          <strong>Your brief couldn't be saved in this browser.</strong> Its storage may be full or turned off, so your
+          latest changes will be lost when you close this tab.
+          {items.length > 0 && ' Copy or download the brief to keep them.'}
+        </p>
       )}
     </div>
   );
@@ -142,6 +154,7 @@ function GoalField({ goal }: { goal: string }) {
         className={styles.textarea}
         rows={3}
         value={goal}
+        maxLength={GOAL_MAX_LENGTH}
         onChange={(event) => setBriefGoal(event.target.value)}
         placeholder="e.g. A pricing page for our SaaS: a sticky navbar, three plan cards and an FAQ."
         aria-describedby={`${id}hint`}
@@ -314,6 +327,7 @@ function Item({ resolved, index, last, onRemove, removeRef }: ItemProps) {
         className={styles.textarea}
         rows={2}
         value={item.note}
+        maxLength={NOTE_MAX_LENGTH}
         onChange={(event) => setBriefNote(key, event.target.value)}
         placeholder="Anything that should differ from the example? e.g. Use our brand color"
       />

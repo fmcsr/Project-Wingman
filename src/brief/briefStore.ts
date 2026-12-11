@@ -20,6 +20,14 @@ export type Brief = { goal: string; items: BriefItem[] };
 /** An item with the example and the description it points at. */
 export type ResolvedItem = { key: string; item: BriefItem; example: LibraryExample; spec: UiElementSpec };
 
+/**
+ * The longest goal and note the brief page takes: room for several paragraphs, while a full brief stays far below the
+ * few megabytes a browser keeps for a site. The whole brief is saved on every keystroke, so one pasted wall of text
+ * could otherwise fill that space and stop every later change from being saved.
+ */
+export const GOAL_MAX_LENGTH = 2000;
+export const NOTE_MAX_LENGTH = 1000;
+
 /** The brief is kept in this browser under this key; there's no backend yet. */
 const BRIEF_KEY = 'pw-brief';
 const EMPTY: Brief = { goal: '', items: [] };
@@ -48,23 +56,29 @@ function readBrief(): Brief {
 }
 
 let current = readBrief();
+/** Whether the latest change reached the browser's storage. */
+let saved = true;
 
 function setBrief(next: Brief) {
   current = next;
   try {
     localStorage.setItem(BRIEF_KEY, JSON.stringify(next));
+    saved = true;
   } catch {
-    // Storage may be disabled in a private window; the brief then lasts until the tab closes
+    // Storage is full, or disabled in some private windows: the brief then lasts until the tab closes, and the brief
+    // page says so until a later change is saved
+    saved = false;
   }
   listeners.forEach((listener) => listener());
 }
 
 function subscribe(callback: () => void) {
   listeners.add(callback);
-  // Adding an element in another tab updates this one too
+  // Adding an element in another tab updates this one too, with the brief that tab saved
   const onStorage = (event: StorageEvent) => {
     if (event.key !== BRIEF_KEY) return;
     current = readBrief();
+    saved = true;
     callback();
   };
   window.addEventListener('storage', onStorage);
@@ -76,6 +90,14 @@ function subscribe(callback: () => void) {
 
 export function useBrief() {
   return useSyncExternalStore(subscribe, () => current, () => EMPTY);
+}
+
+/**
+ * Whether the brief's latest change was saved in this browser: false while storage refuses it (full, or disabled),
+ * true again once a change is saved.
+ */
+export function useBriefSaved() {
+  return useSyncExternalStore(subscribe, () => saved, () => true);
 }
 
 export function itemKey(ref: ElementRef) {

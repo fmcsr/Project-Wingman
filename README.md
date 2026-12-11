@@ -145,14 +145,16 @@ has a “Fill in” shortcut). It only works with `npm run dev` and must be remo
 
 - **Unit tests** sit next to the code (`*.test.ts`): the library registry, every element description (complete, with
   unique ids, and every landing page description in use), the photo credits (each file in a `photos/` folder listed in
-  its `CREDITS.md` with its Unsplash link and license) and the brief (the saved items it keeps, the Markdown it writes).
+  its `CREDITS.md` with its Unsplash link and license) and the brief (the saved items it keeps, moves and removes, a
+  change the browser won't save, the Markdown it writes).
 - **End-to-end tests** (`e2e/`) open the landing page, the library's tabs and every example's page at 1440 and 390 px:
   no console errors, nothing focusable or scrollable inside a demo, no sideways scrolling, every `data-inspect` id
   described and every description shown. On the landing page they also move the comparison lines with the keyboard,
   keep each AI slop site within its Wingman site's height, and hover an element through name tag, balloon, pin and
-  Esc. On the brief page they check where focus goes when an element is removed or the brief is cleared, and that a
-  saved element no longer in the library is reported, skipped when reordering and removed on request. They build the
-  app in development mode into `dist-e2e` and serve it on port 5199, or use the server running there; install the
+  Esc. On the brief page they check where focus goes when an element is removed or the brief is cleared, that a saved
+  element no longer in the library is reported, skipped when reordering and removed on request, that the goal and
+  notes stop at their limits, and that a change the browser won't save shows a message until one is saved. They build
+  the app in development mode into `dist-e2e` and serve it on port 5199, or use the server running there; install the
   browser once with `npx playwright install chromium`.
 
 CI (`.github/workflows/ci.yml`) runs them all on every pull request and push to `main`, and keeps the Playwright report
