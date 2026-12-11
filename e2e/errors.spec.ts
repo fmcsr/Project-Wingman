@@ -95,3 +95,29 @@ test("a saved session in a shape the app can't read counts as signed out", async
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back.');
   expect(await page.evaluate(() => localStorage.getItem('pw-session'))).toBeNull();
 });
+
+test("the landing page's comparisons show a note with Reload in their panel, and the page carries on", async ({
+  page,
+}) => {
+  const comparisons = /\/assets\/Comparisons-[\w-]+\.(js|css)$/;
+  await page.goto('/');
+  await page.route(comparisons, (route) => route.abort());
+  const loads = countLoads(page);
+  const without = page.getByRole('tab', { name: 'Without Wingman' });
+
+  // The first failure reloads the page once, in case a deploy had replaced the file; the second shows
+  const reloaded = page.waitForEvent('load');
+  await without.click();
+  await reloaded;
+  await without.click();
+
+  const panel = page.locator('#examples-panel');
+  await expect(panel.getByText("These examples didn't load.")).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Reload' })).toBeVisible();
+  await expect(page.locator('#hero-title')).toBeVisible();
+  expect(loads()).toBe(1);
+
+  // The gallery, in the landing page's own file, still shows
+  await page.getByRole('tab', { name: 'With Wingman' }).click();
+  await expect(panel.locator('[data-inspect]').first()).toBeVisible();
+});

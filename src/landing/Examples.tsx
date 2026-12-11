@@ -1,5 +1,6 @@
 import { lazy, Suspense, useDeferredValue, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
+import { ErrorBoundary } from '../errors/ErrorBoundary';
 import { InteractionGuide } from '../showcase/InteractionGuide';
 import { ButtonLink } from './ButtonLink';
 import { Gallery } from './Gallery';
@@ -124,7 +125,9 @@ export function Examples() {
       </div>
 
       <div id="examples-panel" role="tabpanel" aria-labelledby={`examples-tab-${shown}`} aria-busy={shown !== tab}>
-        <Suspense fallback={null}>{shown === 'with' ? <Gallery /> : <Comparisons />}</Suspense>
+        <ErrorBoundary resetKey={shown} fallback={() => <PanelError />}>
+          <Suspense fallback={null}>{shown === 'with' ? <Gallery /> : <Comparisons />}</Suspense>
+        </ErrorBoundary>
       </div>
 
       <div className={`container ${styles.more}`}>
@@ -134,5 +137,20 @@ export function Examples() {
         </ButtonLink>
       </div>
     </section>
+  );
+}
+
+/**
+ * In place of a tab whose code didn't load (the comparisons come in a file of their own): a note and Reload, while the
+ * rest of the landing page carries on. Going back to the other tab tries again.
+ */
+function PanelError() {
+  return (
+    <div className={`container ${styles.failed}`}>
+      <p>These examples didn't load.</p>
+      <button type="button" className={styles.reload} onClick={() => window.location.reload()}>
+        Reload
+      </button>
+    </div>
   );
 }
