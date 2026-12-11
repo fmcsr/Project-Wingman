@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import type { Ref } from 'react';
 import { flushSync } from 'react-dom';
 import { ButtonLink } from '../landing/ButtonLink';
 import { Link, useDocumentTitle } from '../router';
@@ -24,6 +25,7 @@ export function BriefPage() {
   const { goal } = useBrief();
   const items = useBriefItems();
   const markdown = useMemo(() => briefToMarkdown(goal, items), [goal, items]);
+  const emptyTitle = useRef<HTMLHeadingElement>(null);
 
   return (
     <div className={`container ${styles.page}`}>
@@ -39,12 +41,12 @@ export function BriefPage() {
       </header>
 
       {items.length === 0 ? (
-        <EmptyState />
+        <EmptyState titleRef={emptyTitle} />
       ) : (
         <div className={styles.layout}>
           <div className={styles.editor}>
             <GoalField goal={goal} />
-            <ItemList items={items} />
+            <ItemList items={items} onEmptied={() => emptyTitle.current?.focus()} />
           </div>
           <Preview markdown={markdown} />
         </div>
@@ -53,10 +55,13 @@ export function BriefPage() {
   );
 }
 
-function EmptyState() {
+function EmptyState({ titleRef }: { titleRef: Ref<HTMLHeadingElement> }) {
   return (
     <div className={styles.empty}>
-      <p className={styles.emptyTitle}>Your brief is empty</p>
+      {/* Focus lands here when the last element is removed or the brief is cleared: the button that had it is gone */}
+      <h2 ref={titleRef} className={styles.emptyTitle} tabIndex={-1}>
+        Your brief is empty
+      </h2>
       <p className={styles.emptyText}>
         Open an example in the library and choose <strong>Add to brief</strong> on any element, in its pinned
         explanation or in the element list next to it.
@@ -99,14 +104,37 @@ function GoalField({ goal }: { goal: string }) {
   );
 }
 
-function ItemList({ items }: { items: ResolvedItem[] }) {
+type ItemListProps = {
+  items: ResolvedItem[];
+  /** Called once the last element is gone, removed or cleared, and the empty state shows. */
+  onEmptied: () => void;
+};
+
+function ItemList({ items, onEmptied }: ItemListProps) {
   const [confirming, setConfirming] = useState(false);
   const clearRef = useRef<HTMLButtonElement>(null);
+  const removeButtons = useRef(new Map<string, HTMLButtonElement>());
 
   // The question replaces the button, so focus moves to Cancel and comes back when it's answered with Cancel
   const cancel = () => {
     flushSync(() => setConfirming(false));
     clearRef.current?.focus();
+  };
+
+  // Clearing takes the list away, the focused Clear button with it, so focus moves to the empty state
+  const clear = () => {
+    flushSync(() => clearBrief());
+    onEmptied();
+  };
+
+  // Removing takes the row away, its focused button with it. Apply the removal right away, then move focus to the
+  // next element's Remove button, the previous one's after the last element, or the empty state after the only one
+  const remove = (key: string) => {
+    const index = items.findIndex((resolved) => resolved.key === key);
+    const neighbour = items[index + 1] ?? items[index - 1];
+    flushSync(() => removeFromBrief(key));
+    if (neighbour) removeButtons.current.get(neighbour.key)?.focus();
+    else onEmptied();
   };
 
   return (
@@ -118,7 +146,7 @@ function ItemList({ items }: { items: ResolvedItem[] }) {
         {confirming ? (
           <div className={styles.confirm}>
             <span>Clear the whole brief?</span>
-            <button type="button" className={`${styles.textButton} ${styles.danger}`} onClick={clearBrief}>
+            <button type="button" className={`${styles.textButton} ${styles.danger}`} onClick={clear}>
               Clear
             </button>
             <button type="button" className={styles.textButton} onClick={cancel} autoFocus>
@@ -133,14 +161,33 @@ function ItemList({ items }: { items: ResolvedItem[] }) {
       </div>
       <ol className={styles.list}>
         {items.map((resolved, index) => (
-          <Item key={resolved.key} resolved={resolved} index={index} last={index === items.length - 1} />
+          <Item
+            key={resolved.key}
+            resolved={resolved}
+            index={index}
+            last={index === items.length - 1}
+            onRemove={() => remove(resolved.key)}
+            removeRef={(button) => {
+              if (button) removeButtons.current.set(resolved.key, button);
+              else removeButtons.current.delete(resolved.key);
+            }}
+          />
         ))}
       </ol>
     </section>
   );
 }
 
-function Item({ resolved, index, last }: { resolved: ResolvedItem; index: number; last: boolean }) {
+type ItemProps = {
+  resolved: ResolvedItem;
+  index: number;
+  last: boolean;
+  onRemove: () => void;
+  /** Receives the Remove button, so the list can move focus to it when a neighbour is removed. */
+  removeRef: Ref<HTMLButtonElement>;
+};
+
+function Item({ resolved, index, last, onRemove, removeRef }: ItemProps) {
   const { key, item, example, spec } = resolved;
   const noteId = useId();
   const upRef = useRef<HTMLButtonElement>(null);
@@ -196,9 +243,10 @@ function Item({ resolved, index, last }: { resolved: ResolvedItem; index: number
             </svg>
           </button>
           <button
+            ref={removeRef}
             type="button"
             className={styles.iconButton}
-            onClick={() => removeFromBrief(key)}
+            onClick={onRemove}
             aria-label={`Remove ${spec.name}`}
           >
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
