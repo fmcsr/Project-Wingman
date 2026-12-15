@@ -49,7 +49,8 @@ export const cookieBannerSpecs: UiElementSpec[] = [
     platforms: {
       ios: {
         name: 'App Tracking Transparency prompt',
-        api: 'ATTrackingManager.requestTrackingAuthorization(completionHandler:)',
+        // It only covers tracking across other companies' apps, so it doesn't replace a consent screen of the app's own
+        api: "ATTrackingManager.requestTrackingAuthorization(completionHandler:), for tracking across other companies' apps and sites only; other consent is the app's own screen",
       },
       web: { name: 'Cookie consent banner', api: 'Custom component; no built-in one' },
     },
