@@ -104,7 +104,7 @@ export const inlineAlertSpecs: UiElementSpec[] = [
     htmlTag: '<strong>',
     variant: 'Your card expires this month',
     summary: 'What happened, in a few words: the line people read first and often the only one.',
-    aliases: ['alert title', 'headline', 'the bold line'],
+    aliases: ['alert title', 'alert heading', 'the first line'],
     concepts: [
       {
         kind: 'appearance',
@@ -126,7 +126,7 @@ export const inlineAlertSpecs: UiElementSpec[] = [
     htmlTag: '<p>',
     variant: 'One line · what to do',
     summary: 'One line under the title that says why it matters or what to do about it.',
-    aliases: ['message', 'body text', 'details'],
+    aliases: ['message', 'alert body', 'details'],
     concepts: [
       {
         kind: 'appearance',
