@@ -1,0 +1,874 @@
+/*
+ * A chat in Chatter, the library's messaging app: its deep teal accent, its bubbles and its voice message, on a plain
+ * wallpaper, in the iOS system font and the page's light or dark theme. Red belongs to the recording alone.
+ *
+ * The screen fills a picture shaped like a phone; a squarer picture shows the lower part of a phone up to 360px wide
+ * instead, with its black border and band.
+ */
+.tile {
+  --text: light-dark(#111b21, #e9edef);
+  --secondary: light-dark(rgb(17 27 33 / 0.6), rgb(233 237 239 / 0.6));
+  --muted: light-dark(#74838b, #75848c);
+  --accent: light-dark(#0b7a75, #3cc6bd);
+  --on-accent: light-dark(#fff, #04211f);
+  --wall: light-dark(#e8edf0, #0c1317);
+  --in: light-dark(#fff, #1f2a30);
+  --out: light-dark(#d5f2ee, #0f4f49);
+  --chrome: light-dark(#f7f8f9, #171d21);
+  --hairline: light-dark(rgb(17 27 33 / 0.1), rgb(233 237 239 / 0.08));
+  --red: light-dark(#ff3b30, #ff453a);
+  --band: light-dark(#c7c7cc, #48484a);
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+  /* The round button pops a little past its size, as it does under a thumb */
+  --pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* The finger sliding left: it speeds up and slows down as a hand does */
+  --hand: cubic-bezier(0.4, 0, 0.6, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: hold-to-record-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The screen. It isn't a container itself, so sizes inside are worked out from the picture. */
+.screen {
+  --sw: 100cqw;
+  /* The screen's size against a 402pt-wide iPhone (tan(atan2(a, b)) is a ÷ b as a number) */
+  --s: tan(atan2(var(--sw), 402px));
+  --home: calc(34px * var(--s));
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--wall);
+}
+
+/* A squarer picture: a phone 402 × 874pt in shape, its bottom 14px above the picture's edge and its top cut off */
+@container hold-to-record-tile (aspect-ratio > 0.75) {
+  .screen {
+    --phone: min(360px, 100cqw - 48px);
+    --sw: var(--phone);
+
+    top: auto;
+    right: auto;
+    bottom: 14px;
+    left: calc(50% - var(--phone) / 2);
+    width: var(--phone);
+    height: calc(var(--phone) * 874 / 402);
+    border-radius: 0 0 44px 44px;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+}
+
+.icon {
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The conversation is anchored to the composer: new messages arrive at the bottom and push older ones up */
+.thread {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: calc(var(--home) + 49px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 10px 10px;
+  font-size: 14px;
+  line-height: 19px;
+  transition: opacity 250ms ease;
+}
+
+/* The end of the loop: the chat dips out and comes back as it started */
+.tile[data-phase='dip'] .thread {
+  opacity: 0;
+  transition-duration: 200ms;
+}
+
+.day {
+  align-self: center;
+  margin: 8px 0 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 15px;
+  color: light-dark(#54656f, #8b9aa3);
+  background: light-dark(rgb(255 255 255 / 0.92), rgb(31 42 48 / 0.92));
+  box-shadow: 0 1px 1px light-dark(rgb(11 20 26 / 0.08), rgb(0 0 0 / 0.3));
+}
+
+/* Bubbles: neutral on the left for them, accent-tinted on the right for you */
+.received,
+.sent {
+  position: relative;
+  max-width: 80%;
+  margin-top: 2px;
+  padding: 6px 8px 6px 9px;
+  border-radius: 10px;
+  box-shadow: 0 1px 0.5px light-dark(rgb(11 20 26 / 0.13), rgb(0 0 0 / 0.3));
+}
+
+.received {
+  align-self: flex-start;
+  background: var(--in);
+}
+
+.sent {
+  align-self: flex-end;
+  background: var(--out);
+}
+
+/* The first bubble in a row gets a tail: its top corner turns square and a small triangle sticks out */
+.first {
+  margin-top: 8px;
+}
+
+.first::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 13px;
+  background: inherit;
+}
+
+.received.first {
+  border-top-left-radius: 0;
+}
+
+.received.first::before {
+  left: -8px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+.sent.first {
+  border-top-right-radius: 0;
+}
+
+.sent.first::before {
+  right: -8px;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+/* Time (and receipt) float at the end of the last line; when that line is full, they drop below it */
+.meta {
+  float: right;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: 5px -2px -5px 10px;
+  font-size: 10.5px;
+  line-height: 13px;
+  color: var(--secondary);
+}
+
+.receipt {
+  width: 16px;
+  height: 11px;
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.receipt[data-read] {
+  stroke: light-dark(#0a84ff, #53bdeb);
+}
+
+/* The voice message's row: closed until the first take is sent, then it opens and the chat moves up */
+.arrival {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+
+.tile[data-sent] .arrival {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 380ms var(--ios);
+}
+
+.arrivalInner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-height: 0;
+}
+
+.arrival .voice {
+  opacity: 0;
+  translate: 0 14px;
+}
+
+.tile[data-sent] .arrival .voice {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 250ms ease 80ms,
+    translate 380ms var(--ios);
+}
+
+/* The voice message: play, its waveform, its length and the time, as Chatter draws one */
+.voice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px 5px 7px;
+}
+
+.play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+/* Nudged right: a triangle looks off-center when its box is centered */
+.playIcon {
+  width: 14px;
+  height: 14px;
+  margin-left: 2px;
+  fill: currentColor;
+}
+
+.track {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+  overflow: hidden;
+}
+
+.bar {
+  flex: none;
+  width: 3px;
+  border-radius: 999px;
+  background: light-dark(#8fb5b1, #4f8f88);
+}
+
+.voiceMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 10.5px;
+  line-height: 13px;
+  color: var(--secondary);
+}
+
+.voiceMeta .meta {
+  float: none;
+  margin: 0;
+}
+
+/* Status bar and header share one frosted bar, as on iOS; older messages scroll up underneath */
+.top {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  padding-top: calc(54px * var(--s));
+  border-bottom: 1px solid var(--hairline);
+  background: light-dark(rgb(247 248 249 / 0.88), rgb(23 29 33 / 0.88));
+  backdrop-filter: blur(20px);
+}
+
+/* Status bar and Dynamic Island, drawn at an iPhone's 402pt width and scaled to the screen */
+.statusBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 402px;
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+}
+
+/* The time and the icons, each centered in the 132pt nearest its edge, level with the island's middle */
+.clock,
+.indicators {
+  position: absolute;
+  width: 132px;
+}
+
+.clock {
+  top: 19px;
+  left: 0;
+  line-height: 21px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicators {
+  top: 23.5px;
+  right: 0;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 138px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0 10px 0 4px;
+  color: var(--accent);
+}
+
+.back {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+/* iOS draws its back chevron heavier than the other icons */
+.chevron {
+  stroke-width: 2.6;
+}
+
+.unread {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: -3px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.avatar {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.contact {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+
+.status {
+  font-size: 11.5px;
+  line-height: 14px;
+  color: light-dark(#5f6f78, #8b9aa3);
+}
+
+/* Composer: pinned to the bottom; the deep bottom padding keeps it clear of the home indicator */
+.composer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(var(--home) + 49px);
+  border-top: 1px solid var(--hairline);
+  color: var(--accent);
+  background: var(--chrome);
+}
+
+/* The message row and the recording row share one place and cross-fade */
+.row {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+}
+
+.row[data-row='message'] {
+  transition:
+    opacity 200ms ease 100ms,
+    visibility 0s;
+}
+
+.tile:is([data-phase='rec'], [data-phase='slide'], [data-phase='trash']) .row[data-row='message'] {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 120ms ease,
+    visibility 0s linear 120ms;
+}
+
+.field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  height: 34px;
+  padding: 0 8px 0 12px;
+  border: 1px solid light-dark(#dde2e5, #2c3840);
+  border-radius: 17px;
+  background: light-dark(#fff, #222c32);
+}
+
+.placeholder {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.sticker {
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+}
+
+.mic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+}
+
+/* Recording: the red dot and the timer, then the live waveform over Slide to cancel; the right end stays clear for the
+   finger */
+.row[data-row='recording'] {
+  padding-right: 46px;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 150ms ease,
+    visibility 0s linear 150ms;
+}
+
+.tile:is([data-phase='rec'], [data-phase='slide']) .row[data-row='recording'] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 150ms ease 60ms,
+    visibility 0s;
+}
+
+.timer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The red dot blinks slowly while the mic is on */
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: blink 1s ease-in-out infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.recording {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+/* The live waveform: levels come in at the right edge, 24px a second, and slide left, fading out at the left edge */
+.live {
+  position: relative;
+  height: 18px;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 20px);
+}
+
+.liveTrack {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  animation: record 12s linear forwards;
+}
+
+.liveTrack span {
+  flex: none;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--secondary);
+}
+
+@keyframes record {
+  to {
+    translate: -288px 0;
+  }
+}
+
+.hint {
+  font-size: 12px;
+  line-height: 15px;
+  white-space: nowrap;
+  color: var(--secondary);
+}
+
+/* The arrow nudges left, the way to go */
+.hintArrow {
+  display: inline-block;
+  animation: nudge 1.2s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  50% {
+    translate: -3px 0;
+  }
+}
+
+/* Sliding left, the hint goes the same way and fades: past it, the take is thrown away */
+.tile[data-phase='slide'] .hint {
+  opacity: 0;
+  translate: -36px 0;
+  transition:
+    opacity 400ms ease,
+    translate 520ms var(--hand);
+}
+
+/* The trash, where the red dot was: it rises, opens its lid for the mic falling in, closes and sinks away */
+.trash {
+  position: absolute;
+  bottom: calc(var(--home) + 8px);
+  left: 4px;
+  width: 22px;
+  height: 28px;
+}
+
+.fling {
+  position: absolute;
+  top: 4px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  fill: var(--red);
+  opacity: 0;
+}
+
+.bin {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+  opacity: 0;
+}
+
+.lid {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: left bottom;
+}
+
+.can {
+  fill: var(--muted);
+}
+
+.tile[data-phase='trash'] .fling {
+  animation: fling 900ms ease-in-out forwards;
+}
+
+.tile[data-phase='trash'] .bin {
+  animation: bin 1100ms ease forwards;
+}
+
+.tile[data-phase='trash'] .lid {
+  animation: lid 1100ms ease forwards;
+}
+
+@keyframes fling {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+  }
+
+  40% {
+    translate: 0 -38px;
+    rotate: 180deg;
+  }
+
+  70% {
+    opacity: 1;
+    translate: 0 2px;
+    rotate: 360deg;
+    scale: 0.75;
+  }
+
+  80%,
+  100% {
+    opacity: 0;
+    translate: 0 8px;
+    rotate: 360deg;
+    scale: 0.6;
+  }
+}
+
+@keyframes bin {
+  0% {
+    opacity: 0;
+    translate: 0 22px;
+  }
+
+  22%,
+  80% {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 0 22px;
+  }
+}
+
+@keyframes lid {
+  0%,
+  25% {
+    rotate: 0deg;
+  }
+
+  35%,
+  60% {
+    rotate: -45deg;
+  }
+
+  70%,
+  100% {
+    rotate: 0deg;
+  }
+}
+
+/*
+ * The lock, a pill floating above the finger: a padlock and an arrow pointing up to it. It rises in a moment after
+ * the mic is pressed and fades away when the finger slides off to cancel.
+ */
+.lock {
+  position: absolute;
+  top: calc(100% - var(--home) - 22px - 32px - 14px - 76px);
+  left: calc(100% - 28px - 18px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  width: 36px;
+  height: 76px;
+  border-radius: 18px;
+  color: var(--secondary);
+  background: light-dark(rgb(255 255 255 / 0.94), rgb(35 45 51 / 0.94));
+  box-shadow:
+    0 2px 10px light-dark(rgb(11 20 26 / 0.14), rgb(0 0 0 / 0.45)),
+    inset 0 0 0 0.5px var(--hairline);
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 18px;
+  transition:
+    opacity 160ms ease,
+    translate 200ms ease,
+    visibility 0s linear 200ms;
+}
+
+.lock .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.tile[data-phase='rec'] .lock {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    opacity 200ms ease 120ms,
+    translate 420ms var(--ios) 120ms,
+    visibility 0s;
+}
+
+/* Under the finger, the mic grows into a 64px round button in the accent, which follows it when it slides */
+.big {
+  position: absolute;
+  top: calc(100% - var(--home) - 22px - 32px);
+  left: calc(100% - 28px - 32px);
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  color: var(--on-accent);
+  background: var(--accent);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.2);
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.4;
+  transition:
+    opacity 160ms ease,
+    scale 200ms ease,
+    visibility 0s linear 200ms;
+}
+
+.bigMic {
+  width: 28px;
+  height: 28px;
+  fill: currentColor;
+}
+
+.tile:is([data-phase='rec'], [data-phase='slide']) .big {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 120ms ease,
+    scale 320ms var(--pop),
+    visibility 0s;
+}
+
+.tile:is([data-phase='slide'], [data-phase='trash']) .big {
+  translate: -110px 0;
+}
+
+.tile[data-phase='slide'] .big {
+  transition: translate 520ms var(--hand);
+}
+
+.homeIndicator {
+  position: absolute;
+  bottom: calc(8px * var(--s));
+  left: 50%;
+  width: calc(134px * var(--s));
+  height: calc(5px * var(--s));
+  border-radius: 3px;
+  background: var(--text);
+  translate: -50% 0;
+}
+
+/*
+ * The finger: a gray touch with a light rim, as a screen recording shows it. It appears on the mic while it holds
+ * it, slides 110px to the left to cancel, and fades as it lifts.
+ */
+.finger {
+  position: absolute;
+  top: calc(100% - var(--home) - 22px);
+  left: calc(100% - 28px);
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 240ms ease,
+    visibility 0s linear 240ms;
+}
+
+.tile[data-finger='left'] .finger {
+  left: calc(100% - 138px);
+}
+
+.tile[data-down] .finger {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms var(--ios),
+    visibility 0s;
+}
+
+.tile[data-down][data-finger='left'] .finger {
+  transition: left 520ms var(--hand);
+}
+
+/* Held while a part is inspected: the dot, the arrow and the waveform stop where they are */
+.tile[data-held] :is(.dot, .hintArrow, .liveTrack) {
+  animation-play-state: paused;
+}
+
+/* The still picture: a second of the take in, the dot lit */
+.tile[data-final] * {
+  animation: none !important;
+}
+
+.tile[data-final] .liveTrack {
+  translate: -44px 0;
+}
+
+/* Reduced motion: the second take stays at one second (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
