@@ -1,0 +1,865 @@
+/*
+ * An album page in a music app on an iPhone screen, in iOS 26's look: the page in iOS's own light and dark colors,
+ * and floating glass for the tab bar, the search button and the mini player above them. One accent, tangerine, is
+ * the app's own: the artist's name, the album's buttons, the song playing and the open tab. Now Playing is dark in
+ * both themes, in a deep teal taken from the cover.
+ *
+ * The screen fills a picture shaped like a phone; a squarer picture shows the lower part of a phone up to 360px wide
+ * instead, with its black border and band. Now Playing is laid out in the part of the screen in view.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --separator: light-dark(rgb(60 60 67 / 0.2), rgb(84 84 88 / 0.65));
+  --page: light-dark(#fff, #000);
+  --fill: light-dark(rgb(118 118 128 / 0.12), rgb(118 118 128 / 0.24));
+  --accent: light-dark(#c2410c, #ff8a4c);
+  --band: light-dark(#c7c7cc, #48484a);
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+  /* A finger dragging the list: it speeds up and slows down as a hand does */
+  --hand: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: mini-player-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * The screen. It isn't a container itself, so sizes inside are worked out from the picture: the screen's width
+ * (`--sw`) and height (`--sh`), how much of it is in view (`--visible`) and how much is cut off at the top
+ * (`--hidden`).
+ */
+.screen {
+  --sw: 100cqw;
+  --sh: 100cqh;
+  --visible: 100cqh;
+  --hidden: 0px;
+  /* The screen's size against a 402pt-wide iPhone (tan(atan2(a, b)) is a ÷ b as a number) */
+  --s: tan(atan2(var(--sw), 402px));
+  --home: calc(34px * var(--s));
+  /* Now Playing's top margin: under the status bar */
+  --np-pad: calc(54px * var(--s));
+  /* The tab bar floats a little above the home indicator; the mini player 8px above the tab bar */
+  --tab-bottom: calc(24px * var(--s));
+  --bar-bottom: calc(var(--tab-bottom) + 62px);
+  /* The big cover: as wide as the screen allows, or as tall as the room above the song's details (202px with their
+     margins) */
+  --art: min(var(--sw) - 64px, var(--visible) - var(--np-pad) - 212px - var(--home));
+  /*
+   * Where the songs start on the album page, and how far it's scrolled at first: enough to bring them up to about
+   * two fifths of the part in view.
+   */
+  --list-top: calc(54px * var(--s) + 48px + min(var(--sw) * 0.56, 200px) + 136px);
+  --scroll: max(0px, var(--list-top) - var(--hidden) - var(--visible) * 0.42);
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--page);
+}
+
+/* A squarer picture: a phone 402 × 874pt in shape, its bottom 14px above the picture's edge and its top cut off */
+@container mini-player-tile (aspect-ratio > 0.75) {
+  .screen {
+    --phone: min(360px, 100cqw - 48px);
+    --sw: var(--phone);
+    --sh: calc(var(--phone) * 874 / 402);
+    --visible: calc(100cqh - 14px);
+    --hidden: calc(var(--sh) - var(--visible));
+    --np-pad: 6px;
+
+    top: auto;
+    right: auto;
+    bottom: 14px;
+    left: calc(50% - var(--phone) / 2);
+    width: var(--phone);
+    height: var(--sh);
+    border-radius: 0 0 44px 44px;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+}
+
+.icon {
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glyph {
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+/* Liquid Glass: a translucent fill that blurs what's under it, a hairline edge and a light catch along the top */
+.round,
+.tabBar,
+.search,
+.bar {
+  background: light-dark(rgb(255 255 255 / 0.72), rgb(44 44 46 / 0.72));
+  backdrop-filter: blur(16px) saturate(180%);
+  box-shadow:
+    0 4px 14px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.35)),
+    inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.12)),
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.08));
+}
+
+/* The album page; its content scrolls under the floating bars */
+.page {
+  position: absolute;
+  inset: 0;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(54px * var(--s) + 48px) 16px 150px;
+  translate: 0 calc(-1 * var(--scroll));
+  transition: translate 620ms var(--hand);
+}
+
+.tile[data-scroll='down'] .content {
+  translate: 0 calc(-1 * var(--scroll) - 132px);
+}
+
+.cover {
+  width: min(calc(var(--sw) * 0.56), 200px);
+  aspect-ratio: 1;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+}
+
+.album {
+  margin-top: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 22px;
+  letter-spacing: -0.01em;
+}
+
+.albumArtist {
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--accent);
+}
+
+.albumMeta {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--secondary);
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  border-radius: 20px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--fill);
+}
+
+.pillIcon {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.pillStroke {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tracks {
+  display: grid;
+  width: 100%;
+  margin-top: 14px;
+}
+
+/* A song: its number (bars that move for the one playing), its title and a more button, over an inset hairline */
+.track {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px 1fr 20px;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.track::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 32px;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.number {
+  text-align: center;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.trackTitle {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.trackMore {
+  width: 20px;
+  height: 20px;
+  fill: var(--secondary);
+}
+
+/* The song playing: four bars that rise and fall while it plays and stop where they are when it's paused */
+.bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  height: 13px;
+}
+
+.bars span {
+  width: 3px;
+  height: 13px;
+  border-radius: 1px;
+  background: var(--accent);
+  transform-origin: bottom;
+  animation: level 820ms ease-in-out infinite alternate paused;
+}
+
+.bars span:nth-child(1) {
+  scale: 1 0.55;
+  animation-delay: -300ms;
+}
+
+.bars span:nth-child(2) {
+  scale: 1 1;
+  animation-duration: 640ms;
+  animation-delay: -100ms;
+}
+
+.bars span:nth-child(3) {
+  scale: 1 0.35;
+  animation-duration: 900ms;
+  animation-delay: -520ms;
+}
+
+.bars span:nth-child(4) {
+  scale: 1 0.75;
+  animation-duration: 720ms;
+  animation-delay: -240ms;
+}
+
+.tile[data-running] .bars span {
+  animation-play-state: running;
+}
+
+@keyframes level {
+  from {
+    scale: 1 0.25;
+  }
+
+  to {
+    scale: 1 1;
+  }
+}
+
+.footer {
+  align-self: flex-start;
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--secondary);
+}
+
+/* The page fades out under the status bar as it scrolls, as iOS 26 does at the top edge */
+.edge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(54px * var(--s) + 24px);
+  background: linear-gradient(var(--page) 55%, transparent);
+}
+
+/* And under the floating bars, the page blurs and fades out, so the tabs stay easy to read */
+.bottomEdge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(var(--bar-bottom) + 12px);
+  background: linear-gradient(transparent, var(--page) 72%);
+  backdrop-filter: blur(6px);
+  mask-image: linear-gradient(transparent, #000 40%);
+}
+
+/* Back and more, as round glass buttons floating over the page */
+.round {
+  position: absolute;
+  top: calc(54px * var(--s) + 4px);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.round[data-side='left'] {
+  left: 12px;
+}
+
+.round[data-side='right'] {
+  right: 12px;
+}
+
+/* The tab bar: four tabs in a glass capsule, the open one on a gray lozenge in the accent, and search on its own */
+.tabs {
+  position: absolute;
+  right: 12px;
+  bottom: var(--tab-bottom);
+  left: 12px;
+  display: flex;
+  gap: 6px;
+  height: 54px;
+}
+
+.tabBar {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 3px;
+  border-radius: 27px;
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  border-radius: 24px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 12px;
+  letter-spacing: -0.01em;
+}
+
+.tab[data-active] {
+  color: var(--accent);
+  background: var(--fill);
+}
+
+.tabIcon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+.tabStroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+
+.search {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  border-radius: 50%;
+}
+
+/* The mini player: a glass capsule 48px tall above the tab bar, as wide as the tab bar and search together */
+.bar {
+  position: absolute;
+  right: 12px;
+  bottom: var(--bar-bottom);
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 6px 0 8px;
+  border-radius: 24px;
+  transition: scale 220ms ease;
+}
+
+/* Under a finger, the glass gives a little */
+.bar[data-pressed] {
+  scale: 0.97;
+  transition-duration: 90ms;
+}
+
+.barArt {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  object-fit: cover;
+}
+
+.barText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.barTitle,
+.barArtist {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.barTitle {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.barArtist {
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--secondary);
+}
+
+.barControls {
+  display: flex;
+  flex: none;
+}
+
+.barButton {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  transition: background-color 220ms ease;
+}
+
+.barButton[data-pressed] {
+  background: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.14));
+  transition-duration: 60ms;
+}
+
+/* The progress line: 2px along the bottom, inside the capsule's round ends; the song's played part in the label color */
+.progress {
+  position: absolute;
+  right: 22px;
+  bottom: 0;
+  left: 22px;
+  height: 7px;
+}
+
+.progress::before,
+.progressFill {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.progress::before {
+  content: '';
+  background: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.16));
+}
+
+.progressFill {
+  background: var(--label);
+  transform-origin: left;
+  transition: transform 1s linear;
+}
+
+/*
+ * Now Playing, over everything but the status bar, in the part of the screen in view. Closed, it's clipped to the
+ * mini player's capsule and see-through. A tap grows the clip to the whole screen with iOS's sheet curve while the
+ * cover flies from the bar to its place; a swipe down shrinks it back, and it fades out over the bar at the end.
+ */
+.nowPlaying {
+  position: absolute;
+  top: var(--hidden);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  color: #fff;
+  /* The cover's teal, a shade darker toward the bottom */
+  background: linear-gradient(#1c4555, #0c2430);
+  clip-path: inset(calc(100% - var(--bar-bottom) - 48px) 12px var(--bar-bottom) 12px round 24px);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    clip-path 480ms var(--ios),
+    translate 480ms var(--ios),
+    opacity 140ms ease 380ms,
+    visibility 0s linear 520ms;
+}
+
+.tile:is([data-view='open'], [data-view='drag']) .nowPlaying {
+  clip-path: inset(0 round 0);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    clip-path 560ms var(--ios),
+    translate 300ms ease,
+    opacity 120ms ease,
+    visibility 0s;
+}
+
+/* Swiped down, it follows the finger, its top corners rounding like a sheet's */
+.tile[data-view='drag'] .nowPlaying {
+  clip-path: inset(0 round 28px 28px 0 0);
+  translate: 0 90px;
+  transition:
+    clip-path 380ms ease,
+    translate 380ms cubic-bezier(0.3, 0, 0.5, 1);
+}
+
+.grabber {
+  position: absolute;
+  top: calc(var(--np-pad) + 8px);
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.35);
+}
+
+/* The cover: closed, exactly over the mini player's; open, big under the grabber */
+.npArt {
+  position: absolute;
+  top: calc(100% - var(--bar-bottom) - 40px);
+  left: 20px;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  object-fit: cover;
+  box-shadow: 0 0 0 rgb(0 0 0 / 0);
+  transition:
+    top 480ms var(--ios),
+    left 480ms var(--ios),
+    width 480ms var(--ios),
+    height 480ms var(--ios),
+    border-radius 480ms var(--ios),
+    box-shadow 480ms ease;
+}
+
+.tile:is([data-view='open'], [data-view='drag']) .npArt {
+  top: calc(var(--np-pad) + 26px);
+  left: calc(50% - var(--art) / 2);
+  width: var(--art);
+  height: var(--art);
+  border-radius: 12px;
+  box-shadow: 0 14px 34px rgb(0 0 0 / 0.4);
+  transition-duration: 560ms;
+}
+
+/* The song's details, bottom up from the home indicator: title row 46px, scrubber 30px, controls 52px */
+.npInfo {
+  position: absolute;
+  right: 28px;
+  bottom: calc(var(--home) + 10px);
+  left: 28px;
+  display: flex;
+  flex-direction: column;
+}
+
+.grabber,
+.npInfo {
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    opacity 120ms ease,
+    translate 0s linear 120ms;
+}
+
+.tile:is([data-view='open'], [data-view='drag']) :is(.grabber, .npInfo) {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 300ms ease 160ms,
+    translate 460ms var(--ios) 120ms;
+}
+
+.npRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+}
+
+.npText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.npTitle,
+.npArtist {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.npTitle {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 22px;
+}
+
+.npArtist {
+  font-size: 16px;
+  line-height: 22px;
+  color: rgb(255 255 255 / 0.6);
+}
+
+.npRound {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.14);
+}
+
+.npRound .icon,
+.npRound .glyph {
+  width: 18px;
+  height: 18px;
+}
+
+.scrubber {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  height: 30px;
+  margin-top: 16px;
+}
+
+.scrubTrack {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.25);
+}
+
+.scrubFill {
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 0.85);
+  transform-origin: left;
+  transition: transform 1s linear;
+}
+
+.times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  color: rgb(255 255 255 / 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+.npControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  height: 52px;
+  margin-top: 10px;
+}
+
+.npSkip {
+  width: 34px;
+  height: 34px;
+  fill: #fff;
+}
+
+.npToggle {
+  width: 44px;
+  height: 44px;
+  fill: #fff;
+}
+
+/* Status bar and Dynamic Island, drawn at an iPhone's 402pt width and scaled to the screen; white over Now Playing */
+.statusBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 402px;
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+  transition: color 250ms ease;
+}
+
+.tile[data-view='open'] :is(.statusBar, .homeIndicator) {
+  color: #fff;
+}
+
+/* The time and the icons, each centered in the 132pt nearest its edge, level with the island's middle */
+.clock,
+.indicators {
+  position: absolute;
+  width: 132px;
+}
+
+.clock {
+  top: 19px;
+  left: 0;
+  line-height: 21px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicators {
+  top: 23.5px;
+  right: 0;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 138px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+.homeIndicator {
+  position: absolute;
+  bottom: calc(8px * var(--s));
+  left: 50%;
+  width: calc(134px * var(--s));
+  height: calc(5px * var(--s));
+  border-radius: 3px;
+  background: currentColor;
+  translate: -50% 0;
+  transition: color 250ms ease;
+}
+
+/*
+ * The finger: a gray touch with a light rim, as a screen recording shows it. It appears where it presses and fades
+ * as it lifts; it moves only while dragging (the list by 132px, Now Playing by 90px) and jumps while it's out of
+ * sight.
+ */
+.finger {
+  position: absolute;
+  top: calc(100% - var(--bar-bottom) - 74px);
+  left: 62%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 240ms ease,
+    visibility 0s linear 240ms;
+}
+
+.tile[data-finger='high'] .finger {
+  top: calc(100% - var(--bar-bottom) - 74px - 132px);
+}
+
+.tile[data-finger='play'] .finger {
+  top: calc(100% - var(--bar-bottom) - 24px);
+  left: calc(100% - 69px);
+}
+
+.tile[data-finger='bar'] .finger {
+  top: calc(100% - var(--bar-bottom) - 24px);
+  left: 96px;
+}
+
+.tile[data-finger='art'] .finger {
+  top: calc(var(--hidden) + var(--np-pad) + 26px + var(--art) / 2);
+  left: 50%;
+}
+
+.tile[data-finger='art-low'] .finger {
+  top: calc(var(--hidden) + var(--np-pad) + 26px + var(--art) / 2 + 90px);
+  left: 50%;
+}
+
+.tile[data-down] .finger {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms var(--ios),
+    visibility 0s;
+}
+
+.tile[data-down][data-drag] .finger {
+  transition: top 620ms var(--hand);
+}
+
+.tile[data-down][data-drag][data-view='drag'] .finger {
+  transition: top 380ms cubic-bezier(0.3, 0, 0.5, 1);
+}
+
+/* Reduced motion: the bar stays closed over the album page (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
