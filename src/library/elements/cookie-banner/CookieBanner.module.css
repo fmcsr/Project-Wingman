@@ -1,0 +1,529 @@
+/*
+ * A cabin-rental site with the consent card that loads with it, in the idiom of the consent banners across the web: a
+ * white card (near-black in dark mode) in the bottom-left corner with a hairline and a soft shadow, short copy, and
+ * Reject all and Accept all as twin buttons in the page's ink color, neither one pushed. The site's forest green is
+ * the one accent: the switches when they're on and Save preferences.
+ */
+.tile {
+  --page: light-dark(#ffffff, #121412);
+  --text: light-dark(#1d211e, #e9ece8);
+  --text-2: light-dark(#59615b, #a9b0aa);
+  --text-3: light-dark(#868d88, #737a74);
+  --line: light-dark(#e6e8e5, #2a2e2b);
+  --fill: light-dark(#f3f4f2, #1f2320);
+  --accent: light-dark(#2e6b4f, #6fbf93);
+  --accent-text: light-dark(#ffffff, #0f1f16);
+  --ink: light-dark(#1d211e, #eef0ec);
+  --ink-text: light-dark(#ffffff, #141714);
+  --card: light-dark(#ffffff, #1b1e1c);
+  --card-line: light-dark(rgb(20 24 21 / 0.1), rgb(255 255 255 / 0.09));
+  --switch-off: light-dark(#cfd3cf, #3d423e);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--page);
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The site: dips out and back in between rounds, as a fresh visit */
+.site {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  transition: opacity 300ms ease;
+}
+
+.tile[data-dip] :is(.site, .reopen) {
+  opacity: 0;
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 22px;
+  height: 52px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.mark {
+  width: 18px;
+  height: 18px;
+  fill: var(--accent);
+}
+
+.nav {
+  display: none;
+  gap: 18px;
+  color: var(--text-2);
+}
+
+.signIn {
+  display: none;
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.menu {
+  margin-left: auto;
+  color: var(--text-2);
+}
+
+.hero {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 22px 20px 18px;
+}
+
+.headline {
+  max-width: 20ch;
+  font-size: 24px;
+  text-wrap: balance;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  max-width: 46ch;
+  color: var(--text-2);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 380px);
+  height: 40px;
+  margin-top: 6px;
+  padding: 0 4px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--text-3);
+  box-shadow: 0 2px 8px light-dark(rgb(20 24 21 / 0.06), rgb(0 0 0 / 0.3));
+}
+
+.searchText {
+  flex: 1;
+}
+
+.searchButton {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 16px;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent);
+}
+
+/* The stays: as many photo cards as fit across */
+.stays {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 4px 20px 0;
+}
+
+.stay {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.stay:not(:first-child) {
+  display: none;
+}
+
+.photo {
+  width: 100%;
+  height: 150px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.stayName {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.stayMeta {
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--text-2);
+  text-overflow: ellipsis;
+}
+
+.stayMeta b {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/*
+ * The banner: a card in the bottom-left corner. It slides up as the page loads and back down once a choice is made;
+ * the page behind stays readable and usable around it.
+ */
+.banner {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: min(360px, 100% - 32px);
+  padding: 16px 16px 14px;
+  border: 1px solid var(--card-line);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow:
+    0 2px 6px light-dark(rgb(20 24 21 / 0.06), rgb(0 0 0 / 0.3)),
+    0 16px 40px -10px light-dark(rgb(20 24 21 / 0.28), rgb(0 0 0 / 0.65));
+  translate: 0 calc(100% + 24px);
+  visibility: hidden;
+  transition:
+    translate 320ms cubic-bezier(0.4, 0, 1, 1),
+    visibility 0s linear 320ms;
+}
+
+.tile[data-up] .banner {
+  translate: none;
+  visibility: visible;
+  transition:
+    translate 460ms cubic-bezier(0.2, 0.9, 0.25, 1),
+    visibility 0s;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+/* Folding sections: a one-row grid that opens from 0fr to 1fr, so the card grows with what's in it */
+.fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 280ms var(--ease);
+}
+
+.fold > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.fold[data-fold='prefs'] {
+  grid-template-rows: 0fr;
+}
+
+.tile[data-prefs] .fold[data-fold='prefs'] {
+  grid-template-rows: 1fr;
+}
+
+.tile[data-dip] .fold {
+  transition: none;
+}
+
+.copy {
+  display: block;
+  padding-top: 6px;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--text-2);
+}
+
+.link {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Customize: a disclosure that folds the categories out, its chevron turning as they open */
+.customize {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  height: 30px;
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+.chevron {
+  width: 14px;
+  height: 14px;
+  transition: rotate 220ms var(--ease);
+}
+
+.tile[data-prefs] .chevron {
+  rotate: 180deg;
+}
+
+.tile[data-at='customize'] .customize {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prefs {
+  display: flex;
+  flex-direction: column;
+}
+
+.category {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-top: 1px solid var(--line);
+}
+
+.categoryText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.categoryName {
+  font-weight: 600;
+}
+
+.categoryInfo {
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--text-3);
+  text-overflow: ellipsis;
+}
+
+.alwaysOn {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* The switches: gray when off, green when on; Necessary's is on and can't be turned off */
+.switch {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--switch-off);
+  transition: background-color 160ms;
+}
+
+.switch::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  content: '';
+  transition: translate 160ms var(--ease);
+}
+
+.switch:is([data-on], [data-locked]) {
+  background: var(--accent);
+}
+
+.switch:is([data-on], [data-locked])::after {
+  translate: 14px 0;
+}
+
+.switch[data-locked] {
+  opacity: 0.45;
+}
+
+.save {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  margin: 6px 0 2px;
+  border-radius: 8px;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent);
+  transition:
+    filter 120ms,
+    scale 120ms var(--ease);
+}
+
+.tile[data-at='save'] .save {
+  filter: brightness(1.08);
+}
+
+.tile[data-at='save'][data-press] .save {
+  scale: 0.98;
+}
+
+/* Reject all and Accept all: the same size, the same color, side by side */
+.choices {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.choice {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  height: 34px;
+  border-radius: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink-text);
+  background: var(--ink);
+}
+
+/* After the choice is saved: a round button in the corner that brings the settings back */
+.reopen {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--card-line);
+  border-radius: 50%;
+  color: var(--text-2);
+  background: var(--card);
+  box-shadow: 0 4px 14px light-dark(rgb(20 24 21 / 0.14), rgb(0 0 0 / 0.5));
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.8;
+  transition:
+    opacity 200ms ease,
+    scale 200ms var(--ease),
+    visibility 0s linear 200ms;
+}
+
+.tile[data-saved] .reopen {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 260ms ease 300ms,
+    scale 260ms var(--ease) 300ms,
+    visibility 0s;
+}
+
+/* The pointer: glides between its stops and dips as it clicks */
+.pointer {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 20px;
+  fill: #1d1d1f;
+  stroke: #fff;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  pointer-events: none;
+  transform-origin: 0 0;
+  transition:
+    translate 520ms cubic-bezier(0.45, 0, 0.25, 1),
+    scale 120ms var(--ease);
+}
+
+.tile[data-press] .pointer {
+  scale: 0.88;
+}
+
+/* A short picture: the copy folds away while the categories are open, so the card still fits */
+@container (height < 420px) {
+  .tile[data-prefs] .fold[data-fold='copy'] {
+    grid-template-rows: 0fr;
+  }
+
+  .hero {
+    padding-top: 18px;
+  }
+
+  .category {
+    min-height: 40px;
+  }
+}
+
+/* Wider: the site's nav, then two stays, then three */
+@container (width >= 520px) {
+  .nav,
+  .signIn {
+    display: flex;
+  }
+
+  .menu {
+    display: none;
+  }
+
+  .stays {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stay:nth-child(2) {
+    display: flex;
+  }
+}
+
+@container (width >= 760px) {
+  .stays {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .stay:nth-child(3) {
+    display: flex;
+  }
+
+  .headline {
+    font-size: 30px;
+  }
+}
