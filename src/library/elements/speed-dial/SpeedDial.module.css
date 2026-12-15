@@ -1,0 +1,532 @@
+/*
+ * A file storage app in Material 3's style, in its light and dark color schemes from one terracotta seed color: a warm
+ * white or near-black surface, tonal containers for the search bar, the navigation bar and the buttons, and a primary
+ * color for the open menu's close button. The screen fills a picture shaped like a phone; a squarer or wider picture
+ * shows a phone up to 360px wide instead, cropped at the bottom, with its black border and band.
+ */
+.tile {
+  --primary: light-dark(#8f4c38, #ffb5a0);
+  --on-primary: light-dark(#ffffff, #561f0f);
+  --primary-container: light-dark(#ffdbd1, #723523);
+  --on-primary-container: light-dark(#723523, #ffdbd1);
+  --secondary-container: light-dark(#ffdbd1, #5d4037);
+  --on-secondary-container: light-dark(#5d4037, #ffdbd1);
+  --surface: light-dark(#fff8f6, #1a110f);
+  --surface-container: light-dark(#fceae5, #271d1b);
+  --surface-container-high: light-dark(#f7e4df, #322825);
+  --on-surface: light-dark(#231917, #f1dfda);
+  --on-surface-variant: light-dark(#53433f, #d8c2bc);
+  --inverse-surface: light-dark(#392e2b, #f1dfda);
+  --inverse-on-surface: light-dark(#ffede8, #392e2b);
+  --inverse-primary: light-dark(#ffb5a0, #8f4c38);
+  --band: light-dark(#c7c7cc, #48484a);
+  /* Material's emphasized easing, and a spring with a little overshoot for things that move into place */
+  --emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --spring: cubic-bezier(0.34, 1.3, 0.64, 1);
+  /* Elevation level 3, the floating action button's */
+  --elevation-3:
+    0 1px 3px rgb(0 0 0 / 0.3),
+    0 4px 8px 3px rgb(0 0 0 / 0.15);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: speed-dial-tile / size;
+  font-family: var(--font-sans);
+  color: var(--on-surface);
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: speed-dial-screen / size;
+  background: var(--surface);
+}
+
+@container speed-dial-tile (aspect-ratio > 0.75) {
+  .screen {
+    top: 14px;
+    width: min(360px, 100cqw - 48px);
+    margin-inline: auto;
+    border-radius: 36px 36px 0 0;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+}
+
+/* The app, laid out from the top; the navigation bar shows when the screen is tall enough */
+.app {
+  --nav: 80px;
+
+  position: absolute;
+  inset: 0;
+}
+
+@container speed-dial-screen (height < 430px) {
+  .app {
+    --nav: 0px;
+  }
+
+  .nav {
+    display: none;
+  }
+}
+
+.statusBar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 34px;
+  padding: 0 20px;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.camera {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #000;
+  translate: -50% 0;
+}
+
+.indicators {
+  display: flex;
+  gap: 3px;
+}
+
+.indicators svg {
+  width: 14px;
+  height: 14px;
+}
+
+.filled {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* The search bar: a full pill on the container color, with the menu, the hint and the account photo */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  margin: 2px 12px 0;
+  padding: 0 7px 0 14px;
+  border-radius: 24px;
+  background: var(--surface-container-high);
+}
+
+.searchIcon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--on-surface);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+
+.placeholder {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--on-surface-variant);
+}
+
+.avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.section {
+  padding: 16px 16px 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+}
+
+.files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.file {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 20px;
+  gap: 14px;
+  align-items: center;
+  height: 60px;
+  padding: 0 12px 0 16px;
+}
+
+.fileIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--surface-container-high);
+  color: var(--on-surface-variant);
+}
+
+.fileIcon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fileText {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.fileName,
+.fileDetail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileName {
+  font-size: 15px;
+}
+
+.fileDetail {
+  font-size: 13px;
+  color: var(--on-surface-variant);
+}
+
+.overflow {
+  width: 20px;
+  height: 20px;
+  color: var(--on-surface-variant);
+}
+
+/* The navigation bar: Home open, its icon in a pill of the secondary container color */
+.nav {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: var(--nav);
+  padding-top: 12px;
+  background: var(--surface-container);
+}
+
+.navItem {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+}
+
+.navItem[data-active] {
+  color: var(--on-surface);
+}
+
+.indicator {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 32px;
+  border-radius: 16px;
+}
+
+.navItem[data-active] .indicator {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.indicator svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Material's scrim: black at 32% over everything but the menu */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: rgb(0 0 0 / 0.32);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 250ms ease,
+    visibility 0s linear 250ms;
+}
+
+.tile:is([data-phase='open'], [data-phase='tap']) .scrim {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 250ms ease,
+    visibility 0s;
+}
+
+/* The snackbar: the inverse surface, 4px corners, the action in the inverse primary color */
+.snackbar {
+  position: absolute;
+  right: 12px;
+  bottom: calc(var(--nav) + 12px);
+  left: 12px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 48px;
+  padding: 0 6px 0 16px;
+  border-radius: 4px;
+  background: var(--inverse-surface);
+  color: var(--inverse-on-surface);
+  font-size: 14px;
+  white-space: nowrap;
+  box-shadow: var(--elevation-3);
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 12px;
+  transition:
+    opacity 200ms ease,
+    translate 300ms var(--emphasized),
+    visibility 0s linear 300ms;
+}
+
+.snackbar > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tile[data-phase='done'] .snackbar {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    opacity 200ms ease 200ms,
+    translate 350ms var(--emphasized) 200ms,
+    visibility 0s 200ms;
+}
+
+.snackAction {
+  flex: none;
+  padding: 10px;
+  font-weight: 500;
+  color: var(--inverse-primary);
+}
+
+/*
+ * The menu: the actions over the button, right-aligned, 4px apart and 8px above it. It moves up with the button when
+ * the snackbar comes in under it.
+ */
+.menu {
+  position: absolute;
+  right: 16px;
+  bottom: calc(var(--nav) + 16px);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  visibility: hidden;
+  transition:
+    translate 350ms var(--emphasized),
+    visibility 0s linear 300ms;
+}
+
+.tile:is([data-phase='open'], [data-phase='tap']) .menu {
+  visibility: visible;
+  transition:
+    translate 350ms var(--emphasized),
+    visibility 0s;
+}
+
+.tile[data-phase='done'] .menu {
+  translate: 0 -56px;
+  transition:
+    translate 350ms var(--emphasized) 200ms,
+    visibility 0s linear 300ms;
+}
+
+/*
+ * An action: a 56px pill in the primary container color with its icon and name. They come up from the button, the
+ * nearest first, each growing from its right end; they go back the other way round.
+ */
+.action {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 24px;
+  border-radius: 28px;
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transform-origin: 100% 50%;
+  opacity: 0;
+  scale: 0.7;
+  translate: 0 14px;
+  transition:
+    opacity 150ms ease calc((3 - var(--from-button)) * 30ms),
+    scale 200ms var(--emphasized) calc((3 - var(--from-button)) * 30ms),
+    translate 200ms var(--emphasized) calc((3 - var(--from-button)) * 30ms);
+}
+
+.tile:is([data-phase='open'], [data-phase='tap']) .action {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  transition:
+    opacity 160ms ease calc(var(--from-button) * 45ms),
+    scale 380ms var(--spring) calc(var(--from-button) * 45ms),
+    translate 380ms var(--spring) calc(var(--from-button) * 45ms);
+}
+
+.actionIcon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The pressed state: a layer of the content color at 10% */
+.action::before,
+.button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.tile[data-phase='tap'] .action[data-tapped]::before,
+.tile[data-phase='press'] .button::before {
+  opacity: 0.1;
+}
+
+/*
+ * The button: a 56px floating action button with 16px corners in the primary container color, raised. Open, it
+ * becomes a round close button in the primary color, and its + turns 45° into an ×.
+ */
+.button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-top: 4px;
+  border-radius: 16px;
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  box-shadow: var(--elevation-3);
+  visibility: visible;
+  transition:
+    border-radius 350ms var(--emphasized),
+    background-color 250ms ease,
+    color 250ms ease;
+}
+
+.tile:is([data-phase='open'], [data-phase='tap']) .button {
+  border-radius: 28px;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.toggle {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition:
+    rotate 350ms var(--emphasized),
+    scale 350ms var(--emphasized);
+}
+
+.tile:is([data-phase='open'], [data-phase='tap']) .toggle {
+  rotate: 45deg;
+  scale: 0.85;
+}
+
+/* The finger: a gray touch with a light rim, as a screen recording shows it, on the button and then on Upload */
+.finger {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  scale: 1.15;
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    scale 180ms ease,
+    visibility 0s linear 180ms;
+}
+
+.finger[data-for='upload'] {
+  left: 42%;
+}
+
+.tile[data-phase='press'] .finger[data-for='button'],
+.tile[data-phase='tap'] .finger[data-for='upload'] {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 140ms ease,
+    visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
