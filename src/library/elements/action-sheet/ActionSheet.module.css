@@ -1,0 +1,395 @@
+/*
+ * A photo viewer in the iOS Photos style on an iPhone screen, in iOS's own light and dark colors: a white or black
+ * page, system blue for the bars' buttons. The action sheet is UIKit's: a translucent group of 57px buttons with 13px
+ * corners, 8px in from the screen's edges, and Cancel apart on a solid button under it. The screen fills a picture
+ * shaped like a phone; a squarer or wider picture shows the lower part of a phone up to 360px wide instead, with its
+ * black border and band, since everything happens at the bottom.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --separator: light-dark(rgb(60 60 67 / 0.2), rgb(84 84 88 / 0.65));
+  --page: light-dark(#fff, #000);
+  --blue: light-dark(#007aff, #0a84ff);
+  --red: light-dark(#ff3b30, #ff453a);
+  --band: light-dark(#c7c7cc, #48484a);
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: action-sheet-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  -webkit-font-smoothing: antialiased;
+}
+
+.screen {
+  /* The screen's size against a 402pt-wide iPhone (tan(atan2(a, b)) is a ÷ b as a number) */
+  --s: tan(atan2(100cqw, 402px));
+  /* The home indicator's strip at the bottom, which the toolbar and the sheet stay above */
+  --home: calc(34px * var(--s));
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: action-sheet-screen / size;
+  background: var(--page);
+}
+
+/* A squarer picture: a phone 402 × 874pt in shape, its bottom 14px above the picture's edge and its top cut off */
+@container action-sheet-tile (aspect-ratio > 0.75) {
+  .screen {
+    --phone: min(360px, 100cqw - 48px);
+
+    top: auto;
+    right: auto;
+    bottom: 14px;
+    left: calc(50% - var(--phone) / 2);
+    width: var(--phone);
+    height: calc(var(--phone) * 874 / 402);
+    border-radius: 0 0 44px 44px;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+}
+
+.app {
+  position: absolute;
+  inset: 0;
+}
+
+.icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The navigation bar: back, the photo's date and time, Edit */
+.navBar {
+  position: absolute;
+  top: calc(54px * var(--s));
+  right: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 44px;
+  padding: 0 16px 0 8px;
+}
+
+.back {
+  color: var(--blue);
+}
+
+.back .icon {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2.4;
+}
+
+.title {
+  display: grid;
+  justify-items: center;
+  transition: opacity 300ms ease;
+}
+
+.date {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: -0.01em;
+}
+
+.time {
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--secondary);
+}
+
+.edit {
+  justify-self: end;
+  font-size: 17px;
+  line-height: 22px;
+  color: var(--blue);
+}
+
+/* The photo, fitted between the bars as Photos fits it */
+.viewer {
+  position: absolute;
+  top: calc(54px * var(--s) + 44px);
+  right: 0;
+  bottom: calc(var(--home) + 44px);
+  left: 0;
+  overflow: hidden;
+  transition: opacity 300ms ease;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* The next photo waits off the right edge and slides in once the first is deleted */
+.photo[data-which='next'] {
+  translate: 100% 0;
+}
+
+.tile[data-photo='next'] .photo[data-which='next'],
+.tile[data-photo='dip'] .photo[data-which='next'] {
+  translate: 0 0;
+  transition: translate 450ms var(--ios);
+}
+
+/* Deleted, the photo shrinks a little and fades out */
+.tile:is([data-photo='leaving'], [data-photo='next'], [data-photo='dip']) .photo[data-which='first'] {
+  opacity: 0;
+  scale: 0.86;
+  transition:
+    opacity 320ms ease,
+    scale 380ms var(--ios);
+}
+
+/* Starting over: the viewer dips out, and the first photo is back when it returns */
+.tile[data-photo='dip'] :is(.viewer, .title) {
+  opacity: 0;
+}
+
+/* The toolbar: share, favorite, info and the trash that opens the sheet */
+.toolbar {
+  position: absolute;
+  right: 0;
+  bottom: var(--home);
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 18px;
+  color: var(--blue);
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  transition: opacity 200ms ease;
+}
+
+/* A button under a finger dims, as iOS bar buttons do */
+.tool[data-pressed] {
+  opacity: 0.3;
+  transition-duration: 60ms;
+}
+
+.homeIndicator {
+  position: absolute;
+  bottom: calc(8px * var(--s));
+  left: 50%;
+  width: calc(134px * var(--s));
+  height: calc(5px * var(--s));
+  border-radius: 3px;
+  background: var(--label);
+  translate: -50% 0;
+}
+
+/* Status bar and Dynamic Island, drawn at an iPhone's 402pt width and scaled to the screen */
+.statusBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 402px;
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+}
+
+/* The time and the icons, each centered in the 132pt nearest its edge, level with the island's middle */
+.clock,
+.indicators {
+  position: absolute;
+  width: 132px;
+}
+
+.clock {
+  top: 19px;
+  left: 0;
+  line-height: 21px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicators {
+  top: 23.5px;
+  right: 0;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 138px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+/* The dimming layer: everything behind the sheet darkens while it's open, more in dark mode, where the page is black */
+.dim {
+  position: absolute;
+  inset: 0;
+  background: light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.48));
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 280ms ease,
+    visibility 0s linear 280ms;
+}
+
+.tile[data-open] .dim {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 300ms ease,
+    visibility 0s;
+}
+
+/*
+ * The sheet: 8px in from the sides, its Cancel button resting on the home indicator's strip. It rises from below the
+ * screen with iOS's sheet curve and drops away a little faster, easing in.
+ */
+.sheet {
+  position: absolute;
+  right: 8px;
+  bottom: var(--home);
+  left: 8px;
+  visibility: hidden;
+  translate: 0 calc(100% + var(--home) + 12px);
+  transition:
+    translate 300ms cubic-bezier(0.4, 0, 1, 1),
+    visibility 0s linear 300ms;
+}
+
+.tile[data-open] .sheet {
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    translate 450ms var(--ios),
+    visibility 0s;
+}
+
+/* The group: a frosted, translucent platter holding the message and the actions, hairlines between them */
+.group {
+  overflow: hidden;
+  border-radius: 13px;
+  background: light-dark(rgb(246 246 246 / 0.82), rgb(36 36 38 / 0.82));
+  backdrop-filter: blur(20px) saturate(180%);
+}
+
+.message {
+  display: block;
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 17px;
+  text-align: center;
+  text-wrap: pretty;
+  color: var(--secondary);
+}
+
+.action,
+.cancel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 57px;
+  padding: 0 12px;
+  font-size: 20px;
+  line-height: 24px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--blue);
+}
+
+.action {
+  border-top: 0.5px solid var(--separator);
+  transition: background-color 250ms ease;
+}
+
+.action[data-destructive] {
+  color: var(--red);
+}
+
+/* Under a finger, the button darkens (lightens in dark mode) until the sheet has gone */
+.action[data-pressed] {
+  background: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.12));
+  transition-duration: 60ms;
+}
+
+/* Cancel: apart from the group on a solid button, in bold, so it's easy to find with a thumb */
+.cancel {
+  margin-top: 8px;
+  border-radius: 13px;
+  font-weight: 600;
+  background: light-dark(#fff, #2c2c2e);
+}
+
+/*
+ * The finger: a gray touch with a light rim, as a screen recording shows it. It appears where it presses (the trash,
+ * then Delete Photo) and fades as it lifts; it moves only while it's out of sight.
+ */
+.finger {
+  position: absolute;
+  top: calc(100% - var(--home) - 22px);
+  left: calc(100% - 34px);
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 240ms ease,
+    visibility 0s linear 240ms;
+}
+
+/* On Delete Photo: the screen's middle, half a button above Cancel and the gap over it */
+.tile[data-finger='delete'] .finger {
+  top: calc(100% - var(--home) - 57px - 8px - 28.5px);
+  left: 58%;
+}
+
+.tile[data-down] .finger {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms var(--ios),
+    visibility 0s;
+}
+
+/* Reduced motion: the sheet stays open (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
