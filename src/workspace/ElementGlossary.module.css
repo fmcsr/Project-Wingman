@@ -125,3 +125,82 @@
   font-size: 14px;
   color: var(--color-text-muted);
 }
+
+/* On an element's main part: what the platforms call it and the better choices, under its concepts */
+.more {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.moreTitle {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.platforms {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+/* The platform in a narrow column, its name for the element beside it and the API under the name */
+.platform {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+}
+
+.platform dt {
+  font-size: 13px;
+  color: var(--color-text-subtle);
+}
+
+.platform dd {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.api {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text-subtle);
+  overflow-wrap: anywhere;
+}
+
+.alternatives {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Names that link like the library's: no underline until the pointer is on them */
+.alternatives a {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.alternatives a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.when {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}

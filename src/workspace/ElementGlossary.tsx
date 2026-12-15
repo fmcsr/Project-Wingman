@@ -1,14 +1,18 @@
 import { useId } from 'react';
 import { AddToBrief } from '../brief/AddToBrief';
-import { valueFor } from '../catalog';
+import { platformNamesOf, valueFor } from '../catalog';
+import type { UiElementSpec } from '../catalog';
+import { findExample } from '../library';
 import type { LibraryExample } from '../library';
+import { Link } from '../router';
 import { useTheme } from '../theme';
 import styles from './ElementGlossary.module.css';
 
 /**
  * Every element of an example written out, in the order it appears: what it is, what people call it, and the
- * terms and values to brief a coding tool with. Each one can go into the brief. Color values follow the theme
- * in use, like the balloons. An element from the Elements tab lists its parts.
+ * terms and values to brief a coding tool with; an element's main part also says what each platform calls it and
+ * which elements suit some situations better. Each one can go into the brief. Color values follow the theme in
+ * use, like the balloons. An element from the Elements tab lists its parts.
  */
 export function ElementGlossary({ example }: { example: LibraryExample }) {
   const id = useId();
@@ -58,9 +62,56 @@ export function ElementGlossary({ example }: { example: LibraryExample }) {
                 </div>
               ))}
             </dl>
+            <PlatformNames spec={spec} />
+            <Alternatives spec={spec} />
           </li>
         ))}
       </ol>
     </section>
+  );
+}
+
+/** What iOS, Android and the web call the element, each with what a developer builds it with there. */
+function PlatformNames({ spec }: { spec: UiElementSpec }) {
+  const platforms = platformNamesOf(spec);
+  if (platforms.length === 0) return null;
+  return (
+    <div className={styles.more}>
+      <h4 className={styles.moreTitle}>By platform</h4>
+      <dl className={styles.platforms}>
+        {platforms.map(({ platform, label, name, api }) => (
+          <div key={platform} className={styles.platform}>
+            <dt>{label}</dt>
+            <dd>
+              {name}
+              <code className={styles.api}>{api}</code>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+/** Elements that suit some situations better, each with when and a link to its page. */
+function Alternatives({ spec }: { spec: UiElementSpec }) {
+  // One that left the library is left out, rather than linking to a page that isn't there
+  const alternatives = (spec.useInstead ?? []).flatMap(({ element, when }) => {
+    const other = findExample('elements', element);
+    return other ? [{ other, when }] : [];
+  });
+  if (alternatives.length === 0) return null;
+  return (
+    <div className={styles.more}>
+      <h4 className={styles.moreTitle}>Use instead</h4>
+      <ul className={styles.alternatives}>
+        {alternatives.map(({ other, when }) => (
+          <li key={other.id}>
+            <Link href={`/app/elements/${other.id}`}>{other.name}</Link>
+            <span className={styles.when}>{when}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

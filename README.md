@@ -275,6 +275,10 @@ still fills its rows.
    file in `src/catalog/`), with the demo's real CSS values in its `value` fields. A color that differs by theme is
    `{ light, dark }`.
 2. Mark it in the demo: add a `data-inspect="<id>"` attribute to the element.
+3. On an element's main part (the spec with the element's own id), also add `platforms`: what iOS, Android and the
+   web call it, each with the component or API to build it with (leave out a platform without one), and
+   `useInstead`: elements on the Elements tab that suit some situations better, each with when. The glossary lists
+   both under the concepts, and the brief gives the platform names.
 
 Hover, click, touch, keyboard, outline, balloon, the element counter and the glossary all work automatically. An id
 with no description logs a warning to the console during development.

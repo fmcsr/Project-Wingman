@@ -1,3 +1,4 @@
+import { platformNamesOf } from '../catalog';
 import type { Concept, ConceptKind, ThemedValue } from '../catalog';
 import type { ResolvedItem } from './briefStore';
 
@@ -38,6 +39,12 @@ function elementSection({ item, spec }: ResolvedItem, index: number) {
   if (spec.variant) lines.push(`Variant: ${spec.variant}`, '');
   lines.push(spec.summary, '');
   if (spec.aliases.length > 0) lines.push(`Also called: ${spec.aliases.map((alias) => `“${alias}”`).join(', ')}`, '');
+  // The platform's own name and component, so the coding tool reaches for the native one instead of rebuilding it
+  const platforms = platformNamesOf(spec);
+  if (platforms.length > 0) {
+    lines.push('By platform (its name there, and what to build it with):', '');
+    lines.push(...platforms.map(({ label, name, api }) => `- ${label}: ${name} — ${api}`), '');
+  }
   for (const { kind, label } of GROUPS) {
     const concepts = spec.concepts.filter((concept) => concept.kind === kind);
     if (concepts.length > 0) lines.push(`${label}:`, '', ...concepts.map((concept) => `- ${conceptText(concept)}`), '');

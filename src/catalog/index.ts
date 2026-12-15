@@ -14,6 +14,21 @@ export function getSpec(catalog: Catalog, id: string | undefined): UiElementSpec
   return spec;
 }
 
+/** The platforms an element can name itself on, in the order the glossary and the brief list them. */
+const PLATFORM_LABELS = [
+  ['ios', 'iOS'],
+  ['android', 'Android'],
+  ['web', 'Web'],
+] as const;
+
+/** What the element is called on each platform that has one, with what to build it with: iOS, Android, then the web. */
+export function platformNamesOf(spec: UiElementSpec) {
+  return PLATFORM_LABELS.flatMap(([platform, label]) => {
+    const entry = spec.platforms?.[platform];
+    return entry ? [{ platform, label, ...entry }] : [];
+  });
+}
+
 /** A concept's value as shown for the theme in use (colors differ between light and dark). */
 export function valueFor(value: string | ThemedValue, theme: 'light' | 'dark') {
   return typeof value === 'string' ? value : value[theme];

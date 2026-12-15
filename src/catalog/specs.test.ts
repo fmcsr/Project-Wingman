@@ -57,6 +57,46 @@ describe.each(LISTS)('%s', (_, specs) => {
   });
 });
 
+describe("the elements' names by platform and better choices", () => {
+  const elements = LIBRARY.filter((example) => example.platform === 'elements');
+  const ids = new Set(elements.map((element) => element.id));
+  const everySpec = LISTS.flatMap(([list, specs]) => specs.map((spec) => [list, spec] as const));
+
+  it('give every platform a name and an API', () => {
+    for (const [list, spec] of everySpec) {
+      for (const [platform, entry] of Object.entries(spec.platforms ?? {})) {
+        expect.soft(entry.name.trim(), `${list} › ${spec.id} › ${platform}: name`).not.toBe('');
+        expect.soft(entry.api.trim(), `${list} › ${spec.id} › ${platform}: API`).not.toBe('');
+      }
+    }
+  });
+
+  it('point to other elements on the Elements tab, once each, and say when', () => {
+    for (const [list, spec] of everySpec) {
+      const alternatives = spec.useInstead ?? [];
+      // The glossary keys its list on these, so a repeat would be a React key clash
+      expect.soft(duplicates(alternatives.map(({ element }) => element)), `${list} › ${spec.id}: repeats`).toEqual([]);
+      for (const { element, when } of alternatives) {
+        const where = `${list} › ${spec.id} → ${element}`;
+        expect.soft(ids.has(element), `${where}: not on the Elements tab`).toBe(true);
+        expect.soft(element, `${where}: points to itself`).not.toBe(spec.id);
+        expect.soft(when.trim(), `${where}: when`).not.toBe('');
+      }
+    }
+  });
+
+  it("sit on an element's main part, the one with the element's id", () => {
+    for (const element of elements) {
+      const label = `elements/${element.id}`;
+      expect.soft(element.specs.some((spec) => spec.id === element.id), `${label}: main part`).toBe(true);
+      for (const spec of element.specs.filter((part) => part.id !== element.id)) {
+        expect.soft(spec.platforms, `${label} › ${spec.id}: platforms`).toBeUndefined();
+        expect.soft(spec.useInstead, `${label} › ${spec.id}: useInstead`).toBeUndefined();
+      }
+    }
+  });
+});
+
 describe('the landing page examples', () => {
   // Each of the five shows a subset of the shared list; together they should show all of it
   it('use every element in the shared list', () => {

@@ -113,4 +113,25 @@ describe('briefToMarkdown', () => {
     expect(markdown).not.toContain('## Acceptance criteria');
     expect(markdown).not.toContain('Light and dark mode');
   });
+
+  it("lists each platform's name for an element and what to build it with, iOS first", () => {
+    const sheet: UiElementSpec = {
+      id: 'sheet',
+      name: 'Bottom sheet',
+      summary: 'A panel that slides up from the bottom.',
+      aliases: [],
+      concepts: [],
+      // In another order than the brief's, as a spec may write them
+      platforms: {
+        web: { name: 'Drawer', api: 'shadcn/ui Drawer' },
+        ios: { name: 'Sheet', api: 'SwiftUI .sheet(isPresented:)' },
+      },
+    };
+
+    expect(briefToMarkdown('', [resolved(sheet)])).toContain(
+      'By platform (its name there, and what to build it with):\n\n' +
+        '- iOS: Sheet — SwiftUI .sheet(isPresented:)\n- Web: Drawer — shadcn/ui Drawer\n',
+    );
+    expect(briefToMarkdown('', [resolved(logo)])).not.toContain('By platform');
+  });
 });
