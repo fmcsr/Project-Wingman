@@ -1,0 +1,470 @@
+/*
+ * A settings page in the code host's idiom: white (blue-black in dark mode), a settings menu on the left with a bar
+ * by the current page, a semibold heading over a hairline, and fields, buttons and rows with 6px corners. An alert is
+ * the host's banner: a tinted box with a hairline in its tone, the tone's icon, a semibold title, a line of text, a
+ * link and a close button. The four tones are the only color, apart from the link blue.
+ */
+.tile {
+  --page: light-dark(#ffffff, #0d1117);
+  --text: light-dark(#1f2328, #f0f6fc);
+  --text-2: light-dark(#59636e, #9198a1);
+  --line: light-dark(#d1d9e0, #3d444d);
+  --link: light-dark(#0a64d6, #4a96f8);
+  --current: light-dark(#eef1f4, rgb(101 108 118 / 0.22));
+  --button: light-dark(#f6f8fa, #212830);
+  --button-hover: light-dark(#eef1f4, #262c36);
+  --button-press: light-dark(#e6eaef, #2a313c);
+  --hover: light-dark(rgb(31 35 40 / 0.08), rgb(240 246 252 / 0.1));
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text);
+  background: var(--page);
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 20px;
+  padding: 18px 20px;
+}
+
+/* The settings menu, where the tile is wide enough: the current page on a gray fill with a bar on its left */
+.nav {
+  display: none;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  width: 116px;
+}
+
+.navItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.navItem[aria-current='page'] {
+  font-weight: 600;
+  background: var(--current);
+}
+
+.navItem[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: -6px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--link);
+}
+
+.settings {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  transition: opacity 200ms var(--ease);
+}
+
+/* Starting over: the page fades out and back */
+.tile[data-dip] .settings {
+  opacity: 0;
+}
+
+.heading {
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.section + .section {
+  margin-top: 18px;
+}
+
+.label {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+/*
+ * An alert's place: it folds open (its height from nothing to its content, 260ms) and shut, taking no room and
+ * hidden from the pointer while shut. The payment alert sits above the card, the email's under its field.
+ */
+.slot {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    grid-template-rows 260ms var(--ease),
+    margin 260ms var(--ease),
+    opacity 200ms var(--ease),
+    visibility 260ms;
+}
+
+.slot[data-open] {
+  grid-template-rows: 1fr;
+  margin-bottom: 10px;
+  visibility: visible;
+  opacity: 1;
+}
+
+.emailRow + .slot[data-open] {
+  margin-top: 10px;
+  margin-bottom: 0;
+}
+
+.fold {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The tones: a tinted box, a hairline and an icon of the tone's color; the text stays in the page's ink */
+.alert[data-tone='info'] {
+  --tone-bg: light-dark(#e3f1ff, rgb(56 139 253 / 0.12));
+  --tone-line: light-dark(#a9d1fb, rgb(56 139 253 / 0.4));
+  --tone: light-dark(#0b64d0, #4c9bfa);
+}
+
+.alert[data-tone='success'] {
+  --tone-bg: light-dark(#def7e4, rgb(46 160 67 / 0.15));
+  --tone-line: light-dark(#9fd9ae, rgb(46 160 67 / 0.4));
+  --tone: light-dark(#1d7b3b, #46bd58);
+}
+
+.alert[data-tone='warning'] {
+  --tone-bg: light-dark(#fff5cc, rgb(187 128 9 / 0.15));
+  --tone-line: light-dark(#e6cb74, rgb(187 128 9 / 0.42));
+  --tone: light-dark(#8c6100, #d39e26);
+}
+
+.alert[data-tone='error'] {
+  --tone-bg: light-dark(#ffebe8, rgb(248 81 73 / 0.11));
+  --tone-line: light-dark(#f3b0aa, rgb(248 81 73 / 0.4));
+  --tone: light-dark(#cc2a2a, #f6615a);
+}
+
+/* A change of tone (warning to success, error to info) cross-fades the colors in place */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--tone-line);
+  border-radius: 6px;
+  background: var(--tone-bg);
+  transition:
+    background-color 200ms var(--ease),
+    border-color 200ms var(--ease);
+}
+
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.text {
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 17px;
+}
+
+/*
+ * The action: a link in the link blue, underlined under the pointer. Hover looks here and below come on a little
+ * after the pointer sets off, as it lands.
+ */
+.action {
+  align-self: flex-start;
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 17px;
+  color: var(--link);
+  text-decoration: underline transparent;
+  text-underline-offset: 2px;
+  transition: text-decoration-color 120ms;
+}
+
+.tile:is([data-pointer='update'], [data-pointer='retry']) .action {
+  text-decoration-color: currentColor;
+  transition-delay: 400ms;
+}
+
+/* The close button: a gray × in a 24px square that fills in under the pointer */
+.dismiss {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -4px -4px 0 0;
+  border-radius: 6px;
+  color: var(--text-2);
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.dismiss svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.tile[data-pointer='dismiss'] .dismiss[data-spot] {
+  color: var(--text);
+  background: var(--hover);
+  transition-delay: 400ms;
+}
+
+/* The card on file: a card outline, the last four digits and the expiry date, the Default label */
+.card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+/* A new card: the row flashes green as it changes */
+.card[data-new] {
+  animation: card-new 1100ms var(--ease);
+}
+
+@keyframes card-new {
+  0%,
+  30% {
+    background: light-dark(#def7e4, rgb(46 160 67 / 0.15));
+  }
+}
+
+.cardIcon {
+  flex: none;
+  width: 28px;
+  height: 20px;
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.cardText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.number {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.expiry {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+}
+
+.badge {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.emailRow {
+  display: flex;
+  gap: 8px;
+}
+
+.field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The host's default button: light gray with a hairline; darker under the pointer and pressed */
+.button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 64px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--button);
+  box-shadow: 0 1px 0 light-dark(rgb(31 35 40 / 0.04), transparent);
+  transition: background-color 120ms;
+}
+
+.tile[data-pointer='save'] .button {
+  background: var(--button-hover);
+  transition-delay: 400ms;
+}
+
+.tile[data-pointer='save'][data-press] .button {
+  background: var(--button-press);
+  transition-delay: 0s;
+}
+
+.button[data-saving] {
+  color: var(--text-2);
+}
+
+/* The plan, at the bottom where the tile is tall enough */
+.plan {
+  display: none;
+}
+
+/*
+ * The pointer: an arrow at rest, a pointing hand on a link or a button. It's placed on its target by measuring
+ * (InlineAlert's usePointer), and moves the way a hand moves a mouse: slow out, quick through the middle, gentle
+ * landing.
+ */
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  pointer-events: none;
+  translate: var(--px, 0) var(--py, 0);
+}
+
+.page[data-ready] .pointer {
+  transition: translate 520ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.arrow,
+.hand {
+  position: absolute;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  stroke-linejoin: round;
+  transition:
+    opacity 100ms,
+    scale 120ms var(--ease);
+}
+
+.arrow {
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 20px;
+  fill: #1d1d1f;
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.hand {
+  top: -2px;
+  left: -10px;
+  width: 24px;
+  height: 24px;
+  fill: #fff;
+  stroke: #1d1d1f;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-origin: 10px 2px;
+}
+
+.hand path + path {
+  fill: none;
+}
+
+/* The hand comes on as the pointer reaches the link, and goes as soon as the link does */
+.pointer[data-link] .arrow {
+  opacity: 0;
+  transition-delay: 400ms, 0s;
+}
+
+.pointer[data-link] .hand {
+  opacity: 1;
+  transition-delay: 400ms, 0s;
+}
+
+.tile[data-press] .hand {
+  scale: 0.9;
+}
+
+/* Wide enough for the settings menu beside the page */
+@container (width >= 470px) {
+  .nav {
+    display: flex;
+  }
+}
+
+/* Tall enough for the plan under the email */
+@container (height >= 440px) {
+  .plan {
+    display: block;
+  }
+}
+
+/* Narrow tiles: a little less room around the page, so the alerts' lines don't wrap */
+@container (width < 400px) {
+  .page {
+    padding: 16px 14px;
+  }
+}
