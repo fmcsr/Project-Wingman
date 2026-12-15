@@ -1,0 +1,525 @@
+/*
+ * A work app's task list in the idiom of today's issue trackers: the sidebar on the window's gray, the list in a white
+ * inset panel (near-black in dark mode) with a hairline and 10px corners, 13px type and 36px rows. The empty state is
+ * the tracker's own: a small drawing in thin gray lines, a semibold headline, one muted line, then a filled button
+ * and a quiet link side by side. Indigo is the one accent: the check, the button and the link.
+ *
+ * The layout is fixed in pixels (the panel's inset, the 40px header, 36px rows, a 140px empty state), so the pointer's
+ * stops come from the same numbers.
+ */
+.tile {
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+}
+
+.app {
+  --app: light-dark(#f4f4f5, #0e0f11);
+  --panel: light-dark(#ffffff, #16171a);
+  --line: light-dark(#e4e4e7, #26272c);
+  --row-line: light-dark(#f0f0f2, #1e1f23);
+  --text: light-dark(#1f2023, #e6e7ea);
+  --text-2: light-dark(#5d5f67, #a4a7af);
+  --text-3: light-dark(#8a8c94, #6e717a);
+  --hover: light-dark(#f0f0f2, #1f2024);
+  --active: light-dark(#e6e6e9, #25262b);
+  --accent: light-dark(#5b57d1, #6764e0);
+  --accent-hover: light-dark(#4d49bf, #7471ea);
+  --accent-press: light-dark(#4440ad, #807df0);
+  --accent-text: light-dark(#4f4bc4, #a29fff);
+  --accent-soft: light-dark(rgb(91 87 209 / 0.08), rgb(122 118 239 / 0.14));
+  --art: light-dark(#a1a3aa, #5f626b);
+  --art-fill: light-dark(#f4f4f6, #1d1e22);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* The sidebar's width (none on narrow tiles), the panel's inset, the header and a row */
+  --side: 0px;
+  --inset: 6px;
+  --head: 40px;
+  --row: 36px;
+  /* The empty state's height: 44px drawing, 12px, 18px headline, 4px, 18px line, 14px, 30px buttons */
+  --block: 140px;
+  /* Where the panel's content starts (its top and left edge, inside the hairline) and its middle */
+  --top: calc(var(--inset) + 1px + var(--head));
+  --left: calc(var(--side) + var(--inset) + 1px);
+  --middle: calc(50cqw + var(--side) / 2);
+
+  position: absolute;
+  inset: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text);
+  background: var(--app);
+}
+
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The sidebar, on wider tiles only: the workspace, then the views, My tasks the current one */
+.sidebar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: none;
+  flex-direction: column;
+  width: var(--side);
+  padding: 8px;
+}
+
+.workspace {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin-bottom: 6px;
+  padding-left: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: light-dark(#ffffff, #16171a);
+  background: var(--text);
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+.navItem[aria-current='page'] {
+  color: var(--text);
+  background: var(--active);
+}
+
+/* The list, in an inset panel that starts where the sidebar ends */
+.panel {
+  position: absolute;
+  top: var(--inset);
+  right: var(--inset);
+  bottom: var(--inset);
+  left: calc(var(--side) + var(--inset));
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 1px 3px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.3));
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--head);
+  padding: 0 12px 0 14px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.title {
+  font-weight: 500;
+}
+
+.tabs {
+  display: flex;
+  gap: 2px;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.tab[data-current] {
+  color: var(--text);
+  background: var(--active);
+}
+
+.count {
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.tools {
+  display: flex;
+  gap: 12px;
+  margin-left: auto;
+  color: var(--text-2);
+}
+
+/* Everything under the header; the empty state is centered in it */
+.body {
+  position: absolute;
+  top: var(--head);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  transition: opacity 200ms var(--ease);
+}
+
+/* Starting over: the list fades out and back */
+.tile[data-dip] .body {
+  opacity: 0;
+}
+
+/*
+ * A row: the status circle, the key, the title and the due date. A row that leaves (checked off) closes to nothing
+ * and the rows below move up; the new task opens from nothing at the top.
+ */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--row);
+  padding: 0 14px 0 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  box-shadow: inset 0 -1px var(--row-line);
+  transition:
+    height 220ms var(--ease),
+    opacity 160ms var(--ease),
+    background-color 900ms var(--ease);
+}
+
+.row:not([data-in]) {
+  height: 0;
+  opacity: 0;
+}
+
+/* A new task arrives tinted, then the tint fades */
+.row[data-new][data-in] {
+  animation: row-new 1400ms var(--ease);
+}
+
+.tile[data-still] .row {
+  animation: none;
+}
+
+@keyframes row-new {
+  0%,
+  40% {
+    background: var(--accent-soft);
+  }
+}
+
+.status {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--text-3);
+  stroke-width: 1.5;
+  overflow: visible;
+  transition:
+    fill 120ms var(--ease),
+    stroke 120ms var(--ease);
+}
+
+.status path {
+  stroke: transparent;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Under the pointer the circle darkens; checked, it fills in the accent with a white check, and pops */
+.tile[data-pointer='first'] .row:nth-child(2) .status,
+.tile[data-pointer='second'] .row:nth-child(3) .status {
+  stroke: var(--text-2);
+}
+
+.status[data-done] {
+  fill: var(--accent);
+  stroke: var(--accent);
+  animation: status-pop 220ms var(--ease);
+}
+
+.status[data-done] path {
+  stroke: #ffffff;
+}
+
+@keyframes status-pop {
+  from {
+    scale: 0.7;
+  }
+}
+
+.key {
+  flex: none;
+  width: 48px;
+  font-size: 12px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.taskTitle,
+.draft {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+/* Checked off: the title dims and is struck through for a moment before the row leaves */
+.taskTitle {
+  text-decoration: line-through transparent;
+  transition:
+    color 150ms var(--ease),
+    text-decoration-color 150ms var(--ease);
+}
+
+.row[data-checked] .taskTitle {
+  color: var(--text-3);
+  text-decoration-color: currentColor;
+}
+
+.due {
+  flex: none;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+/* The new task's name: an empty field with its placeholder, the caret blinking before it */
+.draft {
+  display: flex;
+  align-items: center;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.caret {
+  flex: none;
+  width: 1.5px;
+  height: 16px;
+  margin-right: 1px;
+  background: var(--accent);
+  animation: caret-blink 1060ms steps(1) infinite;
+}
+
+.tile[data-paused] .caret {
+  animation-play-state: paused;
+}
+
+.tile[data-still] .caret {
+  animation: none;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/*
+ * The empty state: centered in the list's area once the last row has gone, fading in with a small rise; it steps
+ * aside at once when the new task comes in.
+ */
+.empty {
+  position: absolute;
+  top: calc(50% - var(--block) / 2);
+  right: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: var(--block);
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 6px;
+  transition:
+    opacity 120ms var(--ease),
+    translate 120ms var(--ease),
+    visibility 120ms;
+}
+
+.tile[data-empty] .empty {
+  opacity: 1;
+  visibility: visible;
+  translate: none;
+  transition-duration: 220ms, 320ms, 220ms;
+  transition-delay: 140ms;
+}
+
+/* The drawing: two cards in thin gray lines, the front one checked off */
+.art {
+  flex: none;
+  width: 64px;
+  height: 44px;
+  margin-bottom: 12px;
+  fill: none;
+  stroke: var(--art);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.artBack {
+  fill: var(--art-fill);
+}
+
+.artFront {
+  fill: var(--panel);
+}
+
+.headline {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.description {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+/* The button and the link on either side of the middle, so the button sits at a fixed place */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  column-gap: 12px;
+  width: 220px;
+  height: 30px;
+}
+
+.primary {
+  display: flex;
+  justify-self: end;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 92px;
+  height: 28px;
+  border-radius: 6px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #ffffff;
+  background: var(--accent);
+  box-shadow: 0 1px 2px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.4));
+  transition:
+    background-color 120ms var(--ease),
+    scale 120ms var(--ease);
+}
+
+.primary .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+
+.tile[data-pointer='primary'] .primary {
+  background: var(--accent-hover);
+}
+
+.tile[data-pointer='primary'][data-press] .primary {
+  background: var(--accent-press);
+  scale: 0.97;
+}
+
+.secondary {
+  justify-self: start;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--accent-text);
+}
+
+/*
+ * The pointer: resting below the list, then on a row's check circle, then on New task. It moves the way a hand moves
+ * a mouse: slow out, quick through the middle, gentle landing; it dips when it clicks.
+ */
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 14px;
+  height: 20px;
+  fill: #1d1d1f;
+  stroke: #fff;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  transform-origin: 0 0;
+  translate: var(--px) var(--py);
+  transition:
+    translate var(--move, 500ms) cubic-bezier(0.45, 0, 0.25, 1),
+    scale 120ms var(--ease);
+}
+
+.tile[data-press] .pointer {
+  scale: 0.88;
+}
+
+.tile[data-pointer='rest'] .app {
+  --px: calc(100cqw - 64px);
+  --py: calc(100cqh - 46px);
+}
+
+/* On a check circle (12px into the row, 14px wide), just past its middle so the check shows */
+.tile[data-pointer='second'] .app {
+  --px: calc(var(--left) + 20px);
+  --py: calc(var(--top) + var(--row) + 19px);
+}
+
+.tile[data-pointer='first'] .app {
+  --px: calc(var(--left) + 20px);
+  --py: calc(var(--top) + 19px);
+  --move: 360ms;
+}
+
+/* On New task, by its right end (the button ends 6px left of the middle), so the label stays readable */
+.tile[data-pointer='primary'] .app {
+  --px: calc(var(--middle) - 24px);
+  --py: calc(var(--top) + (100cqh - 2 * var(--inset) - 2px - var(--head)) / 2 + var(--block) / 2 - 13px);
+  --move: 650ms;
+}
+
+/* Wide enough for the sidebar */
+@container (width >= 540px) {
+  .app {
+    --side: 150px;
+  }
+
+  .sidebar {
+    display: flex;
+  }
+}
