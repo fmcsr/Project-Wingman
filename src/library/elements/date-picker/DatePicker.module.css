@@ -1,0 +1,595 @@
+/*
+ * A task in the to-do app's idiom: white (charcoal in dark mode), soft grays, 8px corners, and a floating panel with
+ * a soft shadow. The due date's field opens the calendar under it: quick picks, the month, a list of times. Teal is
+ * the only accent: the field's icon and ring, today's number, the chosen day and time.
+ */
+.tile {
+  --page: light-dark(#ffffff, #1f1f1f);
+  --text: light-dark(#202020, #e9e9e9);
+  --text-2: light-dark(#666666, #a5a5a5);
+  --text-3: light-dark(#9a9a9a, #6f6f6f);
+  --line: light-dark(#e5e5e5, #363636);
+  --hover: light-dark(#f1f1f1, #333333);
+  --press: light-dark(#e6e6e6, #3c3c3c);
+  --popover: light-dark(#ffffff, #282828);
+  --accent: light-dark(#0b7a80, #3cbfc6);
+  --accent-soft: light-dark(#e1f1f2, rgb(60 191 198 / 0.16));
+  --ring: light-dark(rgb(11 122 128 / 0.18), rgb(60 191 198 / 0.22));
+  --on-accent: light-dark(#ffffff, #0d2224);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text);
+  background: var(--page);
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 16px 0 20px;
+  border-bottom: 1px solid var(--line);
+  transition: opacity 200ms var(--ease);
+}
+
+.project {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.project svg,
+.barIcons svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.barIcons {
+  display: flex;
+  gap: 14px;
+}
+
+/* The dots of "more" are round caps on strokes of no length */
+.barIcons svg:first-child {
+  stroke-width: 2.2;
+}
+
+.task {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 18px 20px;
+  transition: opacity 200ms var(--ease);
+}
+
+/* Starting over: the task fades out and back */
+.tile[data-dip] :is(.bar, .task) {
+  opacity: 0;
+}
+
+.taskRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--text-3);
+  border-radius: 50%;
+}
+
+.taskTitle {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.description {
+  margin: 4px 0 0 28px;
+  color: var(--text-2);
+}
+
+.label {
+  display: block;
+  margin: 16px 0 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--text-2);
+}
+
+.picker {
+  position: relative;
+  z-index: 2;
+}
+
+/* The field: a calendar icon, the date and time written out, a chevron */
+.field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--page);
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.fieldIcon,
+.caret {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fieldIcon {
+  stroke: var(--accent);
+}
+
+.caret {
+  stroke: var(--text-3);
+}
+
+/* A new value fades in: keyed on the value in DatePicker */
+.value {
+  font-variant-numeric: tabular-nums;
+  animation: fade-in 260ms var(--ease);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Hover looks come on a little after the pointer sets off, as it lands */
+.tile[data-pointer='field']:not([data-open]) .field {
+  background: var(--hover);
+  transition-delay: 350ms, 0s, 0s;
+}
+
+/* Open: a teal outline and a soft ring, as a field with focus */
+.tile[data-open] .field {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+/* Closed on a new date: the field lights up teal for a moment */
+.tile[data-flash] .field {
+  animation: field-flash 1300ms var(--ease);
+}
+
+@keyframes field-flash {
+  0%,
+  30% {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+}
+
+/*
+ * The calendar's panel, floating over the task under the field. On narrow tiles the quick picks are a row of chips
+ * above the month and the times; from 560px wide they're a list in a column of their own on the left.
+ */
+.popover {
+  --cell: 30px;
+
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  display: grid;
+  grid-template-areas:
+    'quick quick'
+    'calendar times';
+  gap: 10px 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--popover);
+  box-shadow:
+    0 10px 28px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.45)),
+    0 2px 6px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.3));
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.98;
+  transform-origin: 0 0;
+  transition:
+    opacity 150ms var(--ease),
+    scale 150ms var(--ease),
+    visibility 150ms;
+}
+
+.tile[data-open] .popover {
+  visibility: visible;
+  opacity: 1;
+  scale: 1;
+}
+
+.quick {
+  display: flex;
+  grid-area: quick;
+  gap: 6px;
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.pick svg {
+  display: none;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pickDay {
+  display: none;
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.calendar {
+  grid-area: calendar;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  margin-bottom: 2px;
+}
+
+/* The month's name; keyed on it in DatePicker, so a new month fades in */
+.month {
+  flex: 1;
+  padding-left: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+  animation: fade-in 260ms var(--ease);
+}
+
+.arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  transition: background-color 120ms;
+}
+
+.arrow svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tile[data-pointer='next'] .arrow[data-spot] {
+  background: var(--hover);
+  transition-delay: 350ms;
+}
+
+.tile[data-pointer='next'][data-press] .arrow[data-spot] {
+  background: var(--press);
+  transition-delay: 0s;
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, var(--cell));
+  align-items: center;
+  height: 22px;
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+  color: var(--text-3);
+}
+
+/* Five weeks; keyed on the month in DatePicker, so the next month slides in from the right */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, var(--cell));
+  grid-auto-rows: var(--cell);
+  animation: month-in 280ms var(--ease);
+}
+
+@keyframes month-in {
+  from {
+    opacity: 0;
+    translate: 16px 0;
+  }
+}
+
+/* A day: its circle drawn behind the number, 2px inside the cell */
+.day {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.day::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  border-radius: 50%;
+  transition: background-color 120ms;
+}
+
+.day[data-outside] {
+  color: var(--text-3);
+}
+
+/* Today: its number in teal and bold, with a dot under it */
+.day[data-today]:not([data-outside]) {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.day[data-today]:not([data-outside])::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* The chosen day: a filled teal circle that pops in */
+.day[data-selected] {
+  font-weight: 600;
+  color: var(--on-accent);
+}
+
+.day[data-selected]::before {
+  background: var(--accent);
+  animation: pop 260ms var(--ease);
+}
+
+@keyframes pop {
+  from {
+    scale: 0.6;
+  }
+}
+
+.tile[data-pointer='day'] .day[data-spot]:not([data-selected])::before {
+  background: var(--hover);
+  transition-delay: 350ms;
+}
+
+/* The times, half an hour apart, beside the month; more below fade out, as a list that scrolls */
+.times {
+  display: flex;
+  flex-direction: column;
+  grid-area: times;
+  width: 92px;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+
+.timesLabel {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  margin-bottom: 2px;
+  padding-left: 8px;
+  font-weight: 600;
+}
+
+.timeList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 160px;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), transparent);
+}
+
+.time {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-2);
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.time[data-selected] {
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.tile[data-pointer='time'] .time[data-spot]:not([data-selected]) {
+  background: var(--hover);
+  transition-delay: 350ms;
+}
+
+/* The rest of the task, under the field: the calendar floats over it */
+.subtasks {
+  display: flex;
+  flex-direction: column;
+  margin-top: 20px;
+}
+
+.subtasksLabel {
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.subtask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  border-bottom: 1px solid var(--line);
+}
+
+.subtask .check {
+  width: 16px;
+  height: 16px;
+}
+
+/* The pointer moves the way a hand moves a mouse: slow out, quick through the middle, gentle landing */
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 14px;
+  height: 20px;
+  fill: #1d1d1f;
+  stroke: #fff;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  pointer-events: none;
+  transform-origin: 1px 1px;
+  translate: var(--px, 0) var(--py, 0);
+  transition: scale 120ms var(--ease);
+}
+
+.page[data-ready] .pointer {
+  transition:
+    translate 520ms cubic-bezier(0.45, 0, 0.25, 1),
+    scale 120ms var(--ease);
+}
+
+.tile[data-press] .pointer {
+  scale: 0.88;
+}
+
+/* Short tiles (phones): no header or description, a little less room around the task */
+@container (height < 440px) {
+  .bar {
+    display: none;
+  }
+
+  .task {
+    padding: 14px 16px;
+  }
+
+  .description {
+    display: none;
+  }
+
+  .label {
+    margin-top: 12px;
+  }
+}
+
+/* The narrowest tiles: smaller days and a narrower time list */
+@container (width < 400px) {
+  .task {
+    padding-inline: 16px;
+  }
+
+  .popover {
+    --cell: 27px;
+
+    gap: 10px 8px;
+  }
+
+  .times {
+    width: 74px;
+    padding-left: 6px;
+  }
+
+  .time,
+  .timesLabel {
+    padding: 0 6px;
+  }
+}
+
+/* Wide tiles: the quick picks as a list with icons and weekdays, in a column of their own */
+@container (width >= 560px) {
+  .popover {
+    grid-template-areas: 'quick calendar times';
+    gap: 14px;
+    padding: 12px;
+  }
+
+  .quick {
+    flex-direction: column;
+    gap: 2px;
+    width: 148px;
+    padding-right: 12px;
+    border-right: 1px solid var(--line);
+  }
+
+  .pick {
+    height: 30px;
+    padding: 0 8px;
+    border: none;
+  }
+
+  .pick svg,
+  .pickDay {
+    display: block;
+  }
+}
