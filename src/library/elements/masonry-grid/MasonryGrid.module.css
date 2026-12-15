@@ -1,0 +1,365 @@
+/*
+ * A photo feed after Pinterest's home feed: a white page (near-black in dark mode) under a slim bar with Home, a gray
+ * search field and an avatar, and columns of photos with 16px corners and 8px between them. One blue accent, for the
+ * Save button.
+ */
+.tile {
+  --page: light-dark(#ffffff, #111111);
+  --ink: light-dark(#111111, #f1f1f1);
+  --ink-2: light-dark(#6b6b6b, #a3a3a3);
+  --field: light-dark(#ececec, #262626);
+  --accent: light-dark(#1f5eff, #3d7bff);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  color: var(--ink);
+  background: var(--page);
+}
+
+.bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 12px;
+  background: var(--page);
+}
+
+/* Home: the page you're on, a dark pill */
+.home {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 17px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--page);
+  background: var(--ink);
+}
+
+.search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 17px;
+  font-size: 14px;
+  color: var(--ink-2);
+  background: var(--field);
+}
+
+.search svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.avatar {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* The grid: a window onto the columns of pins, which move up as the feed scrolls */
+.grid {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pins {
+  position: relative;
+  translate: 0 0;
+}
+
+/* It stays up while the pins fade out, and jumps back to the top as the first ones start to fade in */
+.tile[data-stage='more'] .pins,
+.tile[data-stage='out'] .pins {
+  translate: 0 calc(-1 * var(--scroll));
+}
+
+.tile[data-stage='more'] .pins {
+  transition: translate 1100ms cubic-bezier(0.45, 0.05, 0.2, 1);
+}
+
+/*
+ * A pin: a block of its photo's main color with 16px corners, the photo fading in over it. Each comes in after its
+ * own delay: column by column on the first screen, one after another below it.
+ */
+.card {
+  position: absolute;
+  overflow: hidden;
+  container: masonry-grid-card / inline-size;
+  border-radius: 16px;
+  background: var(--tint);
+  opacity: 0;
+  translate: 0 10px;
+  transition:
+    opacity 300ms ease,
+    translate 300ms ease;
+}
+
+.tile[data-stage='in'] .card[data-batch='first'],
+.tile[data-stage='more'] .card {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 450ms var(--ease) var(--delay),
+    translate 550ms var(--ease) var(--delay);
+}
+
+/* The pins coming in below wait for the feed to start moving */
+.tile[data-stage='more'] .card[data-batch='more'] {
+  transition-delay: calc(var(--delay) + 300ms);
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.tile[data-stage='in'] .card[data-batch='first'] .photo,
+.tile[data-stage='more'] .photo {
+  opacity: 1;
+  transition: opacity 500ms ease calc(var(--delay) + 250ms);
+}
+
+.tile[data-stage='more'] .card[data-batch='more'] .photo {
+  transition-delay: calc(var(--delay) + 650ms);
+}
+
+/* On hover: a dark scrim with the board at the top left, Save at the top right, share and the menu at the bottom */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.38);
+  opacity: 0;
+  transition: opacity 150ms;
+}
+
+.card[data-hover] .overlay {
+  opacity: 1;
+}
+
+.board {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.chevron {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Save: the accent pill; once clicked, Saved in black */
+.save {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  transition:
+    background-color 150ms,
+    scale 120ms var(--ease);
+}
+
+.save[data-saved] {
+  background: #111111;
+}
+
+.tile[data-press] .save {
+  scale: 0.94;
+}
+
+.tools {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 6px;
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.92);
+}
+
+.tool svg {
+  width: 15px;
+  height: 15px;
+  fill: #111111;
+  stroke: #111111;
+  stroke-width: 0;
+}
+
+.tool:first-child svg {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A narrow card: the same three things, a little smaller, so the board and Save fit side by side */
+@container masonry-grid-card (width < 160px) {
+  .board {
+    top: 6px;
+    left: 8px;
+    height: 28px;
+    font-size: 12px;
+  }
+
+  .save {
+    top: 6px;
+    right: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 14px;
+    font-size: 12.5px;
+  }
+
+  .tools {
+    right: 6px;
+    bottom: 6px;
+    gap: 5px;
+  }
+
+  .tool {
+    width: 26px;
+    height: 26px;
+  }
+
+  .tool svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+/*
+ * The pointer: an arrow resting at the side that turns into a pointing hand on the pin. It moves the way a hand moves
+ * a mouse, to the spot measured into --save-x/y.
+ */
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+  translate: calc(100cqw - 34px) calc(100cqh - 44px);
+}
+
+.tile[data-ready] .pointer {
+  transition: translate 550ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.tile[data-pointer='save'] .pointer {
+  translate: var(--save-x) var(--save-y);
+}
+
+.arrow,
+.hand {
+  position: absolute;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  stroke-linejoin: round;
+  transition:
+    opacity 100ms,
+    scale 120ms var(--ease);
+}
+
+.arrow {
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 20px;
+  fill: #111111;
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.hand {
+  top: -2px;
+  left: -10px;
+  width: 24px;
+  height: 24px;
+  fill: #fff;
+  stroke: #111111;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-origin: 10px 2px;
+}
+
+.hand path + path {
+  fill: none;
+}
+
+.tile[data-hand] .arrow {
+  opacity: 0;
+}
+
+.tile[data-hand] .hand {
+  opacity: 1;
+}
+
+.tile[data-press] .hand {
+  scale: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
