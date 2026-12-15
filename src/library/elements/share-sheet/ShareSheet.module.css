@@ -1,0 +1,734 @@
+/*
+ * An article in a Safari-style browser on an iPhone screen, in iOS's own light and dark colors, with the system share
+ * sheet over it: a grouped gray sheet with 12px top corners, the page's preview in its header, round photos of
+ * people, 60px app icons and white rows of actions. The screen fills a picture shaped like a phone; a squarer or
+ * wider picture shows the lower part of a phone up to 360px wide instead, with its black border and band. The sheet
+ * is as tall as its rows need, and never taller than the part of the screen in view.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --tertiary: light-dark(rgb(60 60 67 / 0.3), rgb(235 235 245 / 0.3));
+  --separator: light-dark(rgb(60 60 67 / 0.2), rgb(84 84 88 / 0.65));
+  --page: light-dark(#fff, #000);
+  --grouped: light-dark(#f2f2f7, #1c1c1e);
+  --cell: light-dark(#fff, #2c2c2e);
+  --blue: light-dark(#007aff, #0a84ff);
+  --band: light-dark(#c7c7cc, #48484a);
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: share-sheet-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * The screen. It isn't a container itself, so sizes inside are worked out from the picture: the screen's width
+ * (`--sw`) and how much of it is in view (`--visible`).
+ */
+.screen {
+  --sw: 100cqw;
+  --visible: 100cqh;
+  /* The screen's size against a 402pt-wide iPhone (tan(atan2(a, b)) is a ÷ b as a number) */
+  --s: tan(atan2(var(--sw), 402px));
+  --home: calc(34px * var(--s));
+  /* The sheet's rows: header, people, apps, and one row of actions */
+  --head: 74px;
+  --people: 104px;
+  --apps: 104px;
+  --row: 50px;
+  /* The medium detent: down to the first group of actions and a little more, within the screen's visible part */
+  --sheet: min(384px, var(--visible) - 24px);
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--page);
+}
+
+/* A squarer picture: a phone 402 × 874pt in shape, its bottom 14px above the picture's edge and its top cut off */
+@container share-sheet-tile (aspect-ratio > 0.75) {
+  .screen {
+    --phone: min(360px, 100cqw - 48px);
+    --sw: var(--phone);
+    --visible: calc(100cqh - 14px);
+    /* Here the sheet takes nearly all of the visible part, so Copy stays clear of the phone's rounded corners */
+    --sheet: min(384px, var(--visible) - 14px);
+
+    top: auto;
+    right: auto;
+    bottom: 14px;
+    left: calc(50% - var(--phone) / 2);
+    width: var(--phone);
+    height: calc(var(--phone) * 874 / 402);
+    border-radius: 0 0 44px 44px;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+}
+
+.icon {
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The article, under the status bar; the browser's bars cover its lower part */
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(54px * var(--s) + 6px) 18px 0;
+}
+
+.hero {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.kicker {
+  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--secondary);
+}
+
+.headline {
+  margin-top: 4px;
+  font-family: ui-serif, 'New York', Georgia, serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+}
+
+.byline {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--secondary);
+}
+
+.paragraph {
+  margin: 12px 0 0;
+  font-family: ui-serif, 'New York', Georgia, serif;
+  font-size: 16px;
+  line-height: 23px;
+}
+
+/* The browser's bottom bars on frosted glass: the address field over the toolbar */
+.chrome {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 8px 0 var(--home);
+  background: light-dark(rgb(242 242 247 / 0.92), rgb(28 28 30 / 0.92));
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: inset 0 0.5px 0 var(--separator);
+}
+
+.address {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  margin: 0 12px 4px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: light-dark(#fff, #3a3a3c);
+  box-shadow: 0 1px 3px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.3));
+}
+
+.address .icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+}
+
+.reader {
+  flex: none;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.readerSmall {
+  font-size: 12px;
+}
+
+.domain {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 21px;
+  white-space: nowrap;
+}
+
+.lock {
+  display: block;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--secondary);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: 44px;
+  color: var(--blue);
+}
+
+.disabled {
+  color: var(--tertiary);
+}
+
+.shareButton {
+  transition: opacity 200ms ease;
+}
+
+/* Under a finger, the button dims, as iOS bar buttons do */
+.shareButton[data-pressed] {
+  opacity: 0.3;
+  transition-duration: 60ms;
+}
+
+.homeIndicator {
+  position: absolute;
+  bottom: calc(8px * var(--s));
+  left: 50%;
+  width: calc(134px * var(--s));
+  height: calc(5px * var(--s));
+  border-radius: 3px;
+  background: var(--label);
+  translate: -50% 0;
+}
+
+/* Copied: a small frosted capsule above the bars, there for a moment after the sheet has gone */
+.toast {
+  position: absolute;
+  bottom: calc(var(--home) + 112px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 18px 0 14px;
+  border-radius: 20px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  background: light-dark(rgb(255 255 255 / 0.94), rgb(58 58 60 / 0.94));
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 4px 18px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.5));
+  opacity: 0;
+  visibility: hidden;
+  translate: -50% 10px;
+  scale: 0.96;
+  transition:
+    opacity 300ms ease,
+    translate 300ms ease,
+    scale 300ms ease,
+    visibility 0s linear 300ms;
+}
+
+.tile[data-copied] .toast {
+  opacity: 1;
+  visibility: visible;
+  translate: -50% 0;
+  scale: 1;
+  transition:
+    opacity 220ms ease,
+    translate 400ms var(--ios),
+    scale 400ms var(--ios),
+    visibility 0s;
+}
+
+.toastIcon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Status bar and Dynamic Island, drawn at an iPhone's 402pt width and scaled to the screen */
+.statusBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 402px;
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+}
+
+/* The time and the icons, each centered in the 132pt nearest its edge, level with the island's middle */
+.clock,
+.indicators {
+  position: absolute;
+  width: 132px;
+}
+
+.clock {
+  top: 19px;
+  left: 0;
+  line-height: 21px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicators {
+  top: 23.5px;
+  right: 0;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 138px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+/* The page dims while the sheet is up */
+.dim {
+  position: absolute;
+  inset: 0;
+  background: light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.45));
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 280ms ease,
+    visibility 0s linear 280ms;
+}
+
+.tile[data-open] .dim {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 300ms ease,
+    visibility 0s;
+}
+
+/*
+ * The sheet, docked to the bottom edge at its medium detent. It rises with iOS's sheet curve and drops away a little
+ * faster, easing in.
+ */
+.sheet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--sheet);
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+  background: var(--grouped);
+  visibility: hidden;
+  translate: 0 100%;
+  transition:
+    translate 320ms cubic-bezier(0.4, 0, 1, 1),
+    visibility 0s linear 320ms;
+}
+
+.tile[data-open] .sheet {
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    translate 480ms var(--ios),
+    visibility 0s;
+}
+
+/* The header: the page's preview image, its title and address, Options, and the close button */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--head);
+  padding: 0 14px 0 16px;
+  box-shadow: inset 0 -0.5px 0 var(--separator);
+}
+
+.thumb {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+
+.headText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.headTitle,
+.headUrl {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.headTitle {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 19px;
+  letter-spacing: -0.01em;
+}
+
+.headUrl,
+.options {
+  font-size: 13px;
+  line-height: 17px;
+}
+
+.headUrl {
+  color: var(--secondary);
+}
+
+.options {
+  color: var(--blue);
+}
+
+/* Close: a gray circle with a cross, at the header's top right */
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: flex-start;
+  width: 30px;
+  height: 30px;
+  margin-top: 12px;
+  border-radius: 50%;
+  color: var(--secondary);
+  background: light-dark(rgb(118 118 128 / 0.12), rgb(118 118 128 / 0.24));
+}
+
+.close .icon {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.6;
+}
+
+/* People and apps: rows of 76px items that run past the edge, so they can be scrolled sideways */
+.people,
+.apps {
+  display: flex;
+  overflow: hidden;
+  padding: 12px 0 0 8px;
+  box-shadow: inset 0 -0.5px 0 var(--separator);
+}
+
+.people {
+  height: var(--people);
+}
+
+.apps {
+  height: var(--apps);
+  box-shadow: none;
+}
+
+.person,
+.app {
+  display: grid;
+  flex: none;
+  align-content: start;
+  justify-items: center;
+  gap: 6px;
+  width: 76px;
+}
+
+.avatar {
+  position: relative;
+  width: 60px;
+  height: 60px;
+}
+
+.face {
+  display: block;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* The app a person was last reached in, as a badge ringed in the sheet's color */
+.badge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  box-shadow: 0 0 0 2px var(--grouped);
+}
+
+.itemName {
+  max-width: 72px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 15px;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/*
+ * The apps' track. The finger drags it 110px (both on the same curve, so they move together), then it glides on to
+ * two apps along, slowing down as a flicked list does. It never scrolls past its last app.
+ */
+.track {
+  --content: calc(8 * 76px + 16px);
+  --end: min(0px, var(--sw) - var(--content));
+
+  display: flex;
+}
+
+.tile[data-scroll='drag'] .track {
+  translate: max(-110px, var(--end)) 0;
+  transition: translate 600ms cubic-bezier(0.4, 0.1, 0.6, 1);
+}
+
+.tile[data-scroll='glide'] .track {
+  translate: max(-152px, var(--end)) 0;
+  transition: translate 900ms cubic-bezier(0.1, 0.55, 0.25, 1);
+}
+
+.appIcon {
+  display: block;
+  width: 60px;
+  height: 60px;
+  border-radius: 13.5px;
+}
+
+/* Each app's tile in its own color, with its mark in white */
+.appIcon[data-tone='chatter'] {
+  --tile: #0b7a75;
+}
+
+.appIcon[data-tone='inbox'] {
+  --tile: #2f6fe4;
+}
+
+.appIcon[data-tone='relay'] {
+  --tile: #c2501c;
+}
+
+.appIcon[data-tone='folio'] {
+  --tile: #0f6f8f;
+}
+
+.appIcon[data-tone='cadence'] {
+  --tile: #6453e0;
+}
+
+.appIcon[data-tone='lanes'] {
+  --tile: #0b7468;
+}
+
+.appIcon[data-tone='loop'] {
+  --tile: #00a67e;
+}
+
+.appIcon[data-tone='more'] {
+  --tile: light-dark(#e5e5ea, #3a3a3c);
+}
+
+.badge[data-tone='chatter'] {
+  --tile: #0b7a75;
+}
+
+.badge[data-tone='inbox'] {
+  --tile: #2f6fe4;
+}
+
+.badge[data-tone='relay'] {
+  --tile: #c2501c;
+}
+
+.appTile {
+  fill: var(--tile);
+}
+
+.mark {
+  fill: #fff;
+}
+
+.appIcon[data-tone='more'] .mark {
+  fill: var(--secondary);
+}
+
+.markStroke {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+/* The envelope's flap, cut out of the white in the tile's color */
+.markCut {
+  fill: none;
+  stroke: var(--tile);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.markFaint {
+  opacity: 0.55;
+}
+
+/* The actions: inset grouped rows, a label on the left and its symbol on the right */
+.actions {
+  display: grid;
+  gap: 8px;
+  padding: 0 16px;
+}
+
+.group {
+  display: grid;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--cell);
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--row);
+  padding: 0 16px;
+  font-size: 17px;
+  line-height: 22px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  transition: background-color 250ms ease;
+}
+
+.action + .action {
+  box-shadow: inset 0 0.5px 0 var(--separator);
+}
+
+.action .icon {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.6;
+}
+
+/* Under a finger, the row turns gray until the sheet has gone */
+.action[data-pressed] {
+  background: light-dark(#d1d1d6, #3a3a3c);
+  transition-duration: 60ms;
+}
+
+/*
+ * The finger: a gray touch with a light rim, as a screen recording shows it. It appears where it presses (the share
+ * button, the row of apps, Copy) and fades as it lifts; it jumps only while it's out of sight. On the apps it drags
+ * 110px to the left with the row and lifts there.
+ */
+.finger {
+  position: absolute;
+  top: calc(100% - var(--home) - 22px);
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 240ms ease,
+    visibility 0s linear 240ms;
+}
+
+.tile[data-finger='apps'] .finger {
+  top: calc(100% - var(--sheet) + var(--head) + var(--people) + 42px);
+  left: 74%;
+}
+
+.tile[data-finger='apps']:is([data-scroll='drag'], [data-scroll='glide']) .finger {
+  translate: -110px 0;
+}
+
+.tile[data-finger='apps'][data-scroll='drag'] .finger {
+  transition: translate 600ms cubic-bezier(0.4, 0.1, 0.6, 1);
+}
+
+.tile[data-finger='apps'][data-scroll='glide'] .finger {
+  transition:
+    opacity 200ms ease,
+    scale 240ms ease,
+    visibility 0s linear 240ms;
+}
+
+.tile[data-finger='copy'] .finger {
+  top: calc(100% - var(--sheet) + var(--head) + var(--people) + var(--apps) + var(--row) / 2);
+  left: 34%;
+}
+
+.tile[data-down] .finger {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms var(--ios),
+    visibility 0s;
+}
+
+.tile[data-down][data-scroll='drag'] .finger {
+  transition: translate 600ms cubic-bezier(0.4, 0.1, 0.6, 1);
+}
+
+/* Reduced motion: the sheet stays open (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
