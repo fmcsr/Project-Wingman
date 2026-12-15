@@ -1,0 +1,407 @@
+/*
+ * A social app's feed on the web, after Threads': a white page (near-black in dark mode), posts between hairlines in
+ * black and gray type, round avatars, outlined action icons. One pink accent, for the caught-up check.
+ */
+.tile {
+  --page: light-dark(#ffffff, #101010);
+  --ink: light-dark(#0a0a0a, #f3f5f7);
+  --ink-2: light-dark(#737373, #8f8f8f);
+  --line: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.12));
+  --accent: light-dark(#d6246e, #ff4d8d);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* A scroll that speeds up, keeps going and slows to a stop, as a trackpad's does */
+  --glide: 1100ms cubic-bezier(0.45, 0.05, 0.2, 1);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  color: var(--ink);
+  background: var(--page);
+}
+
+/* The feed's header: what it shows, with a chevron to switch */
+.bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 44px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 600;
+  background: var(--page);
+}
+
+.barChevron {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The window onto the feed: its content moves up under the header as the feed scrolls */
+.viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  translate: 0 calc(-1 * var(--scroll, 0px));
+  transition: translate var(--glide);
+}
+
+.post {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.post:not([data-shown]) {
+  display: none;
+}
+
+.avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.user {
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.time {
+  color: var(--ink-2);
+}
+
+/* Two lines at most, so every post is about as tall as the next */
+.text {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 19px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.action svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/*
+ * The sentinel: an empty line under the last post that an IntersectionObserver watches. Nobody sees it; a slightly
+ * taller box around it makes it easy to point at.
+ */
+.sentinel {
+  position: relative;
+  height: 1px;
+}
+
+.sentinel::before {
+  position: absolute;
+  inset: -6px 0;
+  content: '';
+}
+
+/* The loading row: a spinner where the next posts will be */
+.loader {
+  display: none;
+  justify-content: center;
+  padding: 18px 0;
+}
+
+.loader[data-shown] {
+  display: flex;
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--line);
+  border-top-color: var(--ink-2);
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spinner {
+    animation: spin 800ms linear infinite;
+  }
+
+  /* A new page's posts fade in where the spinner was */
+  .post[data-shown] {
+    animation: join 400ms var(--ease) both;
+  }
+
+  .tile[data-paused] .spinner,
+  .tile[data-paused] .post {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes join {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* You're all caught up: a check in a ring over two lines, between the new posts and the older ones */
+.end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 20px 16px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+
+.endIcon {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.endTitle {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.endText {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--ink-2);
+}
+
+/* Load more: an outlined button the width of its words, with a spinner in its place while the posts load */
+.moreRow {
+  display: flex;
+  justify-content: center;
+  padding: 14px 0;
+}
+
+.more {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    background-color 150ms,
+    scale 120ms var(--ease);
+}
+
+.more > * {
+  grid-area: 1 / 1;
+}
+
+.more .spinner {
+  width: 16px;
+  height: 16px;
+  opacity: 0;
+}
+
+.more[data-busy] .moreLabel {
+  opacity: 0;
+}
+
+.more[data-busy] .spinner {
+  opacity: 1;
+}
+
+.tile[data-hover] .more {
+  background: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.06));
+}
+
+.tile[data-press] .more {
+  scale: 0.96;
+}
+
+/* The footer: reachable only because the feed stopped loading by itself */
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 0 16px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-2);
+}
+
+/*
+ * The scrollbar: a thin rounded thumb on the right, as overlay scrollbars draw it. It shrinks as pages join and moves
+ * down in step with the feed.
+ */
+.scrollbar {
+  position: absolute;
+  top: 48px;
+  right: 3px;
+  bottom: 4px;
+  z-index: 1;
+  width: 7px;
+}
+
+.thumb {
+  position: absolute;
+  top: 0;
+  left: 1px;
+  width: 5px;
+  height: var(--thumb-size, 40px);
+  border-radius: 3px;
+  background: light-dark(rgb(0 0 0 / 0.36), rgb(255 255 255 / 0.36));
+  translate: 0 var(--thumb-y, 0px);
+  transition:
+    translate var(--glide),
+    height 300ms var(--ease);
+}
+
+/*
+ * The pointer: an arrow resting at the side, a pointing hand on Load more. It moves the way a hand moves a mouse, to
+ * the spot measured into --more-x/y.
+ */
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+  translate: calc(100cqw - 40px) calc(100cqh - 56px);
+  transition: translate 550ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.tile[data-pointer='more'] .pointer {
+  translate: var(--more-x) var(--more-y);
+}
+
+.arrow,
+.hand {
+  position: absolute;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  stroke-linejoin: round;
+  transition:
+    opacity 100ms,
+    scale 120ms var(--ease);
+}
+
+.arrow {
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 20px;
+  fill: #0a0a0a;
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.hand {
+  top: -2px;
+  left: -10px;
+  width: 24px;
+  height: 24px;
+  fill: #fff;
+  stroke: #0a0a0a;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-origin: 10px 2px;
+}
+
+.hand path + path {
+  fill: none;
+}
+
+.tile[data-hover] .arrow {
+  opacity: 0;
+}
+
+.tile[data-hover] .hand {
+  opacity: 1;
+}
+
+.tile[data-press] .hand {
+  scale: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
