@@ -1,0 +1,299 @@
+/*
+ * A design tool in its idiom: a light gray canvas (near black in dark mode) with the selected rectangle in a violet
+ * outline, white corner handles and its size in a violet label under it; on the right the design panel, small 11px
+ * type, gray number fields with 5px corners, each led by a letter or an icon. Violet is the only accent.
+ */
+.tile {
+  --canvas: light-dark(#f5f5f5, #1e1e1e);
+  --panel: light-dark(#ffffff, #2c2c2c);
+  --line: light-dark(#e6e6e6, #444444);
+  --text: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.9));
+  --text-2: light-dark(rgb(0 0 0 / 0.5), rgb(255 255 255 / 0.5));
+  --field: light-dark(#f5f5f5, #383838);
+  --field-hover: light-dark(#e6e6e6, #4f4f4f);
+  --accent: light-dark(#7c5cff, #8b70ff);
+  --fill: light-dark(#d9d9d9, #d4d4d4);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text);
+  background: var(--canvas);
+}
+
+/*
+ * The canvas and the panel side by side. The canvas is drawn at a zoom that fits the tile: the rectangle's size is
+ * its value in design units times --zoom.
+ */
+.scene {
+  --zoom: 0.55;
+  --panel-width: 168px;
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.canvas {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/*
+ * The rectangle: as wide as W, 80 high, turned by the rotation field's angle about its center. Its left edge stays
+ * put as it widens, as X does; at its widest (184) it's centered in the canvas, a little above the middle to leave
+ * room for the size label.
+ */
+.shape {
+  position: absolute;
+  top: calc(50% - 12px - 40px * var(--zoom));
+  left: calc(50% - 92px * var(--zoom));
+  width: calc(var(--w) * 1px * var(--zoom));
+  height: calc(80px * var(--zoom));
+  outline: 1px solid var(--accent);
+  background: var(--fill);
+  rotate: calc(var(--r) * 1deg);
+}
+
+.handle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--accent);
+  border-radius: 1px;
+  background: #ffffff;
+}
+
+.handle[data-corner^='n'] {
+  top: -3px;
+}
+
+.handle[data-corner^='s'] {
+  bottom: -3px;
+}
+
+.handle[data-corner$='w'] {
+  left: -3px;
+}
+
+.handle[data-corner$='e'] {
+  right: -3px;
+}
+
+/* The size, under the tilted rectangle's bounding box (--half is half its height) and centered on the rectangle */
+.size {
+  position: absolute;
+  top: calc(50% - 12px + var(--half) * 1px * var(--zoom) + 8px);
+  left: calc(50% - 92px * var(--zoom) + var(--w) * 0.5px * var(--zoom));
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #ffffff;
+  background: var(--accent);
+  translate: -50% 0;
+}
+
+.panel {
+  flex: none;
+  width: var(--panel-width);
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+}
+
+/* Starting over: the shape, its size and the panel's contents fade out and back, the panel itself stays */
+.shape,
+.size,
+.panel > * {
+  transition: opacity 200ms var(--ease);
+}
+
+.tile[data-dip] :is(.shape, .size, .panel > *) {
+  opacity: 0;
+}
+
+.layer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.layer svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.2;
+}
+
+.section {
+  padding: 4px 12px 10px;
+}
+
+.section + .section {
+  border-top: 1px solid var(--line);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  margin: 0 0 2px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.row + .row {
+  margin-top: 6px;
+}
+
+/* A field: gray, 24px high; a hairline comes up as the pointer lands on it, violet while its label is dragged */
+.field {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: var(--field);
+  transition: border-color 120ms;
+}
+
+.tile[data-pointer='w'] .field[data-field='w'],
+.tile[data-pointer='r'] .field[data-field='r'] {
+  border-color: var(--field-hover);
+  transition-delay: 380ms;
+}
+
+.tile[data-held][data-pointer='w'] .field[data-field='w'],
+.tile[data-held][data-pointer='r'] .field[data-field='r'] {
+  border-color: var(--accent);
+  transition-delay: 0s;
+}
+
+/* The label, the handle that's dragged: a letter or an icon in gray, in a 22px square at the field's start */
+.label {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 100%;
+  color: var(--text-2);
+}
+
+.label svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.value {
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/*
+ * The pointer: an arrow on its way, a two-way arrow over a label and while dragging it. It's placed on the label by
+ * measuring (ScrubbableInput's usePointer); while dragging it's pushed right by --dx frame by frame, with its
+ * transition off so it keeps pace with the number.
+ */
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  pointer-events: none;
+  translate: calc(var(--px, 0px) + var(--dx, 0px)) var(--py, 0px);
+}
+
+.scene[data-ready] .pointer {
+  transition: translate 520ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.tile[data-held] .pointer {
+  transition: none;
+}
+
+.arrow,
+.resize {
+  position: absolute;
+  stroke: #ffffff;
+  stroke-linejoin: round;
+  fill: #1d1d1f;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  transition: opacity 100ms;
+}
+
+.arrow {
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 20px;
+  stroke-width: 1.4;
+}
+
+/* Its hot spot in the middle, set a little below the label's center so the letter or icon stays in view */
+.resize {
+  top: 5px;
+  left: -11px;
+  width: 22px;
+  height: 12px;
+  stroke-width: 1.2;
+  opacity: 0;
+}
+
+/* The two-way arrow comes on as the pointer reaches the label */
+.pointer[data-scrub] .arrow {
+  opacity: 0;
+  transition-delay: 380ms;
+}
+
+.pointer[data-scrub] .resize {
+  opacity: 1;
+  transition-delay: 380ms;
+}
+
+@container (width >= 400px) {
+  .scene {
+    --zoom: 0.7;
+  }
+}
+
+/* Wide enough for the panel's full width */
+@container (width >= 470px) {
+  .scene {
+    --zoom: 0.75;
+    --panel-width: 216px;
+  }
+}
+
+@container (width >= 540px) {
+  .scene {
+    --zoom: 0.9;
+  }
+}
