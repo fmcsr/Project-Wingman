@@ -1,0 +1,572 @@
+/*
+ * A reminders app's lists on an iPhone screen, in iOS 26's idiom: the smart lists as cards with their counts, then
+ * My Lists in an inset group, each list a colored circle, its name and its count. The alert is the system's: a
+ * translucent panel with large round corners, its title and message set left, and two capsule buttons side by side,
+ * the destructive one in systemRed. The screen fills a picture shaped like a phone; a squarer or wider picture shows
+ * a phone up to 360px wide instead, cropped at the bottom, with its black border and band.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --message: light-dark(rgb(60 60 67 / 0.85), rgb(235 235 245 / 0.8));
+  --background: light-dark(#f2f2f7, #000);
+  --card: light-dark(#fff, #1c1c1e);
+  --separator: light-dark(rgb(60 60 67 / 0.29), rgb(84 84 88 / 0.6));
+  --glass: light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.12));
+  --glass-edge: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.12));
+  --material: light-dark(rgb(250 250 252 / 0.78), rgb(40 40 42 / 0.76));
+  --material-edge: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.13));
+  --button: light-dark(rgb(120 120 128 / 0.16), rgb(118 118 128 / 0.26));
+  --button-pressed: light-dark(rgb(120 120 128 / 0.32), rgb(118 118 128 / 0.46));
+  --dimming: light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.48));
+  --red: light-dark(#ff3b30, #ff453a);
+  --blue: light-dark(#007aff, #0a84ff);
+  --green: light-dark(#34c759, #30d158);
+  --orange: light-dark(#ff9500, #ff9f0a);
+  --purple: light-dark(#af52de, #bf5af2);
+  --band: light-dark(#c7c7cc, #48484a);
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+  /* A spring with a little bounce (damping 0.75, about 3% overshoot), sampled for linear() */
+  --spring: linear(
+    0,
+    0.033,
+    0.115,
+    0.224,
+    0.344,
+    0.465,
+    0.577,
+    0.678,
+    0.764,
+    0.836,
+    0.894,
+    0.938,
+    0.972,
+    0.996,
+    1.012,
+    1.021,
+    1.027,
+    1.028,
+    1.028,
+    1.026,
+    1.023,
+    1.019,
+    1.016,
+    1.013,
+    1.01,
+    1.007,
+    1.005,
+    1.003,
+    1.002,
+    1.001,
+    1
+  );
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: alert-dialog-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The screen; the phone's size against a 402pt-wide iPhone scales the status bar (tan(atan2(a, b)) is a ÷ b) */
+.screen {
+  --s: tan(atan2(100cqw, 402px));
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: alert-dialog-screen / size;
+  background: var(--background);
+}
+
+@container alert-dialog-tile (aspect-ratio > 0.75) {
+  .screen {
+    top: 14px;
+    width: min(360px, 100cqw - 48px);
+    margin-inline: auto;
+    border-radius: 44px 44px 0 0;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+}
+
+/* The app, top to bottom: the bar with its More button, the smart lists, and My Lists */
+.app {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(54px * var(--s));
+  transition: opacity 300ms ease;
+}
+
+.tile[data-dip] .app {
+  opacity: 0;
+}
+
+/* Status bar and Dynamic Island, drawn at an iPhone's 402pt width and scaled to the screen */
+.statusBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 402px;
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+}
+
+/* The time and the icons, each centered in the 132pt nearest its edge, level with the island's middle */
+.time,
+.indicators {
+  position: absolute;
+  width: 132px;
+}
+
+.time {
+  top: 19px;
+  left: 0;
+  line-height: 21px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicators {
+  top: 23.5px;
+  right: 0;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 138px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+.glyph {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The bar: iOS 26's round glass button for the app's menu */
+.nav {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  height: 50px;
+  padding: 0 16px;
+}
+
+.glassButton {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--label);
+  background: var(--glass);
+  box-shadow:
+    inset 0 0 0 0.5px var(--glass-edge),
+    0 2px 10px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.3));
+}
+
+.glassButton .glyph {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.6;
+}
+
+/* Each list's color, for its circle */
+[data-color='blue'] {
+  --tint: var(--blue);
+}
+
+[data-color='red'] {
+  --tint: var(--red);
+}
+
+[data-color='green'] {
+  --tint: var(--green);
+}
+
+[data-color='orange'] {
+  --tint: var(--orange);
+}
+
+[data-color='purple'] {
+  --tint: var(--purple);
+}
+
+[data-color='gray'] {
+  --tint: light-dark(#3a3a3c, #98989d);
+}
+
+[data-color='slate'] {
+  --tint: light-dark(#8e8e93, #636366);
+}
+
+.badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--tint);
+}
+
+/* The smart lists: two to a row, a circle and the count on top, the name below */
+.cards {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  padding: 2px 16px 0;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: space-between;
+  height: 68px;
+  padding: 8px 12px 7px 9px;
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.count {
+  font-family: ui-rounded, -apple-system, system-ui, sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 30px;
+  text-align: right;
+}
+
+.cardName {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 19px;
+  color: var(--secondary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Completed waits for a tall screen */
+.card[data-name='Completed'] {
+  display: none;
+}
+
+.section {
+  flex: none;
+  margin: 16px 20px 8px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+  letter-spacing: -0.02em;
+}
+
+/* My Lists: an inset group with large round corners, a hairline between rows from the name on */
+.group {
+  flex: none;
+  margin: 0 16px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--card);
+}
+
+.row {
+  position: relative;
+  height: 50px;
+  overflow: hidden;
+}
+
+.rowContent {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px 0 12px;
+  background: var(--card);
+}
+
+.row:not(:last-child) .rowContent::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 54px;
+  height: 0.5px;
+  background: var(--separator);
+  content: '';
+}
+
+.listName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.listCount {
+  font-size: 17px;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The swipe: the row slides left with the finger and shows Delete under it; it closes again after Cancel, once the
+ * alert has gone.
+ */
+.row[data-target] .rowContent {
+  transition: translate 300ms var(--ios) 150ms;
+}
+
+.tile[data-swiped] .row[data-target] .rowContent {
+  translate: -74px 0;
+  transition: translate 380ms cubic-bezier(0.25, 0.8, 0.3, 1);
+}
+
+.trash {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 74px;
+  color: #fff;
+  background: var(--red);
+  transition: filter 120ms;
+}
+
+.trash .glyph {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2;
+}
+
+.tile[data-down='trash'] .trash {
+  filter: brightness(0.86);
+}
+
+/* Deleted: once the alert has faded, the row folds away and the lists below move up */
+.tile[data-deleted] .row[data-target] {
+  height: 0;
+  opacity: 0;
+  transition:
+    height 320ms var(--ios) 200ms,
+    opacity 260ms ease 200ms;
+}
+
+.tile[data-dip] .row[data-target],
+.tile[data-dip] .row[data-target] .rowContent {
+  transition: none;
+}
+
+/* A short screen tightens the top, so Book club stays in view below the alert; a tall one shows Completed too */
+@container alert-dialog-screen (height < 420px) {
+  .nav {
+    height: 42px;
+  }
+
+  .card {
+    height: 56px;
+    padding-block: 5px 4px;
+  }
+
+  .count {
+    font-size: 22px;
+    line-height: 26px;
+  }
+
+  .section {
+    margin: 10px 20px 6px;
+  }
+}
+
+/* A narrow screen keeps Scheduled whole */
+@container alert-dialog-screen (width < 260px) {
+  .cardName {
+    font-size: 14px;
+  }
+}
+
+@container alert-dialog-screen (height >= 440px) {
+  .card[data-name='Completed'] {
+    display: grid;
+  }
+}
+
+/* The dimming view: darkens everything behind the alert, which is out of reach until a button is tapped */
+.dimming {
+  position: absolute;
+  inset: 0;
+  background: var(--dimming);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 250ms var(--ios),
+    visibility 250ms;
+}
+
+.tile[data-open] .dimming {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Centers the alert on the screen; lets taps through to the dimming view around it */
+.layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+/*
+ * The alert: frosted glass, 36px corners (the buttons' 22px plus the 14px around them). It springs in from 112% as it
+ * fades in, and simply fades away.
+ */
+.alert {
+  display: flex;
+  flex-direction: column;
+  width: min(326px, 100% - 32px);
+  padding: 20px 14px 14px;
+  border-radius: 36px;
+  background: var(--material);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow:
+    inset 0 0 0 0.5px var(--material-edge),
+    0 14px 44px light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.5));
+  pointer-events: auto;
+  opacity: 0;
+  visibility: hidden;
+  scale: 1.12;
+  transition:
+    opacity 200ms ease,
+    scale 0s linear 200ms,
+    visibility 0s linear 200ms;
+}
+
+.tile[data-open] .alert {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 180ms ease,
+    scale 520ms var(--spring),
+    visibility 0s;
+}
+
+.title,
+.message {
+  margin: 0 8px;
+}
+
+.title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: -0.02em;
+}
+
+.message {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+  color: var(--message);
+}
+
+/* Two capsules side by side: Cancel on the leading side, the destructive action on the trailing side */
+.buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.button {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  height: 44px;
+  border-radius: 22px;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  background: var(--button);
+  transition:
+    background-color 120ms,
+    scale 160ms var(--ios);
+}
+
+.destructive {
+  color: var(--red);
+}
+
+.tile[data-down='cancel'] .button:first-child,
+.tile[data-down='delete'] .destructive {
+  background: var(--button-pressed);
+  scale: 0.97;
+}
+
+/* The finger: a gray touch with a light rim, shown while it's down, moving with the row as it swipes */
+.finger {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 250ms ease,
+    visibility 0s linear 250ms;
+}
+
+.finger[data-shown] {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms var(--ios),
+    visibility 0s;
+}
+
+.tile[data-drag] .finger {
+  transition:
+    translate 380ms cubic-bezier(0.25, 0.8, 0.3, 1),
+    opacity 100ms ease,
+    scale 150ms var(--ios),
+    visibility 0s;
+}
