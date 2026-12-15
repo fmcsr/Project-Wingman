@@ -1,0 +1,300 @@
+/*
+ * A help page in the idiom of the big tech companies' support sites: a white page (near-black in dark mode), the
+ * system font, the questions in 15px semibold between hairlines with a gray chevron at the end of each row, the
+ * answers in gray under them. One accent, a link blue, for the question under the pointer.
+ */
+.tile {
+  --page: light-dark(#ffffff, #161617);
+  --ink: light-dark(#1d1d1f, #f5f5f7);
+  --ink-2: light-dark(#6e6e73, #a1a1a6);
+  --line: light-dark(#d2d2d7, #424245);
+  --accent: light-dark(#1d5fd1, #5a9cff);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --side: 18px;
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--page);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The section: its title and the list of questions. Pointing at the title names the whole accordion */
+.section {
+  padding: 20px var(--side) 0;
+}
+
+.eyebrow {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--ink-2);
+}
+
+.title {
+  margin: 2px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+}
+
+/* The list opens with a hairline over the first question; each question ends with one under its answer */
+.list {
+  margin-top: 12px;
+}
+
+.list::before {
+  content: '';
+  display: block;
+  height: 1px;
+  background: var(--line);
+}
+
+.heading {
+  margin: 0;
+  font: inherit;
+}
+
+/* A question's row: the whole row is the button, with the question at its start and the chevron at its end */
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+  transition: color 150ms var(--ease);
+}
+
+.trigger[data-hover] {
+  color: var(--accent);
+}
+
+.question {
+  min-width: 0;
+}
+
+/* The chevron points down while the answer is closed and turns over to point up while it's open */
+.chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    rotate 250ms var(--ease),
+    stroke 150ms var(--ease);
+}
+
+.trigger[data-hover] .chevron {
+  stroke: var(--accent);
+}
+
+.item[data-open] .chevron {
+  rotate: 180deg;
+}
+
+/*
+ * The answer's panel: a grid row that grows from 0fr to 1fr, so its height animates from nothing to the answer's
+ * own, whatever its length. A closed answer is hidden once its panel has folded away.
+ */
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 280ms var(--ease),
+    visibility 0s linear 280ms;
+}
+
+.item[data-open] .panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 280ms var(--ease),
+    visibility 0s;
+}
+
+.clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The answer fades in as the panel opens, a beat behind it, and out as it closes */
+.answer {
+  margin: 0;
+  padding: 0 30px 14px 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-2);
+  opacity: 0;
+  transition: opacity 180ms var(--ease);
+}
+
+.item[data-open] .answer {
+  opacity: 1;
+  transition: opacity 220ms var(--ease) 90ms;
+}
+
+/* The hairline under each question; its box reaches 3px past the line on each side, so it can be pointed at */
+.divider {
+  position: relative;
+  display: block;
+  height: 1px;
+  background: var(--line);
+}
+
+.divider::before {
+  content: '';
+  position: absolute;
+  inset: -3px 0;
+}
+
+/* Under the list, where to go when no answer helps; it moves down with the list as an answer opens */
+.more {
+  margin: 16px var(--side) 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-2);
+}
+
+.link {
+  color: var(--accent);
+}
+
+/*
+ * The pointer: an arrow resting in the corner, a pointing hand on a question. It moves the way a hand moves a mouse,
+ * and stays where it clicked while the questions move under it, turning back into an arrow once it's off them.
+ */
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+  translate: calc(100cqw - 28px) 14px;
+}
+
+.tile[data-ready] .pointer {
+  transition: translate 450ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.tile[data-pointer='question'] .pointer {
+  translate: min(56cqw, 168px) var(--pointer-y);
+}
+
+.arrow,
+.hand {
+  position: absolute;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  stroke-linejoin: round;
+  transition:
+    opacity 100ms,
+    scale 120ms var(--ease);
+}
+
+.arrow {
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 20px;
+  fill: #1d1d1f;
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.hand {
+  top: -2px;
+  left: -10px;
+  width: 24px;
+  height: 24px;
+  fill: #fff;
+  stroke: #1d1d1f;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-origin: 10px 2px;
+}
+
+.hand path + path {
+  fill: none;
+}
+
+.tile[data-hand] .arrow {
+  opacity: 0;
+}
+
+.tile[data-hand] .hand {
+  opacity: 1;
+}
+
+.tile[data-press] .hand {
+  scale: 0.9;
+}
+
+/* Narrow tiles: a little less margin and smaller type, so the questions wrap less */
+@container (width < 300px) {
+  .tile {
+    --side: 16px;
+  }
+
+  .title {
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  .trigger {
+    gap: 10px;
+    padding: 12px 0;
+    font-size: 14px;
+    line-height: 19px;
+  }
+
+  .answer {
+    padding-right: 4px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+}
+
+/* Short tiles: no eyebrow, and tighter rows, so the last question still shows with an answer open */
+@container (height < 420px) {
+  .section {
+    padding-top: 16px;
+  }
+
+  .eyebrow,
+  .more {
+    display: none;
+  }
+
+  .list {
+    margin-top: 10px;
+  }
+
+  .trigger {
+    padding: 11px 0;
+  }
+
+  .answer {
+    padding-bottom: 12px;
+  }
+}
+
+/* Reduced motion: the final state shows (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
