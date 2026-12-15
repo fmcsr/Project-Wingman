@@ -1,0 +1,553 @@
+/*
+ * A task tracker's pricing section, after Notion's and Linear's: a centered title, a Monthly/Yearly toggle with a
+ * Save 20% badge, and three plan cards on the page's white (near-black in dark mode), hairline borders and one blue
+ * accent for the highlighted plan, its badge and its button.
+ */
+.tile {
+  --page: light-dark(#ffffff, #0e0e10);
+  --card: light-dark(#ffffff, #161618);
+  --track: light-dark(#f1f1f3, #232327);
+  --thumb: light-dark(#ffffff, #3a3a40);
+  --ink: light-dark(#17171a, #f4f4f5);
+  --ink-2: light-dark(#64646c, #a1a1aa);
+  --line: light-dark(#e4e4e8, #2b2b30);
+  --line-strong: light-dark(#d4d4da, #3a3a40);
+  --accent: light-dark(#0b62e8, #2f7bf5);
+  --accent-hover: light-dark(#0950c2, #4b8dff);
+  --accent-text: light-dark(#0b62e8, #6aa5ff);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --side: 16px;
+  --gap: 8px;
+
+  position: relative;
+  display: grid;
+  align-content: safe center;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  color: var(--ink);
+  background: var(--page);
+}
+
+/* The section sits in the middle of the tile's height, with room to spare on a big tile */
+.pricing {
+  width: 100%;
+  max-width: 760px;
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding: 16px var(--side);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--accent-text);
+}
+
+.title {
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+}
+
+.billing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* The toggle: two options of the same width on a gray track, the chosen one on a white thumb that slides over */
+.toggle {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--track);
+}
+
+.thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background: var(--thumb);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.12),
+    0 0 0 0.5px rgb(0 0 0 / 0.06);
+  transition: translate 300ms var(--ease);
+}
+
+.tile[data-period='yearly'] .thumb {
+  translate: 100% 0;
+}
+
+.option {
+  position: relative;
+  padding: 5px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+  color: var(--ink-2);
+  transition: color 200ms;
+}
+
+.option[aria-checked='true'],
+.option[data-hover] {
+  color: var(--ink);
+}
+
+.save {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--accent-text);
+  background: color-mix(in oklab, var(--accent) 12%, var(--page));
+}
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  margin-top: 16px;
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  transition: box-shadow 250ms var(--ease);
+}
+
+/* The highlighted plan: an accent border two pixels wide (one of them a ring) and a soft accent shadow on hover */
+.plan[data-featured] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.tile[data-hover='cta'] .plan[data-featured] {
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 10px 24px -12px color-mix(in oklab, var(--accent) 55%, transparent);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 20px;
+}
+
+.name {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 20px;
+}
+
+.badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 14px;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--accent);
+}
+
+.description {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-2);
+}
+
+.price {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+}
+
+.figure {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+/*
+ * The price, in figures that keep their width: each digit is a window one line tall onto a strip of digits, reaching
+ * 0.2em past the line above and below behind a fading mask, so a digit rolling in or out fades at the edge
+ */
+.amount {
+  display: flex;
+  align-items: flex-start;
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.column {
+  box-sizing: content-box;
+  height: 1.2em;
+  padding-block: 0.2em;
+  margin-block: -0.2em;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 0.2em, #000 calc(100% - 0.2em), transparent);
+}
+
+/* The strip moves a whole number of lines: down when the price drops, back up when it goes up */
+.strip {
+  display: block;
+  white-space: pre;
+  transform: translateY(calc(var(--strip) * -1.2em));
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.unit {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.billed {
+  display: grid;
+  font-size: 11.5px;
+  line-height: 15px;
+  color: var(--ink-2);
+}
+
+.billed > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 200ms;
+}
+
+.billed > [data-shown] {
+  opacity: 1;
+}
+
+/* The plan's button, the whole card's width: filled in the accent on the highlighted plan, outlined on the others */
+.cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  margin-top: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: background-color 150ms;
+}
+
+.plan[data-featured] .cta {
+  color: #fff;
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.plan[data-featured] .cta[data-hover] {
+  background: var(--accent-hover);
+}
+
+.features {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.includes {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 15px;
+}
+
+.feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-2);
+}
+
+.check {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.note {
+  margin: 14px 0 0;
+  font-size: 11.5px;
+  line-height: 15px;
+  text-align: center;
+  color: var(--ink-2);
+}
+
+/*
+ * The pointer: an arrow that turns into a pointing hand once it's on the toggle or the button. It moves the way a
+ * hand moves a mouse, to spots measured into --monthly-x/y, --yearly-x/y and --cta-x/y.
+ */
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+  translate: calc(100cqw - 30px) 16px;
+}
+
+.tile[data-ready] .pointer {
+  transition: translate 550ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.tile[data-pointer='monthly'] .pointer {
+  translate: var(--monthly-x) var(--monthly-y);
+}
+
+.tile[data-pointer='yearly'] .pointer {
+  translate: var(--yearly-x) var(--yearly-y);
+}
+
+.tile[data-pointer='cta'] .pointer {
+  translate: var(--cta-x) var(--cta-y);
+}
+
+.arrow,
+.hand {
+  position: absolute;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  stroke-linejoin: round;
+  transition:
+    opacity 100ms,
+    scale 120ms var(--ease);
+}
+
+.arrow {
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 20px;
+  fill: #17171a;
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.hand {
+  top: -2px;
+  left: -10px;
+  width: 24px;
+  height: 24px;
+  fill: #fff;
+  stroke: #17171a;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-origin: 10px 2px;
+}
+
+.hand path + path {
+  fill: none;
+}
+
+.tile[data-hover] .arrow {
+  opacity: 0;
+}
+
+.tile[data-hover] .hand {
+  opacity: 1;
+}
+
+.tile[data-press] .hand {
+  scale: 0.9;
+}
+
+/* Short tiles: no eyebrow, a little less space, and no line over the features */
+@container (height < 420px) {
+  .pricing {
+    padding-block: 14px 12px;
+  }
+
+  .eyebrow,
+  .includes,
+  .note {
+    display: none;
+  }
+
+  .title {
+    margin-top: 0;
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  .billing {
+    margin-top: 10px;
+  }
+
+  .plans {
+    margin-top: 12px;
+  }
+
+  .plan {
+    padding-block: 12px;
+  }
+
+  .cta {
+    margin-top: 10px;
+  }
+
+  .features {
+    margin-top: 10px;
+    gap: 5px;
+  }
+}
+
+/* Three columns on a smaller tile: a little less padding and type, so the lines wrap less */
+@container (width < 540px) {
+  .tile {
+    --side: 12px;
+    --gap: 6px;
+  }
+
+  .plan {
+    padding-inline: 10px;
+  }
+
+  .includes,
+  .feature,
+  .billed {
+    font-size: 11px;
+  }
+
+  .note {
+    display: none;
+  }
+
+  .check {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+/*
+ * Narrow tiles, as on a phone: the plans stack as rows, each with its name on the left and its price on the right.
+ * Only the highlighted plan shows its button and features, two to a line.
+ */
+@container (width < 470px) {
+  .plans {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plan {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+    padding: 10px 12px;
+  }
+
+  .top {
+    justify-content: flex-start;
+  }
+
+  .price {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    align-self: center;
+    align-items: flex-end;
+    margin-top: 0;
+  }
+
+  .plan:not([data-featured]) .price {
+    grid-row: 1;
+  }
+
+  .amount {
+    font-size: 22px;
+  }
+
+  .includes,
+  .feature,
+  .billed {
+    font-size: 12px;
+  }
+
+  .billed > span {
+    text-align: right;
+  }
+
+  .plan:not([data-featured]) :is(.description, .billed),
+  .plan:not([data-featured]) .cta,
+  .plan:not([data-featured]) .features {
+    display: none;
+  }
+
+  .cta,
+  .features {
+    grid-column: 1 / -1;
+  }
+
+  .features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 8px;
+    margin-top: 10px;
+  }
+}
+
+@container (width < 360px) {
+  .plan {
+    padding-inline: 10px;
+  }
+
+  .feature {
+    font-size: 11.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
