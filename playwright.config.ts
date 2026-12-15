@@ -1,7 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/** Its own port, so the checks never collide with a dev server you have open on Vite's default 5173. */
-const PORT = 5199;
+/**
+ * Its own port, so the checks never collide with a dev server you have open on Vite's default 5173. E2E_PORT picks
+ * another, for running the checks in two checkouts at once.
+ */
+const PORT = Number(process.env.E2E_PORT) || 5199;
 /** The checks' build, apart from the production build in dist. */
 const OUT_DIR = 'dist-e2e';
 const CI = Boolean(process.env.CI);
