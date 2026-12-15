@@ -1,0 +1,275 @@
+/*
+ * A desktop in the macOS idiom: a misty wallpaper (dimmed in dark mode, as the system dims it), the menu bar across
+ * the top in 13px system type, and the dock floating 5px above the bottom edge. The dock is the system's frosted
+ * material: a translucent shelf with a hairline edge and a soft shadow, rounded to a third of its height. Its icons
+ * are rounded squares with continuous corners, each app in its own color; running apps get a dot under the icon. The
+ * dock's measurements come from MagnifyingDock (--base, --max, --pad), which lays it out for the tile.
+ */
+.tile {
+  --ink: light-dark(rgb(0 0 0 / 0.85), rgb(255 255 255 / 0.92));
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--ink);
+  background: #b9c3c4;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The hills sit low in the picture, so the mist above them fills the desktop */
+.wallpaper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 70%;
+}
+
+/* Dark mode dims the wallpaper; the menu bar and the dock sit above this */
+.tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: light-dark(rgb(0 0 0 / 0), rgb(8 12 16 / 0.42));
+}
+
+/* The menu bar: the app in front in bold, its menus, then Wi-Fi and the clock on the right */
+.menuBar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  height: 24px;
+  padding: 0 12px 0 14px;
+  font-size: 13px;
+  line-height: 16px;
+  white-space: nowrap;
+  background: light-dark(rgb(255 255 255 / 0.36), rgb(24 24 26 / 0.4));
+  backdrop-filter: blur(20px) saturate(180%);
+}
+
+.appName {
+  font-weight: 700;
+}
+
+/* Narrow tiles keep the first menus; wider ones show them all, and the date next to the time */
+.menu[data-index='3'],
+.menu[data-index='4'],
+.menu[data-index='5'],
+.date {
+  display: none;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.wifi {
+  width: 15px;
+  height: 11px;
+  fill: currentColor;
+}
+
+/* The dock and the pointer, over the whole desktop; MagnifyingDock measures it to lay the dock out */
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.dock {
+  position: absolute;
+  inset: 0;
+}
+
+/* The shelf: as wide as the icons on it, so it widens as they grow; MagnifyingDock sets its left edge and width */
+.shelf {
+  position: absolute;
+  bottom: var(--bottom);
+  left: 0;
+  height: calc(var(--base) + 2 * var(--pad));
+  border-radius: calc((var(--base) + 2 * var(--pad)) * 0.34);
+  background: light-dark(rgb(255 255 255 / 0.34), rgb(30 30 32 / 0.46));
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    inset 0 0 0 0.5px light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.16)),
+    0 0 0 0.5px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.5)),
+    0 10px 28px -8px rgb(0 0 0 / 0.25);
+}
+
+/* The separator before Trash: a hairline most of the icons' height */
+.separator {
+  position: absolute;
+  bottom: calc(var(--bottom) + var(--pad) + var(--base) * 0.1);
+  left: -0.5px;
+  width: 1px;
+  height: calc(var(--base) * 0.8);
+  background: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.22));
+}
+
+/* An app: a point at the icon's middle on the shelf's bottom edge, which MagnifyingDock moves along */
+.item {
+  position: absolute;
+  bottom: var(--bottom);
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+/*
+ * The icon is drawn at its magnified size and scaled down, so it stays sharp at every size; it grows from its bottom
+ * edge, on the shelf's padding, and rises by --lift.
+ */
+.icon {
+  position: absolute;
+  bottom: var(--pad);
+  left: calc(var(--max) / -2);
+  width: var(--max);
+  height: var(--max);
+  transform: translateY(var(--lift, 0px)) scale(var(--scale, 0.556));
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.24));
+}
+
+/* Pressed: the icon darkens under the pointer until the button comes up */
+.item[data-pressed] .icon {
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.24)) brightness(0.62);
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.art text {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+}
+
+.edge {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.12);
+  stroke-width: 1;
+}
+
+.trashBody,
+.trashLid {
+  fill: rgb(255 255 255 / 0.66);
+  stroke: rgb(0 0 0 / 0.3);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.trashRibs {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.24);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+/* The running indicator: a dot under the icon, in the shelf's bottom padding; it stays put while the icon grows */
+.dot {
+  position: absolute;
+  bottom: 1.5px;
+  left: -2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: light-dark(rgb(0 0 0 / 0.62), rgb(255 255 255 / 0.82));
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.item[data-running] .dot {
+  opacity: 1;
+}
+
+/* The name of the app under the pointer: a small rounded label with a point, centered over the icon */
+.label {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  color: light-dark(rgb(0 0 0 / 0.85), rgb(255 255 255 / 0.92));
+  background: light-dark(rgb(246 246 246 / 0.94), rgb(48 48 50 / 0.94));
+  box-shadow:
+    0 0 0 0.5px light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.14)),
+    0 3px 10px rgb(0 0 0 / 0.16);
+  opacity: 0;
+  translate: -50% -100%;
+  transition: opacity 120ms ease;
+}
+
+.label[data-shown] {
+  opacity: 1;
+}
+
+.label::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 12px;
+  height: 6px;
+  margin-left: -6px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+/* The pointer: the system arrow, its tip at the point MagnifyingDock moves; it dips a little as it clicks */
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 14px;
+  height: 20px;
+  fill: #1d1d1f;
+  stroke: #fff;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+@container (width >= 400px) {
+  .menu[data-index='3'] {
+    display: inline;
+  }
+}
+
+@container (width >= 500px) {
+  .menu:is([data-index='4'], [data-index='5']) {
+    display: inline;
+  }
+}
+
+@container (width >= 580px) {
+  .date {
+    display: inline;
+  }
+}
+
+/* Reduced motion: the dock rests magnified under the pointer (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}

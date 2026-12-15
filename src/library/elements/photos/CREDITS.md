@@ -6,6 +6,7 @@ clara.webp: https://unsplash.com/photos/IF9TK5Uy-KI, Unsplash License
 detours.webp: https://unsplash.com/photos/nieN2PuH_eY by https://unsplash.com/@fabcoco, Unsplash License (cropped)
 dumplings.webp: https://unsplash.com/photos/M341DhMW-p8, Unsplash License
 erik.webp: https://unsplash.com/photos/man-in-grey-blazer-near-green-trees-during-daytime-Im9AbWu3EHc by https://unsplash.com/@spencerrussell, Unsplash License
+hills.webp: https://unsplash.com/photos/silhouette-of-mountains-during-daytime-dTSaC-S-7fs by https://unsplash.com/@rgaleriacom, Unsplash License
 imani.webp: https://unsplash.com/photos/smiling-woman-sitting-on-black-chair-kXmKqYOGA4Y by https://unsplash.com/@wocintechchat, Unsplash License
 jonas.webp: https://unsplash.com/photos/EZ4TYgXPNWk (photographer not listed), Unsplash License
 kofi.webp: https://unsplash.com/photos/man-in-black-suit-jacket-0OczC2-oFsA by https://unsplash.com/@tekimax, Unsplash License
