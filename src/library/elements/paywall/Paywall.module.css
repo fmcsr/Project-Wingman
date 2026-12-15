@@ -1,0 +1,707 @@
+/*
+ * A sleep app's subscription screen in iOS's light and dark colors (a white or black page, gray fills and hairlines),
+ * with one orange accent for the chosen plan, the badge, the timeline's first step and the button. The screen fills
+ * a picture shaped like a phone; a squarer or wider picture shows a phone up to 360px wide instead, cropped at the
+ * bottom, with its black border and band.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --tertiary: light-dark(rgb(60 60 67 / 0.3), rgb(235 235 245 / 0.3));
+  --separator: light-dark(rgb(60 60 67 / 0.2), rgb(84 84 88 / 0.65));
+  --fill: light-dark(rgb(120 120 128 / 0.12), rgb(120 120 128 / 0.24));
+  --background: light-dark(#fff, #000);
+  --accent: light-dark(#d9480f, #e8590c);
+  --band: light-dark(#c7c7cc, #48484a);
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: paywall-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  -webkit-font-smoothing: antialiased;
+}
+
+.screen {
+  /* The screen's size against a 402pt-wide iPhone (tan(atan2(a, b)) is a ÷ b as a number) */
+  --s: tan(atan2(100cqw, 402px));
+  /* The status bar's height, and the home indicator's strip at the bottom */
+  --top: calc(54px * var(--s));
+  --home: calc(34px * var(--s));
+  --pad: 16px;
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: paywall-screen / size;
+  background: var(--background);
+}
+
+@container paywall-tile (aspect-ratio > 0.75) {
+  .screen {
+    --home: 0px;
+
+    top: 14px;
+    width: min(360px, 100cqw - 48px);
+    margin-inline: auto;
+    border-radius: 44px 44px 0 0;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+
+  .homeIndicator {
+    display: none;
+  }
+}
+
+/* The app under the paywall: a large title over tonight's stories, a lock on the ones that need Plus */
+.app {
+  position: absolute;
+  inset: 0;
+  padding: calc(var(--top) + 8px) var(--pad) 0;
+}
+
+.largeTitle {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 36px;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--secondary);
+}
+
+.stories {
+  margin: 12px calc(-1 * var(--pad)) 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A story's row: grays while the finger is on it, as a table cell does */
+.story {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px var(--pad);
+  transition: background-color 200ms;
+}
+
+.story[data-pressed] {
+  background: var(--fill);
+  transition-duration: 0s;
+}
+
+.thumb {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.storyText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.storyTitle {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 21px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.storyKind {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--secondary);
+}
+
+/* The locks go once the trial has started, just after the paywall has slid away */
+.lock {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  transition: opacity 300ms;
+}
+
+.tile[data-unlocked] .lock {
+  opacity: 0;
+  transition-delay: 450ms;
+}
+
+/*
+ * The paywall: a full-screen cover, from under the status bar to above the home indicator. It slides up from the
+ * bottom with iOS's spring-like curve and back down the same way.
+ */
+.paywall {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--top) + 6px) var(--pad) calc(var(--home) + 8px);
+  background: var(--background);
+  translate: 0 100%;
+  visibility: hidden;
+  transition:
+    translate 450ms var(--ios),
+    visibility 0s linear 450ms;
+}
+
+.tile[data-sheet='up'] .paywall {
+  translate: 0 0;
+  visibility: visible;
+  transition:
+    translate 520ms var(--ios),
+    visibility 0s;
+}
+
+/* On the cropped phone: clear of the picture's bottom edge, where the phone is cut off */
+@container paywall-tile (aspect-ratio > 0.75) {
+  .paywall {
+    padding-bottom: 14px;
+  }
+}
+
+/* The headline, with the close button across from it */
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* The close button: always there and easy to see, a gray circle in the top corner */
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--fill);
+}
+
+.close svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.headline {
+  margin: 4px 0 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 31px;
+  letter-spacing: -0.01em;
+}
+
+.benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.benefit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.benefitCheck {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The two plans side by side; the chosen one has an accent border two points wide over a light tint */
+.plans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 10px 9px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--separator);
+  transition:
+    box-shadow 200ms,
+    background-color 200ms,
+    scale 150ms var(--ios);
+}
+
+.plan[aria-checked='true'] {
+  background: color-mix(in srgb, var(--accent) 7%, var(--background));
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.plan[data-pressed] {
+  scale: 0.97;
+}
+
+/* Save 40%: on the yearly plan's top edge, half over its border */
+.badge {
+  position: absolute;
+  top: -9px;
+  right: 10px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 14px;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--accent);
+}
+
+.planName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+}
+
+.radio {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--tertiary);
+  transition:
+    background-color 200ms,
+    box-shadow 200ms;
+}
+
+.plan[aria-checked='true'] .radio {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.radioCheck {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 150ms;
+}
+
+.plan[aria-checked='true'] .radioCheck {
+  opacity: 1;
+}
+
+/* The amount billed is the biggest price on the card; the yearly plan's price per month is under it, smaller */
+.planPrice {
+  margin-top: 6px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 22px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.planPer {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--secondary);
+}
+
+.planNote {
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--secondary);
+}
+
+/*
+ * How the trial works: today, the reminder and the day it's billed, each with an icon on a line down the left. The
+ * line is in the accent up to the reminder, the trial's free days.
+ */
+.timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline::before {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 11px;
+  width: 2px;
+  background: linear-gradient(var(--accent) 50%, var(--fill) 50%);
+  content: '';
+}
+
+.event {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--secondary);
+}
+
+.event b {
+  font-weight: 600;
+  color: var(--label);
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: -3px;
+  border-radius: 50%;
+  color: var(--secondary);
+  background: light-dark(#f2f2f7, #1c1c1e);
+}
+
+.event:first-child .icon {
+  color: #fff;
+  background: var(--accent);
+}
+
+.icon svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The button and the small print, at the bottom of the screen */
+.bottom {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+/* The button: its label, a spinner while the purchase goes through, then a check */
+.cta {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  transition:
+    opacity 150ms,
+    scale 150ms var(--ios);
+}
+
+.cta[data-pressed] {
+  opacity: 0.85;
+  scale: 0.98;
+}
+
+.label,
+.spinner {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 200ms;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.label[data-shown],
+.spinner[data-shown] {
+  opacity: 1;
+}
+
+.doneCheck {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid rgb(255 255 255 / 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spinner {
+    animation: spin 800ms linear infinite;
+  }
+
+  .tile[data-paused] .spinner {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* What happens after the trial, in words, right under the button */
+.disclosure {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--secondary);
+}
+
+.links {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  white-space: nowrap;
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--secondary);
+}
+
+/*
+ * The status bar, over both screens, drawn at an iPhone's 402pt width and scaled to the screen: the time and the
+ * icons, each centered in the 132pt nearest its edge, level with the island's middle
+ */
+.statusBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 402px;
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+}
+
+.time,
+.indicators {
+  position: absolute;
+  width: 132px;
+}
+
+.time {
+  top: 19px;
+  left: 0;
+  line-height: 21px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicators {
+  top: 23.5px;
+  right: 0;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 138px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+.homeIndicator {
+  position: absolute;
+  bottom: calc(8px * var(--s));
+  left: 50%;
+  z-index: 2;
+  width: calc(134px * var(--s));
+  height: calc(5px * var(--s));
+  border-radius: 3px;
+  background: var(--label);
+  translate: -50% 0;
+}
+
+/*
+ * The finger: a gray touch with a light rim, as a screen recording shows it. It touches down where it taps and lifts
+ * off there; it moves only while it's off the screen, to spots measured into --story-x/y, --yearly-x/y, --cta-x/y.
+ */
+.finger {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    scale 220ms var(--ios);
+}
+
+.finger[data-at='story'] {
+  translate: var(--story-x) var(--story-y);
+}
+
+.finger[data-at='yearly'] {
+  translate: var(--yearly-x) var(--yearly-y);
+}
+
+.finger[data-at='cta'] {
+  translate: var(--cta-x) var(--cta-y);
+}
+
+.tile[data-finger] .finger {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 160ms var(--ios);
+}
+
+/* A short screen, such as the cropped phone: no benefits, and a little less space between the rest */
+@container paywall-screen (height < 420px) {
+  .benefits {
+    display: none;
+  }
+
+  .plans {
+    margin-top: 14px;
+  }
+
+  .plan {
+    padding-block: 8px 7px;
+  }
+
+  .timeline {
+    margin-top: 12px;
+    gap: 7px;
+  }
+
+  .cancel {
+    display: none;
+  }
+
+  .bottom {
+    padding-top: 10px;
+  }
+
+  .cta {
+    height: 42px;
+  }
+
+  .disclosure {
+    margin-top: 6px;
+  }
+
+  .links {
+    margin-top: 4px;
+  }
+}
+
+/* A narrow screen: a little less padding and type, so the plans' prices fit */
+@container paywall-screen (width < 260px) {
+  .app,
+  .paywall {
+    --pad: 14px;
+  }
+
+  .headline {
+    font-size: 23px;
+  }
+
+  .benefit {
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .plan {
+    padding-inline: 8px;
+  }
+
+  .planPrice {
+    font-size: 15px;
+  }
+
+  .event {
+    font-size: 12.5px;
+    line-height: 17px;
+  }
+
+  .links {
+    gap: 10px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
