@@ -45,12 +45,18 @@ export const cookieBannerSpecs: UiElementSpec[] = [
         plain:
           'Analytics and ad scripts wait until they’re allowed. Loading them first and asking after defeats the point of asking.',
       },
+      {
+        kind: 'behavior',
+        term: 'Apple’s tracking prompt',
+        value: 'iOS · tracking across other companies’ apps only',
+        plain:
+          'In an iPhone app, Apple’s own prompt asks only about tracking people across other companies’ apps and sites. Anything else, like the app’s own analytics, is asked on a screen of the app’s own.',
+      },
     ],
     platforms: {
       ios: {
         name: 'App Tracking Transparency prompt',
-        // It only covers tracking across other companies' apps, so it doesn't replace a consent screen of the app's own
-        api: "ATTrackingManager.requestTrackingAuthorization(completionHandler:), for tracking across other companies' apps and sites only; other consent is the app's own screen",
+        api: 'ATTrackingManager.requestTrackingAuthorization(completionHandler:)',
       },
       web: { name: 'Cookie consent banner', api: 'Custom component; no built-in one' },
     },
