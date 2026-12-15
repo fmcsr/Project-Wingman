@@ -15,6 +15,7 @@ halflight.webp: https://unsplash.com/photos/f9ZdWOBoV4c by https://unsplash.com/
 hills.webp: https://unsplash.com/photos/silhouette-of-mountains-during-daytime-dTSaC-S-7fs by https://unsplash.com/@rgaleriacom, Unsplash License
 imani.webp: https://unsplash.com/photos/smiling-woman-sitting-on-black-chair-kXmKqYOGA4Y by https://unsplash.com/@wocintechchat, Unsplash License
 jonas.webp: https://unsplash.com/photos/EZ4TYgXPNWk (photographer not listed), Unsplash License
+kestrel-k50.webp: https://unsplash.com/photos/LSNJ-pltdu8 by https://unsplash.com/@kiranck123, Unsplash License (cropped, maker's mark retouched out)
 kofi.webp: https://unsplash.com/photos/man-in-black-suit-jacket-0OczC2-oFsA by https://unsplash.com/@tekimax, Unsplash License
 lake-lodge.webp: https://unsplash.com/photos/7MH4ped6_Mo by https://unsplash.com/@vincentiu, Unsplash License (cropped)
 leila.webp: https://unsplash.com/photos/pq9npYMirk8 (photographer not listed), Unsplash License

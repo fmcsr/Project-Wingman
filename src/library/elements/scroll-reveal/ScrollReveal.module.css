@@ -1,0 +1,223 @@
+/*
+ * A product page in the style of the big tech stores' product pages: a white page (black in dark mode), near-black or
+ * near-white ink, the product's own nav on a frosted bar, a large semibold statement whose unlit words are a pale gray
+ * (a dark gray in dark mode), and the product on a pale studio stage that stays the same in both themes. One accent,
+ * a blue, for Buy. The component writes the scroll into --scroll, --reveal, --enter and the scrollbar's variables.
+ */
+.tile {
+  --page: light-dark(#ffffff, #000000);
+  --ink: light-dark(#1d1d1f, #f5f5f7);
+  --ink-2: light-dark(#6e6e73, #a1a1a6);
+  --unlit: light-dark(#d2d2d7, #3a3a3c);
+  --glass: light-dark(rgb(255 255 255 / 0.72), rgb(22 22 23 / 0.72));
+  --hairline: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.16));
+  --accent: light-dark(#0a6be8, #2d88ff);
+  --scroll-thumb: light-dark(rgb(0 0 0 / 0.42), rgb(255 255 255 / 0.45));
+  /* The photo's own backdrop, so the stage and the photo meet without an edge */
+  --stage: #f6f6f6;
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: scroll-reveal / size;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background: var(--page);
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* The page, moved up by the scroll; the paragraph and the next block are measured against it */
+.page {
+  position: relative;
+  max-width: 640px;
+  margin-inline: auto;
+  padding: 0 24px 6cqh;
+  translate: 0 calc(var(--scroll, 0px) * -1);
+}
+
+/* The section's title, tall enough that the paragraph starts low in the window, before its reveal begins */
+.hero {
+  box-sizing: border-box;
+  height: 66cqh;
+  padding-top: calc(48px + 10cqh);
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: clamp(14px, 3cqw, 17px);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.headline {
+  margin: 0;
+  font-size: clamp(28px, 6.4cqw, 44px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+/* The statement: large semibold text, every word gray until the scroll lights it */
+.statement {
+  margin: 0;
+  font-size: clamp(19px, 4.4cqw, 30px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+}
+
+/*
+ * A word's share of the light: 0 until the reveal reaches it, 1 once the reveal is --soft words past it, in between
+ * on the lit edge. --reveal runs from 0 to 1 over the paragraph, spread over the words and the edge, so the last word
+ * is lit at 1.
+ */
+.word {
+  --lit: clamp(0, (var(--reveal, 0) * (var(--words) + var(--soft)) - var(--i)) / var(--soft), 1);
+
+  color: color-mix(in srgb, var(--ink) calc(var(--lit) * 100%), var(--unlit));
+}
+
+/* The next block comes up and in as the scroll brings its top into the lower part of the window */
+.next {
+  margin-top: 10cqh;
+  opacity: var(--enter, 0);
+  translate: 0 calc((1 - var(--enter, 0)) * 56px);
+}
+
+/* The photo stands on its own pale backdrop, which the stage carries on to its edges */
+.stage {
+  display: flex;
+  justify-content: center;
+  height: min(44cqh, 240px);
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--stage);
+}
+
+.stage img {
+  display: block;
+  width: auto;
+  height: 100%;
+}
+
+.buy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 4px 0;
+}
+
+.product {
+  display: grid;
+  gap: 1px;
+}
+
+.name {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.price {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.button {
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* The product's own nav: frosted, over the page as it scrolls */
+.nav {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 48px;
+  padding: 0 20px;
+  background: var(--glass);
+  border-bottom: 1px solid var(--hairline);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+
+.title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+
+.links [data-current] {
+  color: var(--ink);
+}
+
+.navBuy {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+}
+
+@container scroll-reveal (width < 430px) {
+  .specs {
+    display: none;
+  }
+}
+
+/*
+ * An overlay scrollbar, as on a Mac or a phone: a thin rounded thumb with no track, shown while the page moves and
+ * fading out a moment after it stops. A transparent border makes it easier to point at than the 7px it shows.
+ */
+.scrollbar {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  width: 13px;
+  height: var(--thumb, 40px);
+  border: 3px solid transparent;
+  border-radius: 7px;
+  background: var(--scroll-thumb) padding-box;
+  translate: 0 var(--thumb-y, 0px);
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.view[data-scrollbar] .scrollbar {
+  opacity: 1;
+  transition-duration: 150ms;
+}
+
+/* A color change moves nothing, so the words still follow the scroll; only the next block's rise goes */
+@media (prefers-reduced-motion: reduce) {
+  .next {
+    translate: none;
+  }
+
+  .scrollbar {
+    transition: none;
+  }
+}
