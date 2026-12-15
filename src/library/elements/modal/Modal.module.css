@@ -1,0 +1,749 @@
+/*
+ * A project tracker in the web-app idiom of the issue trackers it's modeled on: a white list (near-black in dark mode)
+ * beside a gray sidebar, 13px type, hairlines between rows. The dialog floats over it on a scrim: a 12px card with a
+ * hairline and a big soft shadow, its name field set large, property chips in a row and the actions in a footer. The
+ * workspace's indigo is the one accent: its logo, the caret and the primary button.
+ */
+.tile {
+  --app: light-dark(#ffffff, #151619);
+  --sidebar: light-dark(#f8f8f9, #101114);
+  --line: light-dark(#e8e8ec, #26272c);
+  --row-line: light-dark(#f2f2f4, #1d1e22);
+  --text: light-dark(#1d1e22, #e8e9ec);
+  --text-2: light-dark(#5f626b, #a3a6ae);
+  --text-3: light-dark(#8e919a, #6d7079);
+  --fill: light-dark(#f0f0f3, #24252a);
+  --fill-2: light-dark(#e6e6ea, #2e2f35);
+  --accent: light-dark(#5257d6, #5d62de);
+  --accent-hover: light-dark(#454ac4, #6c71e8);
+  --accent-press: light-dark(#3c40b0, #787dee);
+  --accent-soft: light-dark(#eceefe, #262946);
+  --dialog: light-dark(#ffffff, #1c1d21);
+  --dialog-line: light-dark(rgb(20 21 26 / 0.09), rgb(255 255 255 / 0.08));
+  --scrim: light-dark(rgb(20 21 26 / 0.3), rgb(0 0 0 / 0.5));
+  --green: light-dark(#2b9a66, #3dd68c);
+  --amber: light-dark(#c98a0b, #f5c451);
+  --red: light-dark(#dc3e42, #ff6369);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--app);
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+.icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.small {
+  width: 12px;
+  height: 12px;
+}
+
+/* The app behind: a sidebar and the project list, the sidebar only where there's room for both */
+.app {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sidebar {
+  display: none;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 10px 8px;
+  border-right: 1px solid var(--line);
+  background: var(--sidebar);
+}
+
+.workspace {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  margin-bottom: 6px;
+  padding: 0 4px 0 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.workspace > .small {
+  margin-left: -3px;
+  color: var(--text-3);
+}
+
+.workspaceLogo,
+.teamIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+}
+
+.workspaceTools {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+  color: var(--text-2);
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+.navItem > .icon {
+  color: var(--text-3);
+}
+
+.navItem > .small {
+  margin-left: -3px;
+  color: var(--text-3);
+}
+
+.navItem[aria-current='page'] {
+  color: var(--text);
+  background: var(--fill);
+}
+
+.navItem[aria-current='page'] > .icon {
+  color: inherit;
+}
+
+.navLabel {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  margin-top: 10px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+/* Team icons: 16px squares in the team's own color */
+.navItem .teamIcon {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  font-size: 9px;
+  background: light-dark(#2b9a66, #2f8a5f);
+}
+
+.navItem .teamOther {
+  background: light-dark(#8e919a, #5d6069);
+}
+
+.main {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 12px 0 18px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.pageTitle {
+  font-weight: 600;
+}
+
+.tabs {
+  display: none;
+  gap: 2px;
+}
+
+.tab,
+.tabActive {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.tabActive {
+  border-color: var(--line);
+  color: var(--text);
+  background: var(--fill);
+}
+
+.headerTools {
+  display: flex;
+  margin-left: auto;
+  color: var(--text-2);
+}
+
+/* The trigger: a small secondary button at the header's end, with a hover fill and a press */
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  background: var(--app);
+  box-shadow: 0 1px 1px light-dark(rgb(20 21 26 / 0.04), rgb(0 0 0 / 0.2));
+  transition:
+    background-color 120ms,
+    scale 120ms var(--ease);
+}
+
+.tile[data-at='trigger']:not([data-open]) .trigger {
+  background: var(--fill);
+}
+
+.tile[data-at='trigger'][data-press] .trigger {
+  scale: 0.96;
+  background: var(--fill-2);
+}
+
+/* The list: Name, then whichever of Health, Lead, Target date and Progress fit */
+.table {
+  --cols: minmax(0, 1fr) 24px 58px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  column-gap: 14px;
+  height: 38px;
+  padding: 0 16px 0 18px;
+  border-bottom: 1px solid var(--row-line);
+  white-space: nowrap;
+}
+
+.head {
+  height: 32px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.nameText {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.projectIcon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+  fill-opacity: 0.18;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.health,
+.target {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-2);
+}
+
+.healthDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+
+.health[data-health='on'] .healthDot {
+  background: var(--green);
+}
+
+.health[data-health='risk'] .healthDot {
+  background: var(--amber);
+}
+
+.health[data-health='off'] .healthDot {
+  background: var(--red);
+}
+
+.lead {
+  display: flex;
+}
+
+.avatar {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* No lead yet: a dashed ring where the face goes */
+.noLead {
+  border: 1.5px dashed var(--text-3);
+}
+
+.target {
+  font-variant-numeric: tabular-nums;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.head .progress {
+  justify-content: flex-end;
+}
+
+.ring {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  rotate: -90deg;
+}
+
+.ring circle {
+  fill: none;
+  stroke-width: 2;
+}
+
+.ringTrack {
+  stroke: var(--fill-2);
+}
+
+.ringFill {
+  stroke: var(--accent);
+}
+
+/*
+ * The project the dialog creates: a row with no height until it exists, then it opens at the top of the list and
+ * arrives tinted in the accent, which fades.
+ */
+.newRow {
+  height: 0;
+  overflow: hidden;
+  border-bottom-width: 0;
+  color: var(--text);
+  transition: height 260ms var(--ease);
+}
+
+.newRow .projectIcon {
+  color: var(--accent);
+}
+
+.newRow[data-created] {
+  height: 38px;
+  border-bottom-width: 1px;
+  animation: row-arrive 1600ms ease-out;
+}
+
+@keyframes row-arrive {
+  0%,
+  30% {
+    background: var(--accent-soft);
+  }
+}
+
+/* Scrim: dims the app while the dialog is open; the app underneath is out of reach until it closes */
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 180ms var(--ease),
+    visibility 180ms;
+}
+
+/* Centers the dialog; lets the pointer through to the scrim around it */
+.layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  pointer-events: none;
+}
+
+/* The dialog: scales in from 96% as it fades in, and leaves a little faster */
+.dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 100%);
+  container-type: inline-size;
+  border: 1px solid var(--dialog-line);
+  border-radius: 12px;
+  background: var(--dialog);
+  box-shadow:
+    0 4px 12px light-dark(rgb(20 21 26 / 0.06), rgb(0 0 0 / 0.3)),
+    0 24px 64px -12px light-dark(rgb(20 21 26 / 0.3), rgb(0 0 0 / 0.7));
+  pointer-events: auto;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.96);
+  transition:
+    opacity 150ms var(--ease),
+    transform 150ms var(--ease),
+    visibility 150ms;
+}
+
+.tile[data-open] .scrim,
+.tile[data-open] .dialog {
+  opacity: 1;
+  visibility: visible;
+}
+
+.tile[data-open] .dialog {
+  transform: none;
+  transition-duration: 200ms;
+}
+
+/* The top row: where the project goes, the title, then expand and close */
+.dialogHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 46px;
+  padding: 0 10px 0 14px;
+}
+
+.teamChip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.teamChip .teamIcon {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  font-size: 9px;
+  background: light-dark(#2b9a66, #2f8a5f);
+}
+
+.crumbChevron {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--text-3);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.title {
+  margin-right: auto;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.headerButton {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--text-3);
+}
+
+.headerButton .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* The name field: large and bold, with the caret in the accent; focused as the dialog opens */
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 34px;
+  margin: 2px 16px 0;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: pre;
+}
+
+.caret {
+  flex: none;
+  width: 2px;
+  height: 22px;
+  margin-left: 1px;
+  border-radius: 1px;
+  background: var(--accent);
+  animation: caret-blink 1060ms steps(1) infinite;
+}
+
+.tile[data-typing] .caret,
+.tile[data-still] .caret {
+  animation: none;
+}
+
+.tile[data-paused] .caret {
+  animation-play-state: paused;
+}
+
+/* The caret only shows while the dialog has focus */
+.tile:not([data-open]) .caret {
+  visibility: hidden;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.placeholder {
+  position: absolute;
+  left: 1px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.summary {
+  margin: 0 16px;
+  font-size: 13.5px;
+  line-height: 22px;
+  color: var(--text-3);
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+  margin: 14px 16px 0;
+}
+
+.chip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 9px 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+.chip .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--text-3);
+}
+
+.backlog {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--text-3);
+  stroke-width: 1.5;
+  stroke-dasharray: 2.2 1.9;
+}
+
+/* Chips that wait for room: the date from a 300px dialog, labels from 420px */
+.dateChip,
+.extraChip {
+  display: none;
+}
+
+.description {
+  margin-top: 14px;
+  padding: 12px 16px 0;
+  min-height: 62px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+  line-height: 19px;
+  color: var(--text-3);
+}
+
+/* The actions: Cancel, then the primary button last, at the footer's end */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--line);
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--dialog);
+  box-shadow: 0 1px 1px light-dark(rgb(20 21 26 / 0.04), rgb(0 0 0 / 0.2));
+  transition:
+    background-color 120ms,
+    opacity 150ms,
+    scale 120ms var(--ease);
+}
+
+.primary {
+  border-color: transparent;
+  color: #fff;
+  background: var(--accent);
+}
+
+/* Faded until the project has a name */
+.primary[data-disabled] {
+  opacity: 0.45;
+}
+
+.tile[data-at='create'] .primary {
+  background: var(--accent-hover);
+}
+
+.tile[data-at='create'][data-press] .primary {
+  scale: 0.96;
+  background: var(--accent-press);
+}
+
+/* The pointer: glides between its stops the way a hand moves a mouse, and dips when it clicks */
+.pointer {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 20px;
+  fill: #1d1d1f;
+  stroke: #fff;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  pointer-events: none;
+  transform-origin: 0 0;
+  transition:
+    translate 520ms cubic-bezier(0.45, 0, 0.25, 1),
+    scale 120ms var(--ease);
+}
+
+.tile[data-press] .pointer {
+  scale: 0.88;
+}
+
+/* A dialog with room for more chips */
+@container (width >= 300px) {
+  .dateChip {
+    display: flex;
+  }
+}
+
+@container (width >= 420px) {
+  .extraChip {
+    display: flex;
+  }
+}
+
+/* Wide enough for the sidebar beside the list */
+@container (width >= 460px) {
+  .app {
+    grid-template-columns: 188px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    display: flex;
+  }
+}
+
+@container (width >= 640px) {
+  .app {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  .tabs {
+    display: flex;
+  }
+
+  .table {
+    --cols: minmax(0, 1fr) 92px 24px 58px;
+  }
+
+  .health {
+    display: flex;
+  }
+}
+
+@container (width >= 820px) {
+  .table {
+    --cols: minmax(0, 1fr) 100px 24px 84px 58px;
+  }
+
+  .target {
+    display: flex;
+  }
+}
