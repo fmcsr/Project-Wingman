@@ -1,0 +1,206 @@
+/*
+ * The contact footer of a small design studio's site, Northfold: warm paper (near-black in dark mode), a big
+ * two-line heading with the founder's photo in it, a rule across, and the round Get in touch button sitting on the
+ * rule at the right, with the email and phone as outlined pills under it. One accent, a warm vermilion, shows only
+ * as the button's hover fill. The button is ink on paper (paper on ink in dark mode); MagneticButton moves it, its
+ * label and the pointer, and measures the button's place from this stylesheet.
+ */
+.tile {
+  --paper: light-dark(#f1efea, #131312);
+  --ink: light-dark(#1c1b19, #ecebe6);
+  --muted: light-dark(rgb(28 27 25 / 0.56), rgb(236 235 230 / 0.56));
+  --hairline: light-dark(rgb(28 27 25 / 0.16), rgb(236 235 230 / 0.16));
+  --accent: #cf3f17;
+  --d: clamp(100px, 20cqw, 116px);
+  /* The rule's height in the tile; the button's middle sits on it */
+  --line: calc(50% + 12px);
+  --side: clamp(22px, 5cqw, 44px);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* Two lines, set large and tight as studio sites set them, with the founder's photo leading the first */
+.heading {
+  position: absolute;
+  bottom: calc(100% - var(--line) + 18px);
+  left: var(--side);
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: clamp(21px, 5.2cqw, 34px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.lead {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.avatar {
+  width: 1.2em;
+  height: 1.2em;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.rule {
+  position: absolute;
+  top: var(--line);
+  right: var(--side);
+  left: var(--side);
+  height: 1px;
+  background: var(--hairline);
+}
+
+/* The button, centered on the rule a little in from the right; it grows from its middle as it's pressed */
+.button {
+  position: absolute;
+  top: calc(var(--line) - var(--d) / 2);
+  right: calc(var(--side) + clamp(0px, 8cqw - 26px, 72px));
+  display: grid;
+  place-items: center;
+  width: var(--d);
+  height: var(--d);
+  overflow: hidden;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--paper);
+  background: var(--ink);
+  will-change: transform;
+}
+
+/* The hover fill: a circle half again as wide as the button, which MagneticButton raises through it */
+.fill {
+  position: absolute;
+  top: 0;
+  left: -25%;
+  width: 150%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateY(var(--d));
+}
+
+.label {
+  position: relative;
+  white-space: nowrap;
+  transition: color 240ms ease;
+  will-change: transform;
+}
+
+.button[data-over] .label {
+  color: #fff;
+}
+
+.pills {
+  position: absolute;
+  top: calc(var(--line) + 20px);
+  left: var(--side);
+  display: flex;
+  gap: 8px;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 15px;
+  border: 1px solid light-dark(rgb(28 27 25 / 0.26), rgb(236 235 230 / 0.26));
+  border-radius: 999px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* The phone pill only fits on wider tiles */
+.phone {
+  display: none;
+}
+
+/* The pointer: the arrow, which turns to a hand over the button, as it does over a link; its tip is the point */
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.arrow,
+.hand {
+  position: absolute;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  stroke-linejoin: round;
+  transition:
+    opacity 80ms,
+    scale 120ms ease;
+}
+
+.arrow {
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 20px;
+  fill: #1d1d1f;
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.hand {
+  top: -2px;
+  left: -10px;
+  width: 24px;
+  height: 24px;
+  fill: #fff;
+  stroke: #1d1d1f;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-origin: 10px 2px;
+}
+
+.hand path + path {
+  fill: none;
+}
+
+.pointer[data-hand] .arrow {
+  opacity: 0;
+}
+
+.pointer[data-hand] .hand {
+  opacity: 1;
+}
+
+.pointer[data-pressed] .hand {
+  scale: 0.9;
+}
+
+@container (width >= 520px) {
+  .phone {
+    display: flex;
+  }
+}
+
+/* Reduced motion: the button rests leaning toward the pointer (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
