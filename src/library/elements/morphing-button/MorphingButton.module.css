@@ -1,0 +1,523 @@
+/*
+ * A reminders app's Today list on an iPhone screen, in iOS's own light and dark colors with orange for the list,
+ * and a round + button floating at the bottom right in the same orange. The button is the card: one shape that
+ * stretches and rounds from a 52pt circle into a glass card 8pt in from the screen's edges, on a spring with a
+ * little bounce. The screen fills a picture shaped like a phone; a squarer or wider picture shows a phone up to
+ * 360px wide instead, cropped at the bottom, with its black border and band.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --separator: light-dark(rgb(60 60 67 / 0.2), rgb(84 84 88 / 0.65));
+  --gray-fill: light-dark(rgb(120 120 128 / 0.12), rgb(120 120 128 / 0.24));
+  --orange: light-dark(#ff9500, #ff9f0a);
+  --band: light-dark(#c7c7cc, #48484a);
+  /* A spring with a little bounce (damping 0.75, about 3% overshoot), sampled for linear() */
+  --spring: linear(
+    0,
+    0.033,
+    0.115,
+    0.224,
+    0.344,
+    0.465,
+    0.577,
+    0.678,
+    0.764,
+    0.836,
+    0.894,
+    0.938,
+    0.972,
+    0.996,
+    1.012,
+    1.021,
+    1.027,
+    1.028,
+    1.028,
+    1.026,
+    1.023,
+    1.019,
+    1.016,
+    1.013,
+    1.01,
+    1.007,
+    1.005,
+    1.003,
+    1.002,
+    1.001,
+    1
+  );
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: morphing-button-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  -webkit-font-smoothing: antialiased;
+}
+
+.screen {
+  /* The phone's size against a 402pt-wide iPhone, for the status bar (tan(atan2(a, b)) is a ÷ b as a number) */
+  --s: tan(atan2(100cqw, 402px));
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: morphing-button-screen / size;
+  background: light-dark(#fff, #000);
+}
+
+@container morphing-button-tile (aspect-ratio > 0.75) {
+  .screen {
+    top: 14px;
+    width: min(360px, 100cqw - 48px);
+    margin-inline: auto;
+    border-radius: 44px 44px 0 0;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+}
+
+/* Status bar and Dynamic Island, drawn at an iPhone's 402pt width and scaled to the screen */
+.statusBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 402px;
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+}
+
+/* The time and the icons, each centered in the 132pt nearest its edge, level with the island's middle */
+.time,
+.indicators {
+  position: absolute;
+  width: 132px;
+}
+
+.time {
+  top: 19px;
+  left: 0;
+  line-height: 21px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicators {
+  top: 23.5px;
+  right: 0;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 138px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+/* The list's large title, in the list's color */
+.title {
+  margin: calc(54px * var(--s) + 8px) 16px 6px;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 36px;
+  letter-spacing: 0.01em;
+  color: var(--orange);
+}
+
+.list {
+  margin: 0;
+  padding: 0 0 0 16px;
+  list-style: none;
+}
+
+/* A reminder: its circle, then its title and due time, over a separator that starts where the text does */
+.row {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 11px 16px 11px 0;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.row::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 34px;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.circle {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid light-dark(#c7c7cc, #48484a);
+  border-radius: 50%;
+  transition: border-color 200ms ease;
+}
+
+/* Ticked off: the circle fills with the list's color inside its ring */
+.circle::after {
+  content: '';
+  position: absolute;
+  inset: 2.5px;
+  border-radius: 50%;
+  background: var(--orange);
+  scale: 0;
+  transition: scale 220ms var(--ios);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: color 200ms ease;
+}
+
+.due {
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--secondary);
+}
+
+/* The new reminder: folded away until Add puts it in the list, and folded away again a moment after it's done */
+.added {
+  max-height: 0;
+  padding-block: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-height 420ms var(--ios),
+    padding-block 420ms var(--ios),
+    opacity 300ms ease;
+}
+
+.added[data-state] {
+  max-height: 70px;
+  padding-block: 11px;
+  opacity: 1;
+  transition:
+    max-height 420ms var(--ios) 200ms,
+    padding-block 420ms var(--ios) 200ms,
+    opacity 300ms ease 300ms;
+}
+
+.added[data-state='done'] .circle {
+  border-color: var(--orange);
+}
+
+.added[data-state='done'] .circle::after {
+  scale: 1;
+}
+
+.added[data-state='done'] .text {
+  color: var(--secondary);
+}
+
+/*
+ * The button and the card in one shape. Closed, a 52pt circle at the bottom right in the list's orange; open, a
+ * glass card along the bottom of the screen with corners rounded to match it. It opens on the bouncy spring and
+ * closes a little quicker, after its contents have faded.
+ */
+.morph {
+  position: absolute;
+  right: 16px;
+  bottom: 24px;
+  z-index: 2;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border-radius: 26px;
+  background: var(--orange);
+  box-shadow:
+    0 6px 18px rgb(0 0 0 / 0.16),
+    inset 0 1px 0 rgb(255 255 255 / 0.28);
+  backdrop-filter: blur(24px) saturate(180%);
+  transition-property: right, bottom, width, height, border-radius, background-color, box-shadow;
+  transition-duration: 460ms, 460ms, 460ms, 460ms, 460ms, 240ms, 240ms;
+  transition-timing-function: var(--spring), var(--spring), var(--spring), var(--spring), var(--spring), ease, ease;
+  transition-delay: 100ms, 100ms, 100ms, 100ms, 100ms, 200ms, 200ms;
+}
+
+.morph[data-open] {
+  right: 8px;
+  bottom: 8px;
+  width: calc(100cqw - 16px);
+  height: 150px;
+  border-radius: 34px;
+  background: light-dark(rgb(250 250 252 / 0.86), rgb(40 40 42 / 0.86));
+  box-shadow:
+    0 12px 40px rgb(0 0 0 / 0.18),
+    0 0 0 0.5px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1));
+  transition-duration: 560ms, 560ms, 560ms, 560ms, 560ms, 180ms, 180ms;
+  transition-delay: 0ms;
+}
+
+/* The card's contents, laid out at the card's full size from its bottom right; they fade in once its size settles */
+.content {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: calc(100cqw - 16px);
+  height: 150px;
+  padding: 14px 14px 14px 18px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.morph[data-open] .content {
+  opacity: 1;
+  transition: opacity 240ms ease 300ms;
+}
+
+.heading {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 30px;
+}
+
+.field {
+  margin-top: 6px;
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.placeholder {
+  color: light-dark(rgb(60 60 67 / 0.3), rgb(235 235 245 / 0.3));
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 21px;
+  margin: 0 1px 0 0.5px;
+  vertical-align: -4px;
+  border-radius: 1px;
+  background: var(--orange);
+  animation: morphing-button-caret 1060ms steps(1) infinite;
+}
+
+/* The caret holds still while keys are typed, and blinks between them */
+.caret[data-typing] {
+  animation: none;
+}
+
+@keyframes morphing-button-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.options {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: auto;
+}
+
+.chip {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--gray-fill);
+}
+
+/* The chips' icons only fit on wider screens */
+.chipIcon {
+  display: none;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.add {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 34px;
+  margin-left: auto;
+  padding: 0 16px;
+  border-radius: 17px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--orange);
+  transition: opacity 80ms ease;
+}
+
+.add[data-pressed] {
+  opacity: 0.55;
+}
+
+/*
+ * The glyph: the button's + while closed; open, it moves to the card's top right as the close button, the + turning
+ * into × as they cross-fade. After Add, a check shows on the button before the + comes back.
+ */
+.icon {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  transition-property: top, right, width, height, background-color;
+  transition-duration: 460ms, 460ms, 460ms, 460ms, 200ms;
+  transition-timing-function: var(--spring), var(--spring), var(--spring), var(--spring), ease;
+  transition-delay: 100ms;
+}
+
+.morph[data-open] .icon {
+  top: 12px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  background: var(--gray-fill);
+  transition-duration: 560ms, 560ms, 560ms, 560ms, 240ms;
+  transition-delay: 0ms, 0ms, 0ms, 0ms, 300ms;
+}
+
+.icon svg {
+  grid-area: 1 / 1;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition:
+    opacity 160ms ease,
+    rotate 300ms var(--ios),
+    scale 300ms var(--ios);
+}
+
+.plus,
+.check {
+  stroke: #fff;
+}
+
+.plus {
+  rotate: 45deg;
+}
+
+.close {
+  width: 18px;
+  height: 18px;
+  stroke: var(--secondary);
+  stroke-width: 2.6;
+  rotate: -45deg;
+}
+
+.check {
+  scale: 0.6;
+}
+
+.icon[data-icon='plus'] .plus,
+.icon[data-icon='close'] .close {
+  opacity: 1;
+  rotate: 0deg;
+  transition-delay: 180ms;
+}
+
+.icon[data-icon='check'] .check {
+  opacity: 1;
+  scale: 1;
+  transition-delay: 360ms;
+}
+
+/* Where the finger taps the + button */
+.plusTouch {
+  position: absolute;
+  right: 16px;
+  bottom: 24px;
+  z-index: 3;
+  width: 52px;
+  height: 52px;
+  pointer-events: none;
+}
+
+/* A fingertip: a gray touch with a light rim, while it touches */
+.finger {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 250ms ease;
+}
+
+.finger[data-down] {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms var(--ios);
+}
+
+@container morphing-button-screen (width >= 290px) {
+  .chipIcon {
+    display: block;
+  }
+
+  .title {
+    font-size: 34px;
+    line-height: 41px;
+  }
+
+  .row {
+    font-size: 17px;
+  }
+}
+
+/* Reduced motion: the card rests open with the reminder typed (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
