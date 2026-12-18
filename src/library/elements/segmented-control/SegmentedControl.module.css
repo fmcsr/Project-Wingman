@@ -1,0 +1,292 @@
+/*
+ * A step counter's chart in the iOS Health style, in iOS's own light and dark colors: a white or black page, the
+ * system font, gray secondary text and hairline gridlines. The segmented control is iOS 26's: a capsule track in the
+ * system's gray fill with a raised capsule for the picked segment, white in light mode and gray in dark mode. The
+ * bars take the one accent, the system indigo.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --tertiary: light-dark(rgb(60 60 67 / 0.3), rgb(235 235 245 / 0.3));
+  --grid: light-dark(rgb(60 60 67 / 0.14), rgb(84 84 88 / 0.6));
+  --background: light-dark(#fff, #000);
+  --track: light-dark(rgb(118 118 128 / 0.12), rgb(118 118 128 / 0.24));
+  --thumb: light-dark(#fff, #636366);
+  --bar: light-dark(#5856d6, #5e5ce6);
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Room at the right of the chart for its scale */
+  --scale: 36px;
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  background: var(--background);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The control: four equal segments in a 32px capsule track */
+.control {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  left: 14px;
+  display: flex;
+  height: 32px;
+  padding: 2px;
+  border-radius: 16px;
+  background: var(--track);
+}
+
+/*
+ * The selected segment: a raised capsule one segment wide that slides under the label picked, with a little spring at
+ * the end. It's one shape for the whole control, so it travels rather than jumping from one segment to the next.
+ */
+.thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / 4);
+  border-radius: 14px;
+  background: var(--thumb);
+  box-shadow:
+    0 3px 8px rgb(0 0 0 / 0.12),
+    0 3px 1px rgb(0 0 0 / 0.04),
+    0 0 0 0.5px rgb(0 0 0 / 0.04);
+  translate: calc(var(--selected) * 100%) 0;
+  transition: translate 420ms cubic-bezier(0.3, 1.15, 0.5, 1);
+}
+
+/* A segment's label; the picked one is bolder and lets the pointer through to the capsule under it */
+.segment {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: opacity 150ms ease;
+}
+
+.segment[aria-checked='true'] {
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* Under a finger, a segment's label dims until it's picked */
+.segment[data-pressed] {
+  opacity: 0.4;
+  transition-duration: 60ms;
+}
+
+/*
+ * The finger: a gray touch with a light rim, as a screen recording shows it. It appears on the segment it presses and
+ * fades as it lifts; it moves only while it's out of sight.
+ */
+.finger {
+  position: absolute;
+  top: 50%;
+  left: calc(2px + (var(--finger) + 0.5) * (100% - 4px) / 4);
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 240ms ease,
+    visibility 0s linear 240ms;
+}
+
+.finger[data-down] {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms var(--ios),
+    visibility 0s;
+}
+
+/* What the control picks: the figure for the range and its chart. Each range's view lies in the same place */
+.content {
+  position: absolute;
+  top: 54px;
+  right: 14px;
+  bottom: 10px;
+  left: 14px;
+}
+
+/* The views swap: the old one fades out quickly, then the new one fades in as its bars grow */
+.view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 120ms ease,
+    visibility 0s linear 120ms;
+}
+
+.view[data-shown] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 200ms ease 100ms,
+    visibility 0s;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 13px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--secondary);
+}
+
+.figure {
+  display: flex;
+  align-items: baseline;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 30px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  margin-left: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--secondary);
+}
+
+.dates {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--secondary);
+}
+
+/* The chart: bars over hairline gridlines, the scale at the right and the labels under the bars */
+.chart {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 8px;
+}
+
+.plot {
+  position: relative;
+  flex: 1;
+  margin-right: var(--scale);
+}
+
+/* A gridline runs on under the scale; its value sits right-aligned just above it */
+.gridline {
+  position: absolute;
+  right: calc(var(--scale) * -1);
+  left: 0;
+  height: 0;
+}
+
+.gridline::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--grid);
+  transform: scaleY(0.5);
+  transform-origin: top;
+}
+
+.scale {
+  position: absolute;
+  right: 0;
+  bottom: 1px;
+  font-size: 10px;
+  line-height: 12px;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.bars,
+.ticks {
+  display: flex;
+  gap: 2px;
+}
+
+.bars[data-range='week'],
+.ticks[data-range='week'] {
+  gap: 9px;
+}
+
+.bars {
+  position: absolute;
+  inset: 0;
+  align-items: flex-end;
+}
+
+/* A bar grows from the baseline when its view comes in, one after another from the left */
+.bar {
+  flex: 1;
+  min-width: 0;
+  border-radius: 2px 2px 0 0;
+  background: var(--bar);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0s linear 120ms;
+}
+
+.view[data-shown] .bar {
+  transform: none;
+  transition: transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(100ms + var(--i) * 12ms);
+}
+
+.ticks {
+  height: 14px;
+  margin-top: 3px;
+  margin-right: var(--scale);
+}
+
+.tick {
+  flex: 1;
+  min-width: 0;
+  font-size: 10px;
+  line-height: 14px;
+  white-space: nowrap;
+  color: var(--secondary);
+}
+
+/* Reduced motion: Week stays picked (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
