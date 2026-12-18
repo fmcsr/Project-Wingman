@@ -1,0 +1,222 @@
+/*
+ * An app's Notifications settings in iOS's grouped list, in iOS's own light and dark colors: white rows (#1c1c1e in
+ * dark mode) in groups with 10px corners on the gray grouped background, 17px labels, hairline separators. The switch
+ * is UIKit's: 51 × 31 with a 27px white knob, systemGreen when on and a light gray fill when off.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --tertiary: light-dark(rgb(60 60 67 / 0.3), rgb(235 235 245 / 0.3));
+  --separator: light-dark(rgb(60 60 67 / 0.29), rgb(84 84 88 / 0.65));
+  --cell: light-dark(#fff, #1c1c1e);
+  --blue: light-dark(#007aff, #0a84ff);
+  --green: light-dark(#34c759, #30d158);
+  --off: light-dark(rgb(120 120 128 / 0.16), rgb(120 120 128 / 0.32));
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --inset: 16px;
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  background: light-dark(#f2f2f7, #000);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The navigation bar: a back chevron (with the previous screen's name where there's room) and the title centered */
+.nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  margin-bottom: 4px;
+}
+
+.back {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  font-size: 17px;
+  line-height: 22px;
+  letter-spacing: -0.025em;
+  color: var(--blue);
+}
+
+.back svg {
+  width: 12px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Narrow tiles keep the chevron alone, so the title stays clear of it */
+.backLabel {
+  display: none;
+}
+
+.title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+/* A group: white rows with rounded outer corners, inset from the screen's edges */
+.group {
+  margin: 0 var(--inset) 16px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  list-style: none;
+  background: var(--cell);
+}
+
+/* A row: the label on the left, its control on the right; the hairline under it stops short of the left edge */
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+}
+
+.row + .row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 16px;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 22px;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: color 200ms ease;
+}
+
+/* Time: the compact time picker's gray button. Both fade to the tertiary gray while Reminders is off */
+.time {
+  flex: none;
+  padding: 6px 11px;
+  border-radius: 6px;
+  font-size: 17px;
+  line-height: 22px;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  background: light-dark(rgb(118 118 128 / 0.12), rgb(118 118 128 / 0.24));
+  transition: color 200ms ease;
+}
+
+.row[data-off] :is(.label, .time) {
+  color: var(--tertiary);
+}
+
+/* The switch: a 51 × 31 pill whose fill is the state, green on and a light gray off, crossfading as the knob goes */
+.switch {
+  position: relative;
+  flex: none;
+  width: 51px;
+  height: 31px;
+  border-radius: 15.5px;
+  background: var(--off);
+  transition: background-color 250ms ease;
+}
+
+.switch[data-on] {
+  background: var(--green);
+}
+
+/*
+ * The knob: a white 27px circle with a soft shadow, 2px inside the track, 20px to travel. Under the finger it
+ * stretches to 33px toward the side it's going to; when the finger lifts, it slides over.
+ */
+.thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 13.5px;
+  background: #fff;
+  box-shadow:
+    0 3px 8px rgb(0 0 0 / 0.15),
+    0 3px 1px rgb(0 0 0 / 0.06);
+  transition:
+    translate 300ms var(--ios),
+    width 200ms var(--ios);
+}
+
+.switch[data-on] .thumb {
+  translate: 20px 0;
+}
+
+.tile[data-down] .switch[data-main] .thumb {
+  width: 33px;
+}
+
+/* On, it stretches back toward the left, its right edge staying put */
+.tile[data-down][data-on] .switch[data-main] .thumb {
+  translate: 14px 0;
+}
+
+/* The finger: a gray touch with a light rim, as a screen recording shows it, over the switch while it's down */
+.finger {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 240ms ease;
+}
+
+.tile[data-down] .finger {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms var(--ios);
+}
+
+/* Wider tiles: iOS's wider margins, and the back button names the screen it goes back to */
+@container (width >= 310px) {
+  .tile {
+    --inset: 20px;
+  }
+
+  .backLabel {
+    display: inline;
+  }
+
+  .back {
+    left: 12px;
+  }
+}
