@@ -1,0 +1,457 @@
+/*
+ * A phone's camera in photo mode, after the iPhone's: black in both themes, as cameras are, with the viewfinder on
+ * top, then the modes and the shutter row. The lens buttons sit at the foot of the viewfinder in a smoky capsule and
+ * open into a curved dial. One accent, amber, marks what's selected: the lens in use, the photo mode and the dial's
+ * reading.
+ *
+ * The screen fills a picture shaped like a phone; a squarer picture shows the lower part of a phone up to 360px wide
+ * instead, with its black border and band. The photo is framed in the part of the viewfinder in view, the sun 40% of
+ * the way down it.
+ */
+.tile {
+  --accent: #ffb23e;
+  --band: light-dark(#c7c7cc, #48484a);
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: camera-zoom-dial-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * The screen. It isn't a container itself, so sizes inside are worked out from the picture: the screen's width
+ * (`--sw`) and height (`--sh`), how much of it is cut off at the top (`--hidden`), and a point of an iPhone 402pt wide
+ * (`--u`). The camera's layout is the iPhone's, measured from the bottom: the shutter row's middle 105pt up, the modes
+ * 172pt up and the viewfinder's foot 203pt up. On a full-height phone the viewfinder is 3:4 under the top controls; on
+ * a shorter screen it starts at the top, under them.
+ */
+.screen {
+  --sw: 100cqw;
+  --sh: 100cqh;
+  --hidden: 0px;
+  --u: calc(var(--sw) / 402);
+  --vf-top: max(0px, var(--sh) - 739 * var(--u));
+  --vf-bottom: calc(203 * var(--u));
+  /* How much of the viewfinder is cut off at the top, and how much of it is in view */
+  --vf-cut: max(0px, var(--hidden) - var(--vf-top));
+  --vf-seen: calc(var(--sh) - var(--vf-bottom) - var(--vf-top) - var(--vf-cut));
+  /* A lens button's room, the gap between two, and the shutter row's sizes; never smaller than a fingertip's mark */
+  --slot: max(28px, 36 * var(--u));
+  --gap: 5px;
+  --shutter: max(54px, 74 * var(--u));
+  --side: max(36px, 46 * var(--u));
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+/* A squarer picture: a phone 402 × 874pt in shape, its bottom 14px above the picture's edge and its top cut off */
+@container camera-zoom-dial-tile (aspect-ratio > 0.62) {
+  .screen {
+    /* Narrower than other phone pictures, so more of the viewfinder is in view above the shutter row */
+    --phone: min(300px, 100cqw - 48px);
+    --sw: var(--phone);
+    --sh: calc(var(--phone) * 874 / 402);
+    --hidden: calc(var(--sh) - 100cqh + 14px);
+
+    top: auto;
+    right: auto;
+    bottom: 14px;
+    left: calc(50% - var(--phone) / 2);
+    width: var(--phone);
+    height: var(--sh);
+    border-radius: 0 0 44px 44px;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+}
+
+.icon {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The viewfinder: the live picture, zoomed from its middle (the sun here) */
+.viewfinder {
+  position: absolute;
+  top: var(--vf-top);
+  right: 0;
+  bottom: var(--vf-bottom);
+  left: 0;
+  overflow: hidden;
+}
+
+/* The photo is 560 × 1056; the sun sits at 55% across and 32.5% down it, so the zoom grows from there */
+.photo {
+  position: absolute;
+  top: calc(var(--vf-cut) + 0.4 * var(--vf-seen) - 0.6129 * var(--sw));
+  left: 0;
+  width: 100%;
+  aspect-ratio: 560 / 1056;
+  transform: scale(var(--zoom, 1));
+  transform-origin: 55.2% 32.5%;
+}
+
+/* The Dynamic Island, with the green dot that says the camera is on */
+.island {
+  position: absolute;
+  top: calc(11 * var(--u));
+  left: calc(50% - 63 * var(--u));
+  width: calc(126 * var(--u));
+  height: calc(37 * var(--u));
+  border-radius: calc(18.5 * var(--u));
+  background: #000;
+}
+
+.inUse {
+  position: absolute;
+  top: calc(50% - 3 * var(--u));
+  right: calc(13 * var(--u));
+  width: calc(6 * var(--u));
+  height: calc(6 * var(--u));
+  border-radius: 50%;
+  background: #30d158;
+}
+
+/* The top controls: flash, more settings and Live, white over the picture */
+.top {
+  position: absolute;
+  top: calc(52 * var(--u));
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 calc(16 * var(--u));
+}
+
+.round {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.32);
+}
+
+.round .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.chevron {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.4));
+}
+
+/* The zoom control: at the foot of the viewfinder, 160pt tall to hold the dial */
+.zoom {
+  position: absolute;
+  right: 0;
+  bottom: var(--vf-bottom);
+  left: 0;
+  height: calc(160 * var(--u));
+}
+
+/*
+ * The dial: a 70pt band of a circle 760pt across, ticks on its outer edge pointing in and labels under them, turning
+ * under a fixed amber mark. It grows up out of the lens buttons when they're held, and sinks back into them.
+ */
+.dial {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: translateY(14%) scale(0.94);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 180ms ease,
+    transform 260ms var(--ios);
+}
+
+.screen[data-dial='open'] .dial {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 200ms ease,
+    transform 340ms var(--ios);
+}
+
+.band {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.45);
+  stroke-width: 70;
+}
+
+.minor,
+.mark path,
+.lensMark path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.minor {
+  stroke: rgb(255 255 255 / 0.5);
+}
+
+.mark path,
+.lensMark path {
+  stroke: #fff;
+}
+
+.mark text,
+.lensMark text {
+  font-size: 17px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: #fff;
+}
+
+/* The digital zoom past the lenses reads a little quieter than the lenses themselves */
+.mark text {
+  fill: rgb(255 255 255 / 0.7);
+}
+
+.needle {
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* The reading: the zoom to one decimal, in amber on a dark pill above the mark, so it reads over a bright sky */
+.readout {
+  position: absolute;
+  bottom: calc(121 * var(--u));
+  left: 50%;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.45);
+  font-size: max(11.5px, 15 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  translate: -50% 0;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.screen[data-dial='open'] .readout {
+  opacity: 1;
+  transition-delay: 120ms;
+}
+
+/*
+ * The lens buttons: four in a smoky capsule, 38pt above the viewfinder's foot. The one in use is lit: a full circle
+ * and an amber label with ×; the others are smaller, with the number alone.
+ */
+.lenses {
+  position: absolute;
+  bottom: calc(38 * var(--u) - var(--slot) / 2 - 3px);
+  left: 50%;
+  display: flex;
+  gap: var(--gap);
+  padding: 3px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.24);
+  backdrop-filter: blur(12px);
+  translate: -50% 0;
+  transition:
+    opacity 220ms ease,
+    scale 260ms var(--ios);
+}
+
+.screen[data-dial='open'] .lenses {
+  opacity: 0;
+  scale: 0.9;
+  transition-duration: 140ms, 200ms;
+}
+
+.lens {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--slot);
+  height: var(--slot);
+  isolation: isolate;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lens::before {
+  content: '';
+  position: absolute;
+  inset: 13%;
+  z-index: -1;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.38);
+  transition: inset 220ms var(--ios);
+}
+
+.lens[data-active] {
+  font-size: 11.5px;
+  color: var(--accent);
+}
+
+.lens[data-active]::before {
+  inset: 0;
+}
+
+/* The modes, Photo in the middle and in amber; the ones further out fade off the edges */
+.modes {
+  position: absolute;
+  right: 0;
+  bottom: calc(172 * var(--u) - 8px);
+  left: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 20px;
+  height: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+}
+
+.before,
+.after {
+  display: flex;
+  gap: 20px;
+  overflow: hidden;
+}
+
+.before {
+  justify-content: flex-end;
+}
+
+.mode {
+  color: var(--accent);
+}
+
+/* The shutter row: the last photo, the shutter, and the button that switches to the front camera */
+.controls {
+  position: absolute;
+  right: 0;
+  bottom: calc(105 * var(--u) - var(--shutter) / 2);
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--shutter);
+  padding: 0 calc(37 * var(--u));
+}
+
+.thumb {
+  width: var(--side);
+  height: var(--side);
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: 55% 33%;
+}
+
+/* A white disc in a white ring, a black gap between them */
+.shutter {
+  width: var(--shutter);
+  height: var(--shutter);
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 3px #000;
+}
+
+.flip {
+  display: grid;
+  place-items: center;
+  width: var(--side);
+  height: var(--side);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.14);
+}
+
+.flip .icon {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.6;
+}
+
+.homeIndicator {
+  position: absolute;
+  bottom: calc(8 * var(--u));
+  left: 50%;
+  width: calc(134 * var(--u));
+  height: calc(5 * var(--u));
+  border-radius: 3px;
+  background: #fff;
+  translate: -50% 0;
+}
+
+/*
+ * The finger: a touch drawn on the screen, as a screen recording shows it, on a lens button's middle. It appears where
+ * it presses and fades as it lifts; while it drags, it slides along the dial by as much as the scale turns: 19° per
+ * doubling, from 2× to 3.6×, of a circle 380pt across, which is 107pt.
+ */
+.finger {
+  --spot: calc((var(--slot) + var(--gap)) / -2);
+
+  position: absolute;
+  top: calc(100% - var(--vf-bottom) - 38 * var(--u));
+  left: calc(50% + var(--spot));
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid rgb(255 255 255 / 0.55);
+  border-radius: 50%;
+  background: rgb(235 235 245 / 0.3);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  translate: calc(var(--drag, 0) * -107 * var(--u)) 0;
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 240ms ease,
+    visibility 0s linear 240ms;
+}
+
+.screen[data-finger='two'] .finger {
+  --spot: calc((var(--slot) + var(--gap)) / 2);
+}
+
+.screen[data-down] .finger {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms var(--ios),
+    visibility 0s;
+}
+
+/* Reduced motion: the dial stays open halfway along the drag (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
