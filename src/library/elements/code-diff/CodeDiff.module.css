@@ -1,0 +1,666 @@
+/*
+ * One file of a pull request in the idiom of the big code hosts' unified diff view: a bordered file box with a gray
+ * header, a blue hunk row, then 20px lines in the site's monospace face, removed lines on pale red and added lines
+ * on pale green, their numbers a shade stronger and the changed words stronger still. Syntax colors follow the usual
+ * light and dark code themes. The one accent, a clear blue, is the + button, the checked Viewed box and the
+ * Comment button.
+ */
+.tile {
+  --canvas: light-dark(#ffffff, #0f1318);
+  --subtle: light-dark(#f5f7f9, #161b22);
+  --border: light-dark(#d5dbe1, #30363d);
+  --text: light-dark(#1d2228, #e3e8ee);
+  --muted: light-dark(#5b6570, #8f98a3);
+  --accent: light-dark(#2563eb, #4f8ef7);
+  --accent-hover: light-dark(#1d4fc4, #6a9ff8);
+  --keyword: light-dark(#c4314b, #ff7d86);
+  --constant: light-dark(#0b5cad, #7cb7ff);
+  --function: light-dark(#7340c0, #cfa6ff);
+  --deletion: light-dark(#fdeff0, rgb(244 84 84 / 0.1));
+  --deletion-num: light-dark(#fadadd, rgb(244 84 84 / 0.2));
+  --deletion-word: light-dark(#f5b5bd, rgb(244 84 84 / 0.4));
+  --addition: light-dark(#e9f9ee, rgb(52 186 97 / 0.13));
+  --addition-num: light-dark(#cfeed8, rgb(52 186 97 / 0.25));
+  --addition-word: light-dark(#a9e5bb, rgb(52 186 97 / 0.4));
+  --hunk: light-dark(#e8f1fd, rgb(70 140 250 / 0.1));
+  --hunk-num: light-dark(#d5e5fa, rgb(70 140 250 / 0.2));
+  --green: light-dark(#1f8a47, #3fb36a);
+  --red: light-dark(#cf2f3c, #f0565f);
+  --empty: light-dark(#dde2e7, #30363d);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* The line-number columns, where the + or − sits in the code, and the code's size: all smaller on a phone */
+  --num-w: 40px;
+  --sign-x: 8px;
+  --code-size: 12px;
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--text);
+  background: var(--canvas);
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A file: a bordered box, its header on top */
+.file {
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--canvas);
+}
+
+/* The file's header: fold chevron, path, copy, the lines it adds and removes, Viewed and more */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 8px 0 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  white-space: nowrap;
+  background: var(--subtle);
+}
+
+.next .header {
+  border-bottom: 0;
+}
+
+.chevron,
+.kebab {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--muted);
+}
+
+.path {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.copy {
+  display: grid;
+  color: var(--muted);
+}
+
+.copy .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.diffstat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.added {
+  color: var(--green);
+}
+
+.removed {
+  color: var(--red);
+}
+
+.squares {
+  display: flex;
+  gap: 1px;
+  margin-left: 2px;
+}
+
+.squares span {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--empty);
+}
+
+.squares [data-kind='added'] {
+  background: var(--green);
+}
+
+.squares [data-kind='removed'] {
+  background: var(--red);
+}
+
+/* Viewed: a small bordered toggle; checked, the file folds away until it changes again */
+.viewed {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-weight: 500;
+  background: var(--canvas);
+}
+
+.checkbox {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 1px solid light-dark(#8c959f, #6e7681);
+  border-radius: 3px;
+  color: #fff;
+  background: var(--canvas);
+}
+
+.checkbox[data-checked] {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.checkbox .icon {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2;
+}
+
+/* The lines: two number columns and the code, 20px a line in the monospace face */
+.lines {
+  font-family: var(--font-mono);
+  font-size: var(--code-size);
+  line-height: 20px;
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--num-w) var(--num-w) minmax(0, 1fr);
+}
+
+.num {
+  padding-right: 10px;
+  text-align: right;
+  color: var(--muted);
+}
+
+/* The code, with its + or − in a column of its own before it so the text lines up */
+.code {
+  position: relative;
+  overflow: hidden;
+  padding: 0 8px 0 calc(var(--sign-x) + 14px);
+  white-space: pre;
+}
+
+.code::before {
+  content: attr(data-sign);
+  position: absolute;
+  left: var(--sign-x);
+}
+
+.row[data-kind='deletion'] .num {
+  background: var(--deletion-num);
+}
+
+.row[data-kind='deletion'] .code {
+  background: var(--deletion);
+}
+
+.row[data-kind='addition'] .num {
+  background: var(--addition-num);
+}
+
+.row[data-kind='addition'] .code {
+  background: var(--addition);
+}
+
+.keyword {
+  color: var(--keyword);
+}
+
+.constant {
+  color: var(--constant);
+}
+
+.function {
+  color: var(--function);
+}
+
+/* The words that changed within a line, a step stronger than the line's own color */
+.word {
+  border-radius: 2px;
+}
+
+.row[data-kind='deletion'] .word {
+  background: var(--deletion-word);
+}
+
+.row[data-kind='addition'] .word {
+  background: var(--addition-word);
+}
+
+/* The hunk: which lines follow and the nearest line above them, on blue, with a button to show more around it */
+.hunk {
+  grid-template-columns: calc(2 * var(--num-w)) minmax(0, 1fr);
+  line-height: 24px;
+  color: var(--muted);
+  background: var(--hunk);
+}
+
+.expand {
+  display: grid;
+  place-items: center;
+  background: var(--hunk-num);
+}
+
+.hunkText {
+  overflow: hidden;
+  padding-left: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * The + button: shown at the edge of the code while the pointer is over the line, over the line's own + (centered on
+ * that half-character-wide sign), a little bigger under the pointer itself, and back to size while pressed.
+ */
+.plus {
+  position: absolute;
+  top: 0;
+  left: calc(2 * var(--num-w) + var(--sign-x) + 0.3em - 10px);
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  color: #fff;
+  background: var(--accent);
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.8;
+  transition:
+    opacity 120ms,
+    scale 150ms var(--ease),
+    visibility 0s linear 120ms;
+}
+
+.plus .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+
+.row[data-hover] .plus {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 120ms,
+    scale 150ms var(--ease),
+    visibility 0s;
+}
+
+.row[data-hover] .plus[data-on] {
+  scale: 1.15;
+}
+
+.tile[data-press] .row[data-hover] .plus[data-on] {
+  scale: 1;
+}
+
+/*
+ * The comment row under the line: it opens from nothing (its rows from 0fr to 1fr) so the lines below move down
+ * smoothly, holds the form and then the posted comment, and folds away the same way.
+ */
+.threadRow {
+  display: grid;
+  grid-template-rows: 0fr;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  transition: grid-template-rows 260ms var(--ease);
+}
+
+.threadRow:not([data-thread='closed']) {
+  grid-template-rows: 1fr;
+}
+
+.threadInner {
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s linear 260ms;
+}
+
+.threadRow:not([data-thread='closed']) .threadInner {
+  visibility: visible;
+  transition: none;
+}
+
+.threadPad {
+  padding: 8px;
+  border-block: 1px solid var(--border);
+  background: var(--subtle);
+}
+
+/* The form: Write and Preview tabs, the text box, then Cancel and Comment */
+.form,
+.posted {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--canvas);
+}
+
+.form {
+  display: none;
+}
+
+.threadRow[data-thread='form'] .form {
+  display: block;
+}
+
+.threadRow[data-thread='form'] .posted {
+  display: none;
+}
+
+.tabs {
+  display: flex;
+  align-items: flex-end;
+  height: 36px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  background: var(--subtle);
+}
+
+.tab {
+  height: 29px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  line-height: 28px;
+  color: var(--muted);
+}
+
+.tab[data-selected] {
+  margin-bottom: -1px;
+  height: 30px;
+  border-color: var(--border);
+  color: var(--text);
+  background: var(--canvas);
+}
+
+.field {
+  position: relative;
+  min-height: 56px;
+  padding: 8px 10px;
+  white-space: pre-wrap;
+}
+
+.placeholder {
+  color: var(--muted);
+}
+
+.caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 18px;
+  margin: 0 -1.5px 0 0.5px;
+  vertical-align: -4px;
+  background: var(--text);
+  animation: blink 1060ms steps(1) infinite;
+}
+
+/* Solid while keys go in, as a real caret is, and while the loop holds */
+.tile:is([data-typing], [data-paused], [data-still]) .caret {
+  animation: none;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 8px 8px;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--subtle);
+  transition:
+    background-color 120ms,
+    scale 120ms var(--ease);
+}
+
+.primary {
+  border-color: transparent;
+  color: #fff;
+  background: var(--accent);
+}
+
+.tile[data-at='submit'] .primary {
+  background: var(--accent-hover);
+}
+
+.tile[data-at='submit'][data-press] .primary {
+  scale: 0.97;
+}
+
+/* The posted comment: who and when, what they wrote, and a box to reply under it */
+.posted {
+  padding: 8px 12px 12px;
+}
+
+.byline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  white-space: nowrap;
+}
+
+.avatar {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.author {
+  font-weight: 600;
+}
+
+.when {
+  color: var(--muted);
+}
+
+.postedMore {
+  display: grid;
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.body {
+  margin: 4px 0 10px 28px;
+}
+
+.reply {
+  height: 32px;
+  margin-left: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  line-height: 30px;
+  color: var(--muted);
+  background: var(--subtle);
+}
+
+/*
+ * The pointer: an arrow, and a pointing hand on the + and the Comment button. It moves the way a hand moves a
+ * mouse: slow out, quick through the middle, gentle landing. It dips when it clicks.
+ */
+.pointer {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  translate: var(--px, 84%) var(--py, 32%);
+}
+
+.page[data-ready] .pointer {
+  transition: translate 560ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.cursor,
+.hand {
+  position: absolute;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  stroke-linejoin: round;
+  transition:
+    opacity 100ms,
+    scale 120ms var(--ease);
+}
+
+.cursor {
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 20px;
+  fill: #1d1d1f;
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.hand {
+  top: -2px;
+  left: -10px;
+  width: 24px;
+  height: 24px;
+  fill: #fff;
+  stroke: #1d1d1f;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-origin: 10px 2px;
+}
+
+.hand path + path {
+  fill: none;
+}
+
+.tile:is([data-at='plus'], [data-at='submit']) .cursor {
+  opacity: 0;
+}
+
+.tile:is([data-at='plus'], [data-at='submit']) .hand {
+  opacity: 1;
+}
+
+.tile[data-press] .hand {
+  scale: 0.9;
+}
+
+/* A phone-width tile: the file runs edge to edge, the numbers and code get smaller, the header keeps what matters */
+@container (width < 420px) {
+  .page {
+    --num-w: 28px;
+    --sign-x: 6px;
+    --code-size: 11px;
+
+    gap: 0;
+    padding: 0;
+  }
+
+  .file {
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
+
+  .num {
+    padding-right: 6px;
+  }
+
+  .header {
+    gap: 6px;
+  }
+
+  .copy,
+  .squares,
+  .kebab {
+    display: none;
+  }
+
+  .viewed {
+    padding: 0 6px;
+  }
+}
+
+/* A phone's shorter picture: a one-line text box, so the form fits under the line */
+@container (height < 420px) {
+  .tabs {
+    height: 32px;
+  }
+
+  .tab {
+    height: 25px;
+    line-height: 24px;
+  }
+
+  .tab[data-selected] {
+    height: 26px;
+  }
+
+  .field {
+    min-height: 38px;
+  }
+}
+
+/* Reduced motion: the comment typed into the open form (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
