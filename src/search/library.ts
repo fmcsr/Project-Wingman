@@ -3,7 +3,7 @@ import type { LibraryExample, Platform } from '../library';
 import type { UiElementSpec } from '../catalog';
 import { createIndex, search } from './engine';
 import type { Document, Field, Hit, SearchIndex } from './engine';
-import { fold, isContextWord, isStopWord, stem } from './text';
+import { fold, isContextWord, isStopWord, splitIdentifiers, stem } from './text';
 
 /**
  * Search across the whole library at once: every example and every part of one, on every tab. It answers three
@@ -151,10 +151,14 @@ function pickAnswer(parts: PartHit[], searched: string[], query: string) {
   // What another platform calls something isn't the answer to a search that names one: "iOS sheet" isn't the web's
   const otherPlatform = ({ reason }: PartHit) =>
     !!platform && /^(platform|api):/.test(reason.kind) && !reason.kind.endsWith(`:${platform}`);
+  // Of two elements built with the same code, the one whose name the search also says: "ModalBottomSheet" is the
+  // bottom sheet, though Android builds the action sheet with it too
+  const said = new Set(keyWords(splitIdentifiers(query)));
+  const shared = ({ item }: PartHit) => keyWords(item.spec.name).filter((word) => said.has(word)).length;
   const exactMain = strong
     .filter((hit) => hit.item.main && hit.reason.match === 'exact' && !otherPlatform(hit))
     .map((hit, order) => ({ hit, order }))
-    .sort((a, b) => rank(a.hit) - rank(b.hit) || a.order - b.order)[0]?.hit;
+    .sort((a, b) => rank(a.hit) - rank(b.hit) || shared(b.hit) - shared(a.hit) || a.order - b.order)[0]?.hit;
   if (exactMain) return exactMain;
   const named = parts.filter((hit) => hit.item.main && holds(keyWords(hit.item.spec.name), searched));
   if (named.length > 0) return named.length === 1 ? named[0] : undefined;

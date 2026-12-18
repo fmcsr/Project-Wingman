@@ -28,11 +28,18 @@ export function splitIdentifiers(text: string) {
 
 /**
  * The code names in an API's description, folded: words with a capital inside ("ModalBottomSheet", "isPresented"),
- * a method after a dot (".sheet") or an HTML element ("<dialog>"). Plain words around them ("Custom view") aren't.
+ * also after a dot (".presentationDetents"), and HTML elements with a dash ("<md-ripple>"). Plain words around them
+ * ("Custom view") aren't, and neither is a code name that's one plain word (".sheet", "<button>"): the field already
+ * has it as a word, and taking it for a whole name would answer a search for "button" with anything built on a
+ * <button>.
  */
 export function identifierNames(text: string) {
   const names = text.match(/\.[A-Za-z]\w*|<[a-z][\w-]*|[A-Za-z]\w*[A-Z]\w*/g) ?? [];
-  return names.map((name) => fold(name).replace(/ /g, '')).filter(Boolean);
+  return names
+    .map((name) => name.replace(/^[.<]/, ''))
+    .filter((name) => /.[A-Z]|[-_]/.test(name))
+    .map((name) => fold(name).replace(/ /g, ''))
+    .filter(Boolean);
 }
 
 /**

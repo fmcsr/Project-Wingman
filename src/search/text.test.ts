@@ -50,12 +50,16 @@ describe('identifierNames', () => {
   it('finds the code names in an API, not the words around them', () => {
     expect(identifierNames('SwiftUI .sheet(isPresented:) with .presentationDetents')).toEqual([
       'swiftui',
-      'sheet',
       'ispresented',
       'presentationdetents',
     ]);
     expect(identifierNames('Jetpack Compose ModalBottomSheet')).toEqual(['modalbottomsheet']);
-    expect(identifierNames('<dialog> with showModal()')).toEqual(['dialog', 'showmodal']);
+    expect(identifierNames('Material Web <md-ripple>')).toEqual(['mdripple']);
     expect(identifierNames('Custom view; no built-in component')).toEqual([]);
+  });
+
+  it('leaves out code names that are one plain word, which the field has as a word already', () => {
+    expect(identifierNames('<dialog> with showModal()')).toEqual(['showmodal']);
+    expect(identifierNames('a <button> with aria-pressed, or .pickerStyle(.segmented)')).toEqual(['pickerstyle']);
   });
 });
