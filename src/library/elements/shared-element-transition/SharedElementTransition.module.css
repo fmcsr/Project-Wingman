@@ -1,0 +1,581 @@
+/*
+ * A travel app's saved places on an iPhone in iOS 26: a white or black screen, the places as rounded photos two to a
+ * row, glass buttons and one green for the app's own color. The screen fills a picture shaped like a phone; a squarer
+ * or wider picture shows a phone up to 360px wide instead, cropped at the bottom, with its black border and band.
+ *
+ * The move: one photo, laid out as the page's header and drawn in the grid by scaling it down and cropping it to its
+ * square cell. Opening, its place, scale, crop and corners spring to the header's together; the rest of the screen
+ * only fades. Nothing animates its size or position, only transform, clip-path and opacity. The spring comes from
+ * SharedElementTransition as --flight and --flight-time.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --separator: light-dark(rgb(60 60 67 / 0.2), rgb(84 84 88 / 0.65));
+  --background: light-dark(#fff, #000);
+  --glass: light-dark(rgb(255 255 255 / 0.62), rgb(44 44 48 / 0.62));
+  --glass-rim: light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.16));
+  --accent: light-dark(#17785a, #1f8f68);
+  --band: light-dark(#c7c7cc, #48484a);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: shared-element-tile / size;
+  font-family: var(--font-sans);
+  color: var(--label);
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: shared-element-screen / size;
+  background: var(--background);
+}
+
+@container shared-element-tile (aspect-ratio > 0.75) {
+  .screen {
+    top: 14px;
+    width: min(360px, 100cqw - 48px);
+    margin-inline: auto;
+    border-radius: 44px 44px 0 0;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+
+  .homeIndicator {
+    display: none;
+  }
+}
+
+/*
+ * The screen's measurements, which place the photo's cell and so where the photo starts: the status bar, the large
+ * title, then square cells two to a row. The header is the screen's width and three quarters of it tall.
+ */
+.app {
+  /* The screen's size against a 402pt-wide iPhone (tan(atan2(a, b)) is a ÷ b as a number) */
+  --s: tan(atan2(100cqw, 402px));
+  --top: calc(54px * var(--s));
+  --margin: 16px;
+  --gap: 12px;
+  --cell: calc((100cqw - 2 * var(--margin) - var(--gap)) / 2);
+  --grid-top: calc(var(--top) + 84px);
+  --header: 75cqw;
+  /* The photo's cell: the first row's second one */
+  --cell-x: calc(var(--margin) + var(--cell) + var(--gap));
+  /* In its cell the photo is scaled to the cell's height, and its sides are cropped to a square */
+  --fit: tan(atan2(var(--cell), var(--header)));
+  --crop: calc((100cqw - var(--header)) / 2);
+
+  position: absolute;
+  inset: 0;
+}
+
+.icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.filled {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* A round glass button: translucent, blurring what's behind it, with a bright rim */
+.glassButton {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--label);
+  background: var(--glass);
+  box-shadow:
+    inset 0 0 0 0.5px var(--glass-rim),
+    0 2px 10px rgb(0 0 0 / 0.08);
+  backdrop-filter: blur(12px) saturate(1.8);
+}
+
+/* The grid of saved places */
+.grid {
+  position: absolute;
+  inset: 0;
+  padding-top: var(--top);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  margin: 4px var(--margin) 0;
+}
+
+.largeTitle {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.titleRow .glassButton {
+  background: light-dark(rgb(120 120 128 / 0.12), rgb(120 120 128 / 0.24));
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.subtitle {
+  display: block;
+  margin: 0 var(--margin);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--secondary);
+}
+
+.cells {
+  position: absolute;
+  top: var(--grid-top);
+  right: var(--margin);
+  left: var(--margin);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px var(--gap);
+}
+
+.cell {
+  display: grid;
+  min-width: 0;
+}
+
+/* A place's photo: square, 14px corners. The A-frame's cell stays empty: the shared photo is drawn over it. */
+.cellPhoto {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.cellName,
+.cellDates {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cellName {
+  margin-top: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+}
+
+.cellDates {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--secondary);
+}
+
+/*
+ * The place's page, everything but the photo. Its background covers the grid quickly, so the two screens' text never
+ * sits on top of each other; then its text fades in on the spring the photo flies on, rising 16px. Going back, the
+ * text goes first and the grid shows again as the photo lands.
+ */
+.detail {
+  position: absolute;
+  inset: 0;
+  background: var(--background);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity calc(var(--flight-time) * 0.5) ease 100ms,
+    visibility 0s linear calc(var(--flight-time) * 0.5 + 100ms);
+}
+
+.tile[data-open] .detail {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 200ms ease-out,
+    visibility 0s;
+}
+
+.detailBody {
+  position: absolute;
+  top: calc(var(--header) + 16px);
+  right: var(--margin);
+  left: var(--margin);
+  display: grid;
+  opacity: 0;
+  translate: 0 16px;
+  transition:
+    opacity 150ms ease-in,
+    translate var(--flight-time) var(--flight);
+}
+
+.tile[data-open] .detailBody {
+  opacity: 1;
+  translate: none;
+  transition:
+    opacity var(--flight-time) var(--flight) 150ms,
+    translate var(--flight-time) var(--flight) 150ms;
+}
+
+.placeName {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 30px;
+  letter-spacing: -0.01em;
+}
+
+.placeKind {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--secondary);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.star {
+  width: 14px;
+  height: 14px;
+}
+
+.host {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 0.5px solid var(--separator);
+}
+
+.hostPhoto {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.hostText {
+  display: grid;
+  min-width: 0;
+}
+
+.hostName {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.hostYears {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--secondary);
+}
+
+.about {
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 21px;
+}
+
+/* The price and Reserve, on a bar at the bottom over the home indicator's strip */
+.reserveBar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px var(--margin) calc(10px + 34px * var(--s));
+  border-top: 0.5px solid var(--separator);
+  background: var(--background);
+}
+
+/* The bar itself comes with the page's background, which it keeps over the text under it; what's on it fades */
+.reserveBar > * {
+  opacity: 0;
+  transition: opacity 150ms ease-in;
+}
+
+.tile[data-open] .reserveBar > * {
+  opacity: 1;
+  transition: opacity var(--flight-time) var(--flight) 150ms;
+}
+
+@container shared-element-tile (aspect-ratio > 0.75) {
+  .reserveBar {
+    padding-bottom: 10px;
+  }
+}
+
+.price {
+  font-size: 15px;
+  color: var(--secondary);
+}
+
+.price strong {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--label);
+}
+
+.reserve {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 22px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+}
+
+/*
+ * The shared element: the photo at the header's size. In the grid it's scaled to its cell's height, its sides are
+ * cropped to a square and its corners are 14px once scaled; open, all of it springs to the header's: full width, a
+ * 4:3 crop, square corners.
+ */
+.photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100cqw;
+  height: var(--header);
+  transform-origin: 0 0;
+  translate: calc(var(--cell-x) - var(--crop) * var(--fit)) var(--grid-top);
+  scale: var(--fit);
+  clip-path: inset(0px var(--crop) round calc(14px / var(--fit)));
+  transition:
+    translate var(--flight-time) var(--flight),
+    scale var(--flight-time) var(--flight),
+    clip-path var(--flight-time) var(--flight);
+}
+
+.tile[data-open] .photo {
+  translate: none;
+  scale: none;
+  clip-path: inset(0px 0px round 0px);
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* In the header, a light shade at the top keeps the status bar and the buttons readable over the photo */
+.photo::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 40%;
+  background: linear-gradient(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0));
+  opacity: 0;
+  transition: opacity var(--flight-time) var(--flight);
+}
+
+.tile[data-open] .photo::after {
+  opacity: 1;
+}
+
+/* Pressed, the photo dims a little under the finger */
+.press {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.tile[data-touch='cell'] .press {
+  opacity: 0.18;
+  transition-duration: 80ms;
+}
+
+/* The page's glass buttons over the photo: back, then share and saved */
+.headerButtons {
+  position: absolute;
+  top: calc(var(--top) + 2px);
+  right: var(--margin);
+  left: var(--margin);
+  display: flex;
+  justify-content: space-between;
+}
+
+.headerEnd {
+  display: flex;
+  gap: 10px;
+}
+
+/* They fade in as the photo arrives under them, and leave first going back */
+.headerButtons .glassButton {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 150ms ease-in,
+    visibility 0s linear 150ms;
+}
+
+.tile[data-open] .headerButtons .glassButton {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--flight-time) var(--flight) 120ms,
+    visibility 0s;
+}
+
+/* Pressed, back darkens a little */
+.headerButtons .glassButton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #000;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.tile[data-touch='back'] [data-inspect='shared-element-transition-back']::after {
+  opacity: 0.15;
+}
+
+.saved {
+  color: var(--accent);
+}
+
+/*
+ * The status bar, drawn at an iPhone's 402pt width and scaled to the screen; its text turns white over the photo.
+ */
+.statusBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 402px;
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--label);
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+  transition: color 150ms ease;
+}
+
+/* Once the photo is under it, a moment after the tap */
+.tile[data-open] .statusBar {
+  color: #fff;
+  transition: color 200ms ease 120ms;
+}
+
+/* The time and the icons, each centered in the 132pt nearest its edge, level with the island's middle */
+.clock,
+.indicators {
+  position: absolute;
+  width: 132px;
+}
+
+.clock {
+  top: 19px;
+  left: 0;
+  line-height: 21px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicators {
+  top: 23.5px;
+  right: 0;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 138px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+.homeIndicator {
+  position: absolute;
+  bottom: calc(8px * var(--s));
+  left: 50%;
+  width: calc(134px * var(--s));
+  height: calc(5px * var(--s));
+  border-radius: 3px;
+  background: var(--label);
+  translate: -50% 0;
+}
+
+/* The finger: a gray touch with a light rim, as a screen recording shows it, on the photo and then on back */
+.finger {
+  position: absolute;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  scale: 1.15;
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    scale 180ms ease,
+    visibility 0s linear 180ms;
+}
+
+.finger[data-for='cell'] {
+  top: calc(var(--grid-top) + var(--cell) / 2);
+  left: calc(var(--cell-x) + var(--cell) / 2);
+}
+
+.finger[data-for='back'] {
+  top: calc(var(--top) + 22px);
+  left: calc(var(--margin) + 20px);
+}
+
+.tile[data-touch='cell'] .finger[data-for='cell'],
+.tile[data-touch='back'] .finger[data-for='back'] {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 140ms ease,
+    visibility 0s;
+}
+
+/* Reduced motion: the page rests open (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile *,
+  .tile *::after {
+    transition: none !important;
+  }
+}
