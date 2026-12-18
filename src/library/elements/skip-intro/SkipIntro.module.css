@@ -1,0 +1,520 @@
+/*
+ * A streaming service's web player, after Netflix's: the picture fills the tile, black around it and white on top in
+ * both themes. Amber, the one accent, marks the played part of the timeline.
+ *
+ * The tile is a size container: the pointer's stops and the corner the picture moves into at the end are worked out
+ * from its width and height (cqw, cqh).
+ */
+.tile {
+  --amber: #f6b12d;
+  --ease: cubic-bezier(0.45, 0, 0.25, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: skip-intro-tile / size;
+  font-family: 'Helvetica Neue', Helvetica, Arial, ui-sans-serif, sans-serif;
+  color: #fff;
+  background: #000;
+}
+
+.player {
+  /* The corner the picture moves into for the credits: 16:9, at most 42% of the width, with room for a margin */
+  --corner-w: min(42cqw, (100cqh - 64px) * 16 / 9);
+  --corner-h: calc(var(--corner-w) * 9 / 16);
+
+  position: absolute;
+  inset: 0;
+}
+
+/* The picture: the whole tile while the episode plays, the top-left corner during the credits */
+.picture {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0;
+  background: #000;
+  transition-property: top, left, width, height, border-radius;
+  transition-duration: 650ms;
+  transition-timing-function: var(--ease);
+}
+
+.player[data-credits] .picture {
+  top: 14px;
+  left: 14px;
+  width: var(--corner-w);
+  height: var(--corner-h);
+  border-radius: 6px;
+}
+
+/* The intro's wide shot of the shelter, and the episode's closer one of the man on the bench; each pushes in slowly */
+.intro,
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+
+.intro {
+  scale: calc(1.02 + 0.05 * var(--push-intro, 0));
+  transform-origin: 62% 62%;
+}
+
+/* Skipping is a cut, so the scene appears at once */
+.scene {
+  opacity: 0;
+  scale: calc(2.3 + 0.1 * var(--push-scene, 0));
+  transform-origin: 61.5% 72%;
+}
+
+.player[data-shot='scene'] .scene {
+  opacity: 1;
+}
+
+/* The show's title over the fog, the way the intro sets it: a high-contrast serif, spaced wide, slowly spreading */
+.titleCard {
+  position: absolute;
+  top: 34%;
+  left: 2%;
+  width: 46%;
+  margin: 0;
+  font-family: Didot, 'Bodoni 72', 'Bodoni MT', 'Playfair Display', Georgia, serif;
+  font-size: clamp(20px, 4.6cqw, 40px);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+  color: #fbf6ec;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.35);
+  opacity: 0;
+}
+
+.player[data-title] .titleCard {
+  letter-spacing: 0.1em;
+  opacity: 1;
+  transition:
+    opacity 1200ms ease,
+    letter-spacing 3000ms linear;
+}
+
+/* The end credits, rolling up over the last shot, dimmed, so the picture in the corner still reads as the show */
+.credits {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: rgb(0 0 0 / 0.6);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.player[data-credits] .credits {
+  opacity: 1;
+  transition: opacity 500ms ease 250ms;
+}
+
+.roll {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  display: grid;
+  gap: 0.6em;
+  font-size: 9px;
+  line-height: 1.3;
+  text-align: center;
+  color: #e6e6e6;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+  translate: 0 calc(var(--roll, 0) * -1 * (var(--corner-h) + 100%));
+}
+
+.creditsTitle {
+  margin-bottom: 0.4em;
+  font-family: Didot, 'Bodoni 72', 'Bodoni MT', 'Playfair Display', Georgia, serif;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fbf6ec;
+}
+
+/* The controls come up when the pointer moves, over a dark fade along the bottom */
+.scrim {
+  position: absolute;
+  inset: auto 0 0;
+  height: 60%;
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.75));
+}
+
+.scrim,
+.controls {
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.player[data-controls] :is(.scrim, .controls) {
+  opacity: 1;
+  transition-duration: 180ms;
+}
+
+.controls {
+  position: absolute;
+  right: 14px;
+  bottom: 4px;
+  left: 14px;
+}
+
+/* The timeline: amber up to now, with the time left at the end */
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 16px;
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  background: rgb(128 128 128 / 0.6);
+}
+
+.played {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--played, 0) * 100%);
+  background: var(--amber);
+}
+
+.knob {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--played, 0) * 100%);
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+.time {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 34px;
+}
+
+.group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+}
+
+.icon,
+.glyph {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glyph {
+  fill: currentColor;
+}
+
+.ten {
+  font-family: inherit;
+  font-size: 7px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: currentColor;
+  stroke: none;
+}
+
+.waves {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+
+/* The show, the episode and its title, in the middle of the row */
+.nowPlaying {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: rgb(255 255 255 / 0.75);
+}
+
+.nowPlaying b {
+  font-weight: 700;
+  color: #fff;
+}
+
+/*
+ * Skip Intro: a translucent dark button with a light outline in the lower right, there only during the intro. It
+ * moves up out of the controls' way while they show, and turns white under the pointer.
+ */
+.skip {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 16px;
+  border: 1.5px solid rgb(255 255 255 / 0.7);
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: rgb(30 30 30 / 0.6);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    bottom 300ms var(--ease),
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease,
+    scale 100ms ease,
+    opacity 150ms ease,
+    visibility 0s linear 150ms;
+}
+
+.player[data-button] .skip {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    bottom 300ms var(--ease),
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease,
+    scale 100ms ease,
+    opacity 300ms ease,
+    visibility 0s;
+}
+
+.player[data-controls] .skip {
+  bottom: 66px;
+}
+
+.player[data-hover] .skip {
+  border-color: #fff;
+  color: #141414;
+  background: #fff;
+}
+
+.player[data-press] .skip {
+  scale: 0.96;
+}
+
+/* Up next: the next episode beside the credits, with a Next Episode button that counts down */
+.upNext {
+  position: absolute;
+  top: 0;
+  right: 16px;
+  bottom: 0;
+  left: calc(14px + var(--corner-w) + 22px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  opacity: 0;
+  translate: 12px 0;
+  transition:
+    opacity 200ms ease,
+    translate 200ms ease;
+}
+
+.player[data-credits] .upNext {
+  opacity: 1;
+  translate: 0;
+  transition:
+    opacity 400ms ease 400ms,
+    translate 500ms var(--ease) 400ms;
+}
+
+.kicker {
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.7);
+}
+
+.nextTitle {
+  margin-top: 2px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.synopsis {
+  display: -webkit-box;
+  margin: 6px 0 0;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgb(255 255 255 / 0.75);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/*
+ * Next Episode: white fills it from left to right as the countdown runs, and the label turns dark where it's
+ * filled (a second copy of the label on the white, clipped to the filled part). Full, the next episode plays.
+ */
+.next {
+  position: relative;
+  align-self: flex-start;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: rgb(255 255 255 / 0.22);
+}
+
+.nextLabel,
+.fill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 16px 0 12px;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  color: #141414;
+  background: #fff;
+  clip-path: inset(0 calc((1 - var(--count, 0)) * 100%) 0 0);
+}
+
+.next .glyph {
+  width: 16px;
+  height: 16px;
+}
+
+/* Narrower players keep the essentials */
+@container skip-intro-tile (width < 520px) {
+  .jump,
+  .nextIcon,
+  .episodesIcon {
+    display: none;
+  }
+}
+
+@container skip-intro-tile (width < 420px) {
+  .synopsis {
+    display: none;
+  }
+
+  .nextTitle {
+    font-size: 15px;
+  }
+}
+
+/*
+ * The pointer: an arrow that comes in from the right, a hand on the button. It moves between three stops: outside,
+ * on the button (raised above the controls) and off to its left, then hides with the controls.
+ */
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  pointer-events: none;
+  transform: translate(calc(100cqw + 8px), calc(100cqh - 44px));
+  transition:
+    transform 750ms var(--ease),
+    opacity 300ms ease;
+}
+
+.player[data-pointer='button'] .pointer {
+  transform: translate(calc(100cqw - 58px), calc(100cqh - 80px));
+}
+
+.player[data-pointer='rest'] .pointer {
+  transform: translate(calc(100cqw - 200px), calc(100cqh - 124px));
+}
+
+.player[data-hidden-pointer] .pointer {
+  opacity: 0;
+}
+
+.arrow,
+.hand {
+  position: absolute;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  stroke-linejoin: round;
+  transition:
+    opacity 100ms,
+    scale 120ms var(--ease);
+}
+
+.arrow {
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 20px;
+  fill: #1d1d1f;
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.hand {
+  top: -2px;
+  left: -10px;
+  width: 24px;
+  height: 24px;
+  fill: #fff;
+  stroke: #1d1d1f;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-origin: 10px 2px;
+}
+
+.hand path + path {
+  fill: none;
+}
+
+.player[data-hover] .arrow {
+  opacity: 0;
+}
+
+.player[data-hover] .hand {
+  opacity: 1;
+}
+
+.player[data-press] .hand {
+  scale: 0.9;
+}
+
+/* Reduced motion: the still picture is the intro with the pointer on the button (see useDemoMotion) */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
