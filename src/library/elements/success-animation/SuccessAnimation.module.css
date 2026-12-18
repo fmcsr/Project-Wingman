@@ -1,0 +1,553 @@
+/*
+ * A café app's order on an iPhone, in iOS's grouped light and dark colors, with the payment sheet floating 8px in
+ * from the screen's edges over it. The Pay button is black (white in dark mode), as wallet buttons are; green, the
+ * system's green in its stronger, readable shade, appears only once the payment has gone through.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --separator: light-dark(rgb(60 60 67 / 0.18), rgb(84 84 88 / 0.6));
+  --grouped: light-dark(#f2f2f7, #000);
+  --card: light-dark(#fff, #1c1c1e);
+  --fill: light-dark(rgb(118 118 128 / 0.12), rgb(118 118 128 / 0.24));
+  --ink: light-dark(#000, #fff);
+  --on-ink: light-dark(#fff, #000);
+  --green: light-dark(#248a3d, #30d158);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  background: var(--grouped);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The order behind the sheet: its title over an inset grouped list, no wider than a large phone */
+.order {
+  position: absolute;
+  inset: 0;
+  max-width: 420px;
+  margin-inline: auto;
+  padding: 10px 8px 0;
+}
+
+.title {
+  display: block;
+  padding: 0 16px 6px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: -0.02em;
+}
+
+.items {
+  margin: 0;
+  padding: 0 0 0 16px;
+  list-style: none;
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding-right: 16px;
+  font-size: 15px;
+}
+
+.item + .item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.itemName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.quantity,
+.price {
+  color: var(--secondary);
+}
+
+.price {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The dimming behind the sheet, which lifts as the sheet settles */
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: light-dark(rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.5));
+  opacity: 1;
+  transition: opacity 300ms ease;
+}
+
+/*
+ * The sheet, 174px tall: the merchant and the card on top, the Pay button at the bottom. Its surface is drawn on its
+ * own so it can shrink to the receipt row's 70px with clip-path while the sheet's box stays put. A new sheet comes
+ * up from below on the smooth spring.
+ */
+.sheet {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  max-width: 404px;
+  height: 174px;
+  margin-inline: auto;
+  transition:
+    translate var(--smooth-ms) var(--smooth),
+    opacity 250ms ease;
+}
+
+.surface {
+  position: absolute;
+  inset: 0;
+  background: var(--card);
+  clip-path: inset(0 round 30px);
+  transition: clip-path var(--smooth-ms) var(--smooth);
+}
+
+.details {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 18px 16px 0;
+  transition:
+    opacity 150ms ease,
+    translate var(--smooth-ms) var(--smooth);
+}
+
+/* The grabber: a 36 × 5 capsule at the top of the sheet */
+.grabber {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 36px;
+  height: 5px;
+  margin-left: -18px;
+  border-radius: 3px;
+  background: light-dark(rgb(60 60 67 / 0.3), rgb(235 235 245 / 0.3));
+}
+
+.merchant {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+}
+
+/* The café's mark: a leaf on a warm neutral, our own */
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: light-dark(#5b5246, #d6cdbf);
+  background: light-dark(#ece6dc, #2c2c2e);
+}
+
+.mark svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.merchantText {
+  display: grid;
+  min-width: 0;
+}
+
+.merchantName,
+.merchantNote {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.merchantName {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.merchantNote {
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--secondary);
+}
+
+/* The card it pays with, in a gray rounded row with a disclosure chevron */
+.method {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  margin-top: 8px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 15px;
+  background: var(--fill);
+}
+
+.card {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 17px;
+  border-radius: 3.5px;
+  background: light-dark(#3a3a3c, #8e8e93);
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: light-dark(rgb(255 255 255 / 0.35), rgb(0 0 0 / 0.35));
+}
+
+.methodName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.chevron,
+.receiptLink svg {
+  flex: none;
+  width: 7px;
+  height: 12px;
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/*
+ * The receipt row: the bottom 70px of the sheet, where the button ends up as its green check. Its text fades in as
+ * the sheet shrinks around it.
+ */
+.receipt {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-content: center;
+  height: 70px;
+  padding: 0 16px 0 74px;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 150ms ease,
+    visibility 0s linear 150ms;
+}
+
+.receiptTitle,
+.receiptNote {
+  grid-column: 1;
+}
+
+.receiptTitle {
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.receiptNote {
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 17px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--secondary);
+}
+
+/* "Receipt" joins the row where there's room for it */
+.receiptLink {
+  display: none;
+  grid-row: 1 / 3;
+  grid-column: 2;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  color: var(--secondary);
+}
+
+/*
+ * The Pay button: a 46px capsule. Its face holds the bar that fills while the payment goes through and the green it
+ * turns; the label, "Paid" and the check sit on top. Settled, the face is clipped to the 46px circle at its start.
+ */
+.button {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  left: 16px;
+  height: 46px;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 23px;
+  background: var(--ink);
+  clip-path: inset(0 round 23px);
+  transition:
+    clip-path var(--smooth-ms) var(--smooth),
+    opacity 120ms ease;
+}
+
+/* The loading bar: a lighter band that fills the button from the left, linear between the payment's updates */
+.bar {
+  position: absolute;
+  inset: 0;
+  background: light-dark(rgb(255 255 255 / 0.28), rgb(0 0 0 / 0.16));
+  transform: scaleX(var(--success-animation));
+  transform-origin: left;
+  transition: transform var(--fill-ms) linear;
+}
+
+.green {
+  position: absolute;
+  inset: 0;
+  background: var(--green);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.label,
+.paid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--on-ink);
+}
+
+.label {
+  right: 0;
+  left: 0;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 150ms ease;
+}
+
+/* "Paid" and the check, centered together: the check's 22px, a 5px gap, then the word */
+.paid {
+  left: calc(50% - 4px);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.check {
+  position: absolute;
+  top: 12px;
+  left: calc(50% - 31px);
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--on-ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity 100ms ease,
+    scale var(--bouncy-ms) var(--bouncy),
+    translate var(--smooth-ms) var(--smooth);
+}
+
+/* Drawn from the short stroke to the long one: the dash grows from the path's start as the offset runs to 0 */
+.check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--smooth-ms) var(--smooth);
+}
+
+/* The finger: a gray touch with a light rim, resting on the button while it's pressed */
+.finger {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 250ms ease;
+}
+
+/* Pressed: the finger lands and the button dims under it, as iOS buttons do */
+.tile[data-phase='press'] .finger {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms ease;
+}
+
+.tile[data-phase='press'] .face {
+  opacity: 0.78;
+  transition-duration: var(--smooth-ms), 80ms;
+}
+
+/* Going through: the label fades and the bar fills */
+.tile:not([data-phase='ready'], [data-phase='press']) .label {
+  opacity: 0;
+}
+
+/* Paid: the button turns green, the check draws itself and pops, and "Paid" fades in beside it */
+.tile:is([data-phase='paid'], [data-phase='settling'], [data-phase='settled'], [data-phase='leaving']) .green {
+  opacity: 1;
+}
+
+.tile:is([data-phase='paid'], [data-phase='settling'], [data-phase='settled'], [data-phase='leaving']) .check {
+  opacity: 1;
+  scale: 1;
+  transition-delay: 120ms, 120ms, 0ms;
+}
+
+.tile:is([data-phase='paid'], [data-phase='settling'], [data-phase='settled'], [data-phase='leaving']) .check path {
+  stroke-dashoffset: 0;
+  transition-delay: 120ms;
+}
+
+.tile[data-phase='paid'] .paid {
+  opacity: 1;
+  transition: opacity 200ms ease 220ms;
+}
+
+/*
+ * Settling: the sheet's surface shrinks to the receipt row from the top and the dimming lifts, the merchant and the
+ * card fade as they sink, the button's face is clipped to the circle at its start and the check rides into it, and
+ * the receipt's text fades in beside it. All on the smooth spring.
+ */
+.tile:is([data-phase='settling'], [data-phase='settled'], [data-phase='leaving']) .scrim {
+  opacity: 0;
+  transition-duration: 400ms;
+}
+
+.tile:is([data-phase='settling'], [data-phase='settled'], [data-phase='leaving']) .surface {
+  clip-path: inset(calc(100% - 70px) 0 0 round 24px);
+}
+
+.tile:is([data-phase='settling'], [data-phase='settled'], [data-phase='leaving']) .details {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 16px;
+  transition:
+    opacity 150ms ease,
+    translate var(--smooth-ms) var(--smooth),
+    visibility 0s linear 150ms;
+}
+
+/* The text waits until the circle has nearly shrunk past where it starts */
+.tile:is([data-phase='settling'], [data-phase='settled'], [data-phase='leaving']) .receipt {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 200ms ease 330ms;
+}
+
+.tile[data-phase='settling'] .face {
+  clip-path: inset(0 calc(100% - 46px) 0 0 round 23px);
+}
+
+/* From the middle of the button to the middle of the 46px circle at its start */
+.tile[data-phase='settling'] .check {
+  translate: calc(59px - min(50cqw - 8px, 202px)) 0;
+}
+
+/*
+ * Settled: the button's box becomes the circle the face was clipped to, and the check sits in its middle, all at
+ * once and without a visible change, so the button is outlined where it shows when it's inspected
+ */
+.tile:is([data-phase='settled'], [data-phase='leaving']) .button {
+  right: auto;
+  width: 46px;
+}
+
+.tile:is([data-phase='settled'], [data-phase='leaving']) :is(.face, .check) {
+  transition: none;
+}
+
+.tile:is([data-phase='settled'], [data-phase='leaving']) .check {
+  left: 12px;
+}
+
+/* The receipt fades away before a new sheet comes up */
+.tile[data-phase='leaving'] .sheet {
+  opacity: 0;
+}
+
+/* Out of sight below the screen, everything back as it was, at once */
+.tile[data-phase='hidden'] .scrim {
+  opacity: 0;
+  transition: none;
+}
+
+.tile[data-phase='hidden'] .sheet {
+  translate: 0 calc(100% + 8px);
+  transition: none;
+}
+
+.tile[data-phase='hidden'] .sheet * {
+  transition: none;
+}
+
+/* Room for the receipt's link, and a little more of each line */
+@container (min-width: 300px) {
+  .receiptLink {
+    display: flex;
+  }
+}
+
+/* Reduced motion: the receipt rests under the order (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
