@@ -1,0 +1,272 @@
+/*
+ * A to-do app's Today list on an iPhone, in iOS's plain list colors: a large title, rows with a round checkbox, the
+ * task and a gray note, hairlines between them. Marigold is the app's one accent: the filled circle and Undo.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --ring: light-dark(#8e8e93, #8d8d93);
+  --separator: light-dark(rgb(60 60 67 / 0.18), rgb(84 84 88 / 0.6));
+  --background: light-dark(#fff, #000);
+  --accent: light-dark(#d9480f, #ff8a4c);
+  --on-accent: light-dark(#fff, #1c1c1e);
+  --row: 52px;
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  background: var(--background);
+  -webkit-font-smoothing: antialiased;
+}
+
+.header {
+  display: grid;
+  max-width: 480px;
+  margin-inline: auto;
+  padding: 14px 16px 6px;
+}
+
+.heading {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 34px;
+  letter-spacing: 0.01em;
+}
+
+.date {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--secondary);
+}
+
+.list {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+/* A row: the circle, then the task over its note, a hairline under the text */
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--row);
+  padding: 0 16px;
+  transition:
+    translate var(--smooth-ms) var(--smooth),
+    opacity 250ms ease;
+}
+
+.row::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 50px;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+/* The round checkbox: a gray ring that fills with the accent, the check drawn over it */
+.circle {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--ring);
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease,
+    scale var(--bouncy-ms) var(--bouncy);
+}
+
+.check {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--on-accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--smooth-ms) var(--smooth) 80ms;
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+/* The title, with its strike line sized to the words rather than the row */
+.title {
+  position: relative;
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 21px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: color 250ms ease;
+}
+
+.strike {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1.5px;
+  margin-top: -0.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--smooth-ms) var(--smooth) 100ms;
+}
+
+.note {
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 17px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--secondary);
+}
+
+/* Pressed: the circle gives a little under the finger */
+.tile[data-phase='press'] .row[data-target] .circle {
+  scale: 0.88;
+  transition-duration: 150ms, 150ms, 120ms;
+  transition-timing-function: ease;
+}
+
+/* Checked: the circle fills and pops back, the check draws itself, the title strikes through and dims */
+.row[data-checked] .circle {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.row[data-checked] .check {
+  stroke-dashoffset: 0;
+}
+
+.row[data-checked] .title {
+  color: var(--secondary);
+}
+
+.row[data-checked] .strike {
+  transform: none;
+}
+
+/* Gone: the row slides away to the left as it fades, and the rows below move up to close the gap */
+.row[data-gone] {
+  translate: -100% 0;
+  opacity: 0;
+}
+
+.row[data-closing] {
+  translate: 0 calc(-1 * var(--row));
+  transition-delay: 120ms;
+}
+
+/*
+ * Coming back unchecked: the rows below make room first and the row slides in after them, the reverse of how it
+ * left. It's still out of sight as it's reset, so its check and strike go without a trace.
+ */
+.tile[data-phase='back'] .row[data-target] {
+  transition-delay: 120ms;
+}
+
+.tile[data-phase='back'] .row[data-target] :is(.circle, .check, .title, .strike) {
+  transition: none;
+}
+
+/* The toast: a dark pill that comes up from the bottom when the task is checked, with Undo in the accent */
+.toast {
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 400px;
+  height: 46px;
+  margin-inline: auto;
+  padding: 0 6px 0 16px;
+  border-radius: 14px;
+  color: #fff;
+  background: light-dark(#1c1c1e, #3a3a3c);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  translate: 0 calc(100% + 14px);
+  transition:
+    translate 250ms ease-in,
+    opacity 200ms ease-in 50ms;
+}
+
+.toast[data-shown] {
+  opacity: 1;
+  translate: none;
+  transition:
+    translate var(--snappy-ms) var(--snappy),
+    opacity 150ms ease;
+}
+
+.toastText {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.undo {
+  position: relative;
+  padding: 8px 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ff9a62;
+}
+
+/* A fingertip: a gray touch with a light rim, centered on what it touches */
+.finger {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 250ms ease;
+}
+
+.finger[data-down] {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms ease;
+}
+
+/* Reduced motion: the task rests just checked off, the toast up (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
