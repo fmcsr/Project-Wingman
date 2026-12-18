@@ -8,7 +8,8 @@ import styles from './WorkspaceLoading.module.css';
  */
 export function WorkspaceLoading() {
   return (
-    <div className={styles.page}>
+    // Marked for the end-to-end tests, which wait until the workspace's code is in
+    <div className={styles.page} data-loading="">
       <div className={styles.header}>
         <div className={`container ${styles.headerInner}`}>
           <span className={styles.brand}>

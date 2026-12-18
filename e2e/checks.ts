@@ -41,12 +41,15 @@ export function trackErrors(page: Page) {
 }
 
 /**
- * Waits until the page stops changing on its own: every demo in (each loads the first time it's shown, see
- * ExampleDemo) and nothing busy (the landing page's examples panel while a tab's content loads), web fonts in, every
+ * Waits until the page stops changing on its own: the workspace's code in, every demo in (each loads the first time
+ * it's shown, see ExampleDemo) and nothing busy (the landing page's examples panel while a tab's content loads), web fonts in, every
  * image loaded (or failed).
  */
 export async function settle(page: Page) {
-  await page.waitForFunction(() => !document.querySelector('[data-demo-loading], [aria-busy="true"]'));
+  // The app has drawn its first page (the workspace's stand-in, marked `data-loading`, while its code loads) and
+  // nothing on it is still loading: a test that went on sooner could press a key on a demo that isn't there yet
+  await page.locator('#root > *').first().waitFor();
+  await page.waitForFunction(() => !document.querySelector('[data-loading], [data-demo-loading], [aria-busy="true"]'));
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await page.waitForFunction(() => [...document.images].every((image) => image.complete));
 }
