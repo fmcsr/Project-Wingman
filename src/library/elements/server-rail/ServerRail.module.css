@@ -1,0 +1,656 @@
+/*
+ * A chat app for communities in the idiom of Discord's desktop app, in its light and dark grays: the rail is the
+ * darkest (lightest in dark mode, the other way round) column, the channel list a step lighter and the conversation
+ * lighter still. Icons are 48px circles 8px apart on a 72px rail; the pill on the rail's edge is the text color, the
+ * tooltip is near-black in both themes, and the one color is the mention count's red. The rail's geometry is fixed
+ * (the first community's middle 102px from the top, one every 56px), so the pointer and the tooltip are placed with
+ * the same numbers.
+ */
+.tile {
+  --rail: light-dark(#e3e5e8, #1e1f22);
+  --side: light-dark(#f2f3f5, #2b2d31);
+  --chat: light-dark(#ffffff, #313338);
+  --panel: light-dark(#ebedef, #232428);
+  --text: light-dark(#060607, #f2f3f5);
+  --text-2: light-dark(#313338, #dbdee1);
+  --muted: light-dark(#5c5e66, #949ba4);
+  --channel: light-dark(#5c5e66, #80848e);
+  --chip: light-dark(#ffffff, #313338);
+  --chip-on: light-dark(#d4d7dc, #4e5058);
+  --current: light-dark(rgb(116 124 138 / 0.24), rgb(78 80 88 / 0.6));
+  --line: light-dark(rgb(6 6 7 / 0.08), rgb(0 0 0 / 0.28));
+  --separator: light-dark(#c4c9ce, #35363c);
+  --pill: light-dark(#060607, #f2f3f5);
+  --red: #e5484d;
+  --tip: #111214;
+  --online: #30a46c;
+  --field: light-dark(#ebedef, #383a40);
+  --mention-bg: light-dark(rgb(240 165 40 / 0.12), rgb(240 165 40 / 0.1));
+  --mention-line: light-dark(#d9960f, #f0b232);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* The rail: its width, and the first community's middle; each next one is 56px further down */
+  --rail-w: 72px;
+  --first: 102px;
+  --slot: 56px;
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--text);
+  background: var(--side);
+}
+
+.app {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.glyph {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The rail: direct messages, a short separator, the communities, and Add a community, 8px apart */
+.rail {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  width: var(--rail-w);
+  padding-top: 12px;
+  background: var(--rail);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  height: 48px;
+}
+
+.separator {
+  flex: none;
+  width: 32px;
+  height: 2px;
+  margin: 0 auto;
+  border-radius: 1px;
+  background: var(--separator);
+}
+
+/*
+ * An icon: a 48px circle that squares off to 16px corners under the pointer and while its community is open. A
+ * community without a picture shows its initials on a plain circle, which turns a shade darker (lighter in dark mode)
+ * as it squares off. Pressed, it sinks by a pixel.
+ */
+.icon,
+.home,
+.add {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--chip);
+  transition:
+    border-radius 150ms ease-out,
+    background-color 150ms ease-out,
+    translate 80ms ease-out;
+}
+
+.icon svg,
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.item:is([data-hover], [data-selected]) .icon {
+  border-radius: 16px;
+}
+
+.item:is([data-hover], [data-selected]) .icon[data-kind='initials'] {
+  background: var(--chip-on);
+}
+
+.item[data-press] .icon {
+  translate: 0 1px;
+}
+
+/* Direct messages: a speech bubble on a plain circle, apart from the communities above the separator */
+.home svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+}
+
+/* Add a community: a plus on a plain circle, the same shape as the communities so it reads as the next one */
+.add .glyph {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2;
+}
+
+/*
+ * The pill: a 4px bar on the rail's left edge, beside the icon. It's 8px tall for unread messages, 20px under the
+ * pointer and 40px for the open community, and gone otherwise; it grows and shrinks between them.
+ */
+.pill {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 8px;
+  height: 0;
+  margin-left: -4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--pill);
+  visibility: hidden;
+  translate: 0 -50%;
+  transition:
+    height 200ms var(--ease),
+    visibility 0s linear 200ms;
+}
+
+.item:is([data-unread], [data-hover], [data-selected]) .pill {
+  visibility: visible;
+  transition:
+    height 200ms var(--ease),
+    visibility 0s;
+}
+
+.item[data-unread] .pill {
+  height: 8px;
+}
+
+.item[data-hover] .pill {
+  height: 20px;
+}
+
+.item[data-selected] .pill {
+  height: 40px;
+}
+
+/*
+ * The mention count: a red pill at the icon's lower right, cut out of it by a ring in the rail's color. It clears
+ * once the community is opened, and pops back in when a new mention arrives.
+ */
+.badge {
+  position: absolute;
+  right: 12px;
+  bottom: -2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  color: #fff;
+  background: var(--red);
+  box-shadow: 0 0 0 4px var(--rail);
+  opacity: 0;
+  visibility: hidden;
+  scale: 0;
+  transition:
+    scale 150ms ease-in,
+    opacity 150ms ease-in,
+    visibility 0s linear 150ms;
+}
+
+.badge[data-shown] {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    scale 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 120ms ease-out,
+    visibility 0s;
+}
+
+/* The channel list of the open community: its name, the channels in two groups, and the person signed in */
+.sidebar {
+  position: relative;
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--side);
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 48px;
+  padding: 0 12px 0 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+}
+
+.channels {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 8px;
+}
+
+.category {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--channel);
+}
+
+.category .glyph {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.4;
+}
+
+.channel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--channel);
+}
+
+.channelName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.channel[data-current] {
+  color: var(--text);
+  background: var(--current);
+}
+
+/* A channel with new messages: its name in the text color and bolder */
+.channel[data-unread] {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* The person signed in: avatar with the online dot, name and status, then microphone, headphones and settings */
+.panel {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  margin-top: auto;
+  padding: 0 6px 0 8px;
+  background: var(--panel);
+}
+
+.me {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.status {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--online);
+  box-shadow: 0 0 0 3px var(--panel);
+}
+
+.who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 16px;
+}
+
+.myName {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.online {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.controls {
+  display: flex;
+  gap: 4px;
+  color: var(--muted);
+}
+
+.controls .glyph {
+  margin: 6px;
+}
+
+.optional {
+  display: none;
+}
+
+/* The conversation in the open channel: shown once there's room beside a full-width channel list */
+.chat {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--chat);
+}
+
+.chatHeader {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 48px;
+  padding: 0 16px;
+  white-space: nowrap;
+  color: var(--channel);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.chatName {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.topic {
+  overflow: hidden;
+  margin-left: 6px;
+  padding-left: 12px;
+  border-left: 1px solid var(--separator);
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+
+.messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 12px;
+}
+
+.message {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 6px 16px;
+}
+
+/* A message that mentions Liv: a warm tint and a line down its left edge */
+.message[data-mention] {
+  background: var(--mention-bg);
+  box-shadow: inset 2px 0 var(--mention-line);
+}
+
+.face {
+  grid-row: span 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.byline {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.author {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.time {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+
+.text {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+
+.mention {
+  padding: 0 2px;
+  border-radius: 3px;
+  font-weight: 600;
+  background: light-dark(rgb(217 150 15 / 0.18), rgb(240 178 50 / 0.2));
+}
+
+.composer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 44px;
+  margin: 0 16px 16px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  white-space: nowrap;
+  color: var(--muted);
+  background: var(--field);
+}
+
+/*
+ * The tooltip: the name of the community under the pointer, to the right of its icon, with an arrow pointing back at
+ * it. It shows at once and leaves at once, as a list of icons is skimmed quickly.
+ */
+.tooltip {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--first) + var(--tip-slot) * var(--slot));
+  left: calc(var(--rail-w) + 2px);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  color: #f2f3f5;
+  background: var(--tip);
+  box-shadow: 0 8px 16px rgb(0 0 0 / 0.24);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-50%) scale(0.95);
+  transform-origin: 0 50%;
+  transition:
+    opacity 80ms ease-in,
+    transform 80ms ease-in,
+    visibility 0s linear 80ms;
+}
+
+.tooltip::before {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  margin-top: -5px;
+  border: 5px solid transparent;
+  border-right-color: var(--tip);
+  content: '';
+}
+
+.tile[data-tip] .tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%);
+  transition:
+    opacity 120ms var(--ease),
+    transform 120ms var(--ease),
+    visibility 0s;
+}
+
+/*
+ * The pointer: an arrow on the channel list, a pointing hand on the rail's icons, its tip a little right of and below
+ * an icon's middle. It moves the way a hand moves a mouse: slow out, quick through the middle, gentle landing.
+ */
+.pointer {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  translate: var(--px) var(--py);
+  transition: translate var(--move, 300ms) cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.tile[data-at='rest'] {
+  --px: calc(var(--rail-w) + min(132px, (100cqw - var(--rail-w)) * 0.58));
+  --py: 284px;
+  --move: 560ms;
+}
+
+.tile[data-at='pixel'] {
+  --px: 38px;
+  --py: calc(var(--first) + 4px);
+  --move: 420ms;
+}
+
+.tile[data-at='night'] {
+  --px: 38px;
+  --py: calc(var(--first) + var(--slot) + 4px);
+  --move: 480ms;
+}
+
+.tile[data-at='trail'] {
+  --px: 38px;
+  --py: calc(var(--first) + 2 * var(--slot) + 4px);
+  --move: 260ms;
+}
+
+.arrow,
+.hand {
+  position: absolute;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  stroke-linejoin: round;
+  transition:
+    opacity 100ms,
+    scale 120ms var(--ease);
+}
+
+.arrow {
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 20px;
+  fill: #1d1d1f;
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.hand {
+  top: -2px;
+  left: -10px;
+  width: 24px;
+  height: 24px;
+  fill: #fff;
+  stroke: #1d1d1f;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-origin: 10px 2px;
+}
+
+.hand path + path {
+  fill: none;
+}
+
+.tile:not([data-at='rest']) .arrow {
+  opacity: 0;
+}
+
+.tile:not([data-at='rest']) .hand {
+  opacity: 1;
+}
+
+.tile[data-press] .hand {
+  scale: 0.9;
+}
+
+/* A phone's shorter picture: two communities step aside, so Add a community stays in view under the rest */
+@container (height < 470px) {
+  .item[data-extra] {
+    display: none;
+  }
+}
+
+/* Room for all three of the panel's controls */
+@container (width >= 272px) {
+  .optional {
+    display: block;
+  }
+}
+
+/* Wide enough for the conversation: the channel list keeps its 240px and the open channel fills the rest */
+@container (width >= 520px) {
+  .sidebar {
+    flex: none;
+    width: 240px;
+  }
+
+  .chat {
+    display: flex;
+  }
+}
