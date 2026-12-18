@@ -72,7 +72,7 @@
   background: var(--separator);
 }
 
-/* The round checkbox: a gray ring that fills with the accent, the check drawn over it */
+/* The round checkbox: a gray ring, the accent fill over it, and the check drawn over that */
 .circle {
   position: relative;
   display: grid;
@@ -82,13 +82,24 @@
   height: 22px;
   border-radius: 50%;
   box-shadow: inset 0 0 0 1.5px var(--ring);
+  transition: scale var(--bouncy-ms) var(--bouncy);
+}
+
+/* The fill fades and grows in from the middle rather than changing color, so only opacity and scale move */
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  scale: 0.5;
   transition:
-    background-color 150ms ease,
-    box-shadow 150ms ease,
-    scale var(--bouncy-ms) var(--bouncy);
+    opacity 150ms ease,
+    scale var(--smooth-ms) var(--smooth);
 }
 
 .check {
+  position: relative;
   width: 22px;
   height: 22px;
   fill: none;
@@ -117,7 +128,7 @@
   line-height: 21px;
   white-space: nowrap;
   text-overflow: ellipsis;
-  transition: color 250ms ease;
+  transition: opacity 250ms ease;
 }
 
 .strike {
@@ -145,14 +156,13 @@
 /* Pressed: the circle gives a little under the finger */
 .tile[data-phase='press'] .row[data-target] .circle {
   scale: 0.88;
-  transition-duration: 150ms, 150ms, 120ms;
-  transition-timing-function: ease;
+  transition: scale 120ms ease;
 }
 
 /* Checked: the circle fills and pops back, the check draws itself, the title strikes through and dims */
-.row[data-checked] .circle {
-  background: var(--accent);
-  box-shadow: inset 0 0 0 1.5px var(--accent);
+.row[data-checked] .fill {
+  opacity: 1;
+  scale: none;
 }
 
 .row[data-checked] .check {
@@ -160,7 +170,7 @@
 }
 
 .row[data-checked] .title {
-  color: var(--secondary);
+  opacity: 0.5;
 }
 
 .row[data-checked] .strike {
@@ -186,7 +196,7 @@
   transition-delay: 120ms;
 }
 
-.tile[data-phase='back'] .row[data-target] :is(.circle, .check, .title, .strike) {
+.tile[data-phase='back'] .row[data-target] :is(.circle, .fill, .check, .title, .strike) {
   transition: none;
 }
 

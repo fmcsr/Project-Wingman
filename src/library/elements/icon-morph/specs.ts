@@ -117,7 +117,7 @@ export const iconMorphSpecs: UiElementSpec[] = [
     htmlTag: '<button aria-pressed="true">',
     variant: 'Plus ⇄ check · saved',
     summary:
-      'The save button: the plus bends into a check as the episode is saved, and its ring fills with the site’s color, so the button shows it’s done without a message.',
+      'The save button: the plus bends into a check as the episode is saved, and its circle takes on the site’s color, so the button shows it’s done without a message.',
     aliases: ['plus to check', 'save episode button', 'add to library icon'],
     concepts: [
       {
@@ -130,10 +130,11 @@ export const iconMorphSpecs: UiElementSpec[] = [
         kind: 'appearance',
         term: 'Saved state',
         value: {
-          light: '32px circle · ring #5f6470 → fill #0b7a75 · check #fff',
-          dark: '32px circle · ring #9aa0aa → fill #2dd4bf · check #04201e',
+          light: `32px circle · ring #5f6470 → ring #0b7a75 over rgb(11 122 117 / 0.14) · fades in ${MATERIAL_DURATION.medium1}ms`,
+          dark: `32px circle · ring #9aa0aa → ring #2dd4bf over rgb(45 212 191 / 0.2) · fades in ${MATERIAL_DURATION.medium1}ms`,
         },
-        plain: 'An outlined circle while it’s a plus; filled with the accent while it’s a check, so the state reads from across the room.',
+        plain:
+          'An outlined gray circle while it’s a plus; tinted and ringed with the accent while it’s a check, so the state reads at a glance.',
       },
     ],
   },

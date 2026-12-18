@@ -107,6 +107,7 @@ export function TaskCompletion() {
             data-closing={(index > TARGET && gone) || undefined}
           >
             <span className={styles.circle} data-inspect={index === TARGET ? 'task-completion' : undefined}>
+              <span className={styles.fill} />
               <svg className={styles.check} viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M7 12.5l3.2 3.2L17 9" pathLength={1} />
               </svg>

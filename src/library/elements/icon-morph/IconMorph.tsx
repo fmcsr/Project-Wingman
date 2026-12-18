@@ -89,8 +89,8 @@ const EASE = easing(MATERIAL_EASING.standard);
 const DURATION = MATERIAL_DURATION.medium1;
 
 /**
- * Material's values for the stylesheet: the save button's fill changes with the icons, and the menu comes in on the
- * emphasized decelerate curve and leaves on the accelerate one, a little quicker.
+ * Material's values for the stylesheet: the save button's tint fades in with the icon's morph, and the menu comes in
+ * on the emphasized decelerate curve and leaves on the accelerate one, a little quicker.
  */
 const MOTION = {
   '--standard': MATERIAL_EASING.standard,
@@ -312,6 +312,7 @@ export function IconMorph() {
           <span className={styles.show}>Halflight · Ep. 12</span>
         </span>
         <span className={styles.save} data-saved={step.saved || undefined} data-inspect="icon-morph-add">
+          <span className={styles.saved} />
           <MorphIcon morph={PLUS_CHECK} at={step.saved ? 1 : 0} className={styles.strokes} />
           <Finger down={step.touch === 'save'} />
         </span>

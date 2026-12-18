@@ -34,9 +34,9 @@ export const taskCompletionSpecs: UiElementSpec[] = [
       {
         kind: 'behavior',
         term: 'Fill and check',
-        value: `fill 150ms · pops on ${BOUNCY} · check draws on ${SMOOTH}`,
+        value: `fill: opacity 150ms, scale 0.5 → 1 on ${SMOOTH} · the circle pops on ${BOUNCY} · the check draws on ${SMOOTH}`,
         plain:
-          'The circle gives under the finger, fills with the accent and springs back, and the check draws itself from the short stroke to the long one.',
+          'The circle gives under the finger, fills with the accent from the middle out and springs back, and the check draws itself from the short stroke to the long one.',
       },
       {
         kind: 'behavior',
@@ -108,11 +108,8 @@ export const taskCompletionSpecs: UiElementSpec[] = [
       {
         kind: 'appearance',
         term: 'Dimmed',
-        value: {
-          light: 'color: #000 → rgb(60 60 67 / 0.6) · 250ms',
-          dark: 'color: #fff → rgb(235 235 245 / 0.6) · 250ms',
-        },
-        plain: 'The title fades to the note’s gray, stepping back from the tasks still to do.',
+        value: 'opacity: 1 → 0.5 · 250ms',
+        plain: 'The title and its line fade to half strength, stepping back from the tasks still to do.',
       },
     ],
   },
