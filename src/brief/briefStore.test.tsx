@@ -59,11 +59,12 @@ function readStore(store: Store) {
 
 describe('brief store', () => {
   it('starts empty without a saved brief, or with one it cannot read', async () => {
-    expect(readStore(await loadStore()).brief).toEqual({ goal: '', items: [] });
-    expect(readStore(await loadStore('{not json')).brief).toEqual({ goal: '', items: [] });
+    expect(readStore(await loadStore()).brief).toEqual({ goal: '', items: [], motion: 'snappy' });
+    expect(readStore(await loadStore('{not json')).brief).toEqual({ goal: '', items: [], motion: 'snappy' });
     expect(readStore(await loadStore(JSON.stringify({ goal: 'x', items: 'none' }))).brief).toEqual({
       goal: '',
       items: [],
+      motion: 'snappy',
     });
   });
 
@@ -81,7 +82,7 @@ describe('brief store', () => {
     };
     const { brief } = readStore(await loadStore(JSON.stringify(saved)));
 
-    expect(brief).toEqual({ goal: 'A habit tracker', items: [RING] });
+    expect(brief).toEqual({ goal: 'A habit tracker', items: [RING], motion: 'snappy' });
   });
 
   it('leaves out items whose example or element no longer exists', async () => {
@@ -97,13 +98,24 @@ describe('brief store', () => {
     ]);
   });
 
+  it('keeps the motion language it saved, and gives older briefs the default', async () => {
+    const motionOf = async (brief: object) => readStore(await loadStore(JSON.stringify(brief))).brief.motion;
+    expect(await motionOf({ goal: '', items: [], motion: 'calm' })).toBe('calm');
+    expect(await motionOf({ goal: '', items: [] })).toBe('snappy');
+    expect(await motionOf({ goal: '', items: [], motion: 'wild' })).toBe('snappy');
+
+    const store = await loadStore();
+    store.setBriefMotion('playful');
+    expect(saved()).toEqual({ goal: '', items: [], motion: 'playful' });
+  });
+
   it('saves what is added and taken out', async () => {
     const store = await loadStore();
     store.toggleInBrief(RING);
-    expect(saved()).toEqual({ goal: '', items: [RING] });
+    expect(saved()).toEqual({ goal: '', items: [RING], motion: 'snappy' });
 
     store.toggleInBrief(RING);
-    expect(saved()).toEqual({ goal: '', items: [] });
+    expect(saved()).toEqual({ goal: '', items: [], motion: 'snappy' });
   });
 
   it('moves an item past the ones left out, which keep their places', async () => {
@@ -154,7 +166,7 @@ describe('brief store', () => {
     const store = await loadStore(JSON.stringify({ goal: 'A habit tracker', items }));
 
     store.removeMissingFromBrief();
-    expect(saved()).toEqual({ goal: 'A habit tracker', items: [TAB_BAR, FAB] });
+    expect(saved()).toEqual({ goal: 'A habit tracker', items: [TAB_BAR, FAB], motion: 'snappy' });
     expect(readStore(store).brief.items).toEqual([TAB_BAR, FAB]);
   });
 });

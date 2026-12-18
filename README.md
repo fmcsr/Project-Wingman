@@ -114,7 +114,9 @@ deploy, the page first reloads itself once to pick up the new files.
 Any element in the library can go into a brief: choose **Add to brief** in its pinned explanation or in the example's
 element list. The brief page (`/app/brief`) adds what you're building and a note per element, and turns it all into
 Markdown to copy or download: each element's look and behavior with the terms and values to use, followed by acceptance
-criteria. The brief is put together from the element descriptions (no LLM yet) and kept in the browser.
+criteria. A brief with an element about motion also asks how it should move (Calm, Snappy or Playful) and gives every
+element the same motion language: the spring in SwiftUI, Jetpack Compose and CSS terms, durations, the stagger and what
+Reduce Motion changes. The brief is put together from the element descriptions (no LLM yet) and kept in the browser.
 
 Out of scope for now (later phases): a real auth backend (sign-ups open once it exists) and a real LLM integration
 (writing the brief from a plain description).
@@ -160,7 +162,8 @@ has a “Fill in” shortcut). It only works with `npm run dev` and must be remo
 - **Unit tests** sit next to the code (`*.test.ts`): the library registry, every element description (complete, with
   unique ids, and every landing page description in use), the photo credits (each file in a `photos/` folder listed in
   its `CREDITS.md` with its Unsplash link and license), the brief (the saved items it keeps, moves and removes, a
-  change the browser won't save, the Markdown it writes), the saved session (anything that isn't a user signs nobody
+  change the browser won't save, the Markdown it writes with and without a motion language), the motion values (the
+  spring math, and that the CSS spring is the one in the code), the saved session (anything that isn't a user signs nobody
   in), the `next` address after sign-in, the sign-in and sign-up forms' errors (each field described by its error,
   focus on the first wrong one, the form's message in a live region), an example's keyboard use (Tab through its
   pinned balloon and back, its role for screen readers), the error boundary and the reload after a deploy, and
@@ -209,7 +212,10 @@ src/
   workspace/   The signed-in area: the library's tabs, search and grids, and each example's page with its glossary
   search/      The library's search: word matching (text.ts), the engine (engine.ts) and what it reads from the library
   errors/      Error boundaries, the reload after a deploy (loadErrors.ts), and the error and not-found pages
-  brief/       The brief: its store (in localStorage), the Markdown writer, the Add to brief button and the brief page
+  brief/       The brief: its store (in localStorage), the Markdown writer, the Add to brief button (and the check that
+               flies to the header, flyToBrief.ts) and the brief page
+  motion/      Wingman's motion values for code: the spring math (spring.ts), iOS's and Material's own values
+               (tokens.ts) and the brief's motion languages (tones.ts); the CSS ones are in styles/tokens.css
   library/     The library: types, the registry, and one folder per example (mobile/<id>, web/<id>, watch/<id>,
                elements/<id>; elements share their photos in elements/photos/)
   demos/       The landing page's five examples: AcmeSite, OrbitDashboard, WaveApp, MuseApp, StrideApp (+ StatusBar),
@@ -221,7 +227,8 @@ src/
                the watch, and the elements' bento grid (TileGrid.module.css)
   brand/       Logo and the hero's animated line art (with the shooting star)
   styles/      Design tokens (light-dark) and global styles
-  router.tsx   A tiny client-side router: current path, links, redirects, page titles, focus on moving to a page
+  router.tsx   A tiny client-side router: current path, links, redirects, page titles, focus on moving to a page, and
+               the transition between pages (View Transitions)
   theme.ts     Light/dark theme: read, set, subscribe to changes
 e2e/           End-to-end checks (Playwright); unit tests sit next to the code as *.test.ts
 docs/

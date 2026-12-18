@@ -122,8 +122,8 @@
   resize: vertical;
   field-sizing: content;
   transition:
-    border-color 150ms,
-    box-shadow 150ms;
+    border-color var(--duration-fast),
+    box-shadow var(--duration-fast);
 }
 
 .textarea::placeholder {
@@ -138,6 +138,78 @@
   outline: none;
   border-color: var(--color-focus);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 25%, transparent);
+}
+
+/* The motion language: a segmented control whose thumb slides to the choice on Wingman's spring */
+.motionField {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.motionField legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  justify-self: start;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  background: var(--color-fill-secondary);
+}
+
+.segmented::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 3);
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  transform: translateX(calc(var(--index, 0) * 100%));
+  transition: transform var(--spring-duration) var(--spring);
+}
+
+.segment {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 30px;
+  padding: 0 18px;
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-subtle);
+  cursor: pointer;
+  transition: color var(--duration-fast);
+}
+
+.segment:hover,
+.segment:has(:checked) {
+  color: var(--color-text);
+}
+
+.segment:has(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* The radio stays for keyboards and screen readers; the label is what shows */
+.segment input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .hint {
@@ -446,4 +518,16 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 20px;
+}
+
+/* Copied: the check draws itself (pathLength is 1), as it does on Add to brief */
+.draw {
+  stroke-dasharray: 1;
+  animation: draw var(--duration-base) var(--ease-out);
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
 }

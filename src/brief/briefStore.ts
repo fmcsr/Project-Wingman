@@ -1,6 +1,8 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import type { UiElementSpec } from '../catalog';
 import { findExample, isPlatform } from '../library';
+import { DEFAULT_MOTION_TONE, isMotionTone } from '../motion';
+import type { MotionTone } from '../motion';
 import type { LibraryExample, Platform } from '../library';
 
 /** Points at one element of one example. The same element can appear in several examples with different values. */
@@ -14,8 +16,11 @@ export type ElementRef = {
 /** An element in the brief, with the user's own words on what should differ from the example. */
 export type BriefItem = ElementRef & { note: string };
 
-/** The brief being put together: what the user is building, and the elements they picked, in order. */
-export type Brief = { goal: string; items: BriefItem[] };
+/**
+ * The brief being put together: what the user is building, the elements they picked, in order, and the motion
+ * language they want those elements to share.
+ */
+export type Brief = { goal: string; items: BriefItem[]; motion: MotionTone };
 
 /** An item with the example and the description it points at. */
 export type ResolvedItem = { key: string; item: BriefItem; example: LibraryExample; spec: UiElementSpec };
@@ -30,7 +35,7 @@ export const NOTE_MAX_LENGTH = 1000;
 
 /** The brief is kept in this browser under this key; there's no backend yet. */
 const BRIEF_KEY = 'pw-brief';
-const EMPTY: Brief = { goal: '', items: [] };
+const EMPTY: Brief = { goal: '', items: [], motion: DEFAULT_MOTION_TONE };
 const listeners = new Set<() => void>();
 
 function isItem(value: unknown): value is BriefItem {
@@ -49,7 +54,12 @@ function readBrief(): Brief {
     const raw = localStorage.getItem(BRIEF_KEY);
     const parsed = raw ? (JSON.parse(raw) as Partial<Brief>) : null;
     if (!parsed || !Array.isArray(parsed.items)) return EMPTY;
-    return { goal: typeof parsed.goal === 'string' ? parsed.goal : '', items: parsed.items.filter(isItem) };
+    return {
+      goal: typeof parsed.goal === 'string' ? parsed.goal : '',
+      items: parsed.items.filter(isItem),
+      // A brief saved before there was a choice of motion gets the default
+      motion: isMotionTone(parsed.motion) ? parsed.motion : DEFAULT_MOTION_TONE,
+    };
   } catch {
     return EMPTY;
   }
@@ -169,6 +179,10 @@ export function setBriefNote(key: string, note: string) {
 
 export function setBriefGoal(goal: string) {
   setBrief({ ...current, goal });
+}
+
+export function setBriefMotion(motion: MotionTone) {
+  setBrief({ ...current, motion });
 }
 
 export function clearBrief() {

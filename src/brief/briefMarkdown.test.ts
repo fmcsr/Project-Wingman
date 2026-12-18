@@ -134,4 +134,57 @@ describe('briefToMarkdown', () => {
     );
     expect(briefToMarkdown('', [resolved(logo)])).not.toContain('By platform');
   });
+
+  describe('motion', () => {
+    const morph: UiElementSpec = {
+      id: 'icon-morph',
+      name: 'Icon morph',
+      summary: 'One icon turns into another.',
+      aliases: [],
+      concepts: [],
+    };
+    const motionExample: LibraryExample = { ...example, id: 'icon-morph', platform: 'elements', category: 'Motion' };
+    const moving: ResolvedItem = { ...resolved(morph), example: motionExample };
+
+    it('gives a brief with an element about motion one motion language, in each platform\'s terms', () => {
+      const markdown = briefToMarkdown('', [resolved(logo), moving]);
+
+      expect(markdown.indexOf('## Motion')).toBeGreaterThan(-1);
+      expect(markdown.indexOf('## Motion')).toBeLessThan(markdown.indexOf('## Elements'));
+      expect(markdown).toContain('Motion language: **Snappy**.');
+      expect(markdown).toContain(
+        '- **Spring**, for anything that moves or changes size: SwiftUI `.snappy` (duration 0.5 s, bounce 0.15); ' +
+          'Jetpack Compose `spring(dampingRatio = 0.85f, stiffness = 158f)`; CSS `697ms linear(0, ',
+      );
+      expect(markdown).toContain('`cubic-bezier(0.05, 0.7, 0.1, 1)`, in Compose `CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)`');
+      expect(markdown).toContain('- **Stagger**: when a list appears, its items on screen arrive 30 ms apart.');
+      expect(markdown).toContain('- **Reduce Motion**: with the setting on, nothing slides, zooms or bounces.');
+      expect(markdown).toContain('- [ ] Everything that moves uses the Snappy spring and durations above');
+    });
+
+    it('writes the motion language the brief asks for', () => {
+      const calm = briefToMarkdown('', [moving], 'calm');
+      expect(calm).toContain('Motion language: **Calm**.');
+      expect(calm).toContain('SwiftUI `.smooth` (duration 0.5 s, bounce 0)');
+      expect(calm).toContain('Jetpack Compose `spring(dampingRatio = 1f, stiffness = 158f)`');
+
+      const playful = briefToMarkdown('', [moving], 'playful');
+      expect(playful).toContain('SwiftUI `.bouncy` (duration 0.5 s, bounce 0.3)');
+      expect(playful).toContain('Jetpack Compose `spring(dampingRatio = 0.7f, stiffness = 158f)`');
+      expect(playful).toContain('arrive 50 ms apart');
+    });
+
+    it('gives one to an element about motion from another family', () => {
+      const flying: ResolvedItem = { ...moving, example: { ...motionExample, category: 'Commerce', motion: true } };
+
+      expect(briefToMarkdown('', [flying])).toContain('## Motion');
+    });
+
+    it('leaves motion out of a brief without an element about it', () => {
+      const markdown = briefToMarkdown('', [resolved(logo), resolved(navbar)], 'playful');
+
+      expect(markdown).not.toContain('## Motion');
+      expect(markdown).not.toContain('Everything that moves');
+    });
+  });
 });

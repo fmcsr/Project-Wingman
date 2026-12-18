@@ -1,9 +1,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { Ref } from 'react';
+import type { CSSProperties, Ref } from 'react';
 import { flushSync } from 'react-dom';
 import { ButtonLink } from '../landing/ButtonLink';
+import { MOTION_TONE_ORDER, MOTION_TONES } from '../motion';
+import type { MotionTone } from '../motion';
 import { Link, useDocumentTitle } from '../router';
-import { briefToMarkdown } from './briefMarkdown';
+import { briefToMarkdown, hasMotion } from './briefMarkdown';
 import {
   clearBrief,
   GOAL_MAX_LENGTH,
@@ -12,6 +14,7 @@ import {
   removeFromBrief,
   removeMissingFromBrief,
   setBriefGoal,
+  setBriefMotion,
   setBriefNote,
   useBrief,
   useBriefItems,
@@ -26,10 +29,10 @@ import styles from './BriefPage.module.css';
  */
 export function BriefPage() {
   useDocumentTitle('Brief · Project Wingman');
-  const { goal, items: saved } = useBrief();
+  const { goal, items: saved, motion } = useBrief();
   const items = useBriefItems();
   const isSaved = useBriefSaved();
-  const markdown = useMemo(() => briefToMarkdown(goal, items), [goal, items]);
+  const markdown = useMemo(() => briefToMarkdown(goal, items, motion), [goal, items, motion]);
   const emptyTitle = useRef<HTMLHeadingElement>(null);
   const elementsTitle = useRef<HTMLHeadingElement>(null);
   // Saved items whose example or element is no longer in the library are left out of the list and the Markdown
@@ -61,6 +64,7 @@ export function BriefPage() {
         <div className={styles.layout}>
           <div className={styles.editor}>
             <GoalField goal={goal} />
+            {hasMotion(items) && <MotionField motion={motion} />}
             <ItemList items={items} titleRef={elementsTitle} onEmptied={() => emptyTitle.current?.focus()} />
           </div>
           <Preview markdown={markdown} />
@@ -166,6 +170,37 @@ function GoalField({ goal }: { goal: string }) {
         Optional. A sentence or two of context helps the tool make the right calls.
       </p>
     </div>
+  );
+}
+
+/**
+ * The motion language for the brief's elements, shown once it has an element about motion: Calm, Snappy or Playful.
+ * The thumb slides to the choice on Wingman's own spring.
+ */
+function MotionField({ motion }: { motion: MotionTone }) {
+  const id = useId();
+  return (
+    <fieldset className={styles.motionField}>
+      <legend className={styles.label}>How should it move?</legend>
+      <div className={styles.segmented} style={{ '--index': MOTION_TONE_ORDER.indexOf(motion) } as CSSProperties}>
+        {MOTION_TONE_ORDER.map((tone) => (
+          <label key={tone} className={styles.segment}>
+            <input
+              type="radio"
+              name={id}
+              value={tone}
+              checked={motion === tone}
+              onChange={() => setBriefMotion(tone)}
+              aria-describedby={`${id}hint`}
+            />
+            {MOTION_TONES[tone].name}
+          </label>
+        ))}
+      </div>
+      <p id={`${id}hint`} className={styles.hint}>
+        {MOTION_TONES[motion].description} Every element that moves gets the same spring and timing.
+      </p>
+    </fieldset>
   );
 }
 
@@ -382,7 +417,7 @@ function Preview({ markdown }: { markdown: string }) {
             {copy === 'copied' ? (
               <>
                 <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                  <path d="m3.5 8.5 3 3 6-7" />
+                  <path d="m3.5 8.5 3 3 6-7" pathLength={1} className={styles.draw} />
                 </svg>
                 Copied
               </>

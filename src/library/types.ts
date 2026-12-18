@@ -55,6 +55,11 @@ export type LibraryExample = {
   /** Elements only: how much of the grid the element's tile takes. */
   size?: TileSize;
   /**
+   * Elements only: the element is about how something moves, though its family isn't one of those that are (Glass,
+   * Micro-interactions and Motion), like a product flying into the cart. A brief with it asks how things should move.
+   */
+  motion?: boolean;
+  /**
    * The demo. Mobile demos fill a 280 × 600 phone screen, watch demos a 208 × 248 watch screen; web demos fill the
    * browser window's width; elements fill their tile (sizes in README → Adding an element). Its code loads the first
    * time it's shown (`lazyDemo`), so render it with `ExampleDemo`.
