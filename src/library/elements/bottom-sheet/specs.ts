@@ -11,7 +11,16 @@ export const bottomSheetSpecs: UiElementSpec[] = [
     variant: 'Detents · medium, floating',
     summary:
       "A panel that slides up from the bottom of the screen and rests at set heights, here the day's business news over a watchlist. Drag it up to read more, down to see what's behind it.",
-    aliases: ['drawer', 'half sheet', 'slide-up panel', 'pull-up card', 'modal sheet'],
+    aliases: [
+      'drawer',
+      'half sheet',
+      'slide-up panel',
+      'pull-up card',
+      'modal sheet',
+      'bottom drawer',
+      'popup from the bottom',
+      'swipe-up panel',
+    ],
     concepts: [
       {
         kind: 'behavior',
@@ -40,6 +49,19 @@ export const bottomSheetSpecs: UiElementSpec[] = [
         plain:
           "Pulled all the way up, it meets the screen's edges, and the app behind it dims and shrinks back into a card, so you can tell you're a layer deeper.",
       },
+    ],
+    platforms: {
+      ios: {
+        name: 'Sheet',
+        api: 'SwiftUI .sheet(isPresented:) with .presentationDetents · UIKit UISheetPresentationController',
+      },
+      android: { name: 'Bottom sheet', api: 'Jetpack Compose Material 3 BottomSheetScaffold, or ModalBottomSheet' },
+      web: { name: 'Drawer', api: 'shadcn/ui Drawer with snapPoints' },
+    },
+    useInstead: [
+      { element: 'action-sheet', when: 'When people only pick one of a few actions, like Delete or Cancel.' },
+      { element: 'modal', when: 'On a large screen, for a short task in a window in the middle.' },
+      { element: 'drawer', when: 'On a wide screen, for one item’s details in a tall panel from the side.' },
     ],
   },
   {

@@ -11,7 +11,16 @@ export const dynamicIslandSpecs: UiElementSpec[] = [
     variant: 'Live Activity · ride on its way',
     summary:
       'The black shape around the front camera that apps borrow for live updates. A ride waits in it as a small pill, and it grows to show more when something changes or you touch and hold it.',
-    aliases: ['the pill at the top', 'the notch', 'the black bar around the camera', 'live activity'],
+    aliases: [
+      'the pill at the top',
+      'the notch',
+      'the black bar around the camera',
+      'live activity',
+      'iPhone island',
+      'camera cutout',
+      'live update',
+      'status bar pill',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -40,6 +49,27 @@ export const dynamicIslandSpecs: UiElementSpec[] = [
         value: 'border-radius: 44px (55 − 11)',
         plain:
           "Open, its corners are the screen's own corners less the 11pt gap around it, so the two curves run side by side.",
+      },
+    ],
+    platforms: {
+      ios: {
+        name: 'Live Activity in the Dynamic Island',
+        api: 'ActivityKit, with WidgetKit ActivityConfiguration and DynamicIsland',
+      },
+      android: {
+        name: 'Live Update, shown as a status bar chip',
+        api: 'Notification.ProgressStyle with setRequestPromotedOngoing(true) (Android 16)',
+      },
+    },
+    useInstead: [
+      { element: 'mini-player', when: 'To keep what’s playing in reach inside the app, docked above the tab bar.' },
+      {
+        element: 'notification-stack',
+        when: 'For news that arrives once, like a new message, rather than something that unfolds over minutes.',
+      },
+      {
+        element: 'toast-stack',
+        when: 'For a quick confirmation inside the app, like “Saved”, that goes after a moment.',
       },
     ],
   },
