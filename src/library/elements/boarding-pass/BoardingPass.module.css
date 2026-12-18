@@ -1,0 +1,466 @@
+/*
+ * A pass in a Wallet-style app on an iPhone screen: the grouped gray page of iOS (black in dark mode), round glass
+ * buttons along the top, and the pass under them. The pass is the airline's own design and looks the same in both
+ * themes: Juniper Air's deep juniper green with cream type and sage labels, in the layout of a Wallet boarding pass.
+ * It's laid out at 300px wide and scaled to the screen, as a pass is a fixed design. The screen fills a picture shaped
+ * like a phone; a squarer or wider picture shows the top of a narrow phone instead, cut off by the picture's edge.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --page: light-dark(#f2f2f7, #000);
+  --band: light-dark(#c7c7cc, #48484a);
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+  /* The airline's colors, the same in both themes */
+  --pass: #2f4a43;
+  --pass-ink: #f6f1e7;
+  --pass-label: #a9c5b8;
+  --berry: #a9c9e8;
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: boarding-pass-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The screen; 100cqw and 100cqh inside are its own, so the pass can be scaled to fit it */
+.screen {
+  /* The screen's size against a 402pt-wide iPhone (tan(atan2(a, b)) is a ÷ b as a number) */
+  --s: tan(atan2(100cqw, 402px));
+  --bar: calc(54px * var(--s));
+  --pass-top: calc(var(--bar) + 52px);
+  /* The pass's scale: as wide as the screen allows with 12px on each side, and short enough to fit under the bar */
+  --k: min(tan(atan2(100cqw - 24px, 300px)), tan(atan2(100cqh - var(--pass-top) - 12px, 396px)));
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: boarding-pass-screen / size;
+  background: var(--page);
+}
+
+/* A squarer picture: the top of a narrow phone, 14px below the picture's edge, its bottom cut off */
+@container boarding-pass-tile (aspect-ratio > 0.62) {
+  .screen {
+    top: 14px;
+    width: min(360px, 100cqw - 48px, (100cqh - 14px) * 0.66);
+    margin-inline: auto;
+    border-radius: 44px 44px 0 0;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+
+  .homeIndicator {
+    display: none;
+  }
+}
+
+/* Status bar and Dynamic Island, drawn at an iPhone's 402pt width and scaled to the screen */
+.statusBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 402px;
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+}
+
+/* The time and the icons, each centered in the 132pt nearest its edge, level with the island's middle */
+.clock,
+.indicators {
+  position: absolute;
+  width: 132px;
+}
+
+.clock {
+  top: 19px;
+  left: 0;
+  line-height: 21px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicators {
+  top: 23.5px;
+  right: 0;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 138px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+/* Back on the left; Share and the pass's details in one capsule on the right */
+.topBar {
+  position: absolute;
+  top: calc(var(--bar) + 4px);
+  right: 12px;
+  left: 12px;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Liquid Glass: a translucent fill that blurs what's under it, a hairline edge and a light catch along the top */
+.glass {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 36px;
+  padding: 0 8.5px;
+  border-radius: 18px;
+  background: light-dark(rgb(255 255 255 / 0.72), rgb(44 44 46 / 0.72));
+  backdrop-filter: blur(16px) saturate(180%);
+  box-shadow:
+    0 4px 14px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.35)),
+    inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.12)),
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.08));
+}
+
+.glass svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glass svg[data-icon='info'] {
+  stroke-width: 2.6;
+}
+
+/* The pass at its own 300px width, scaled to the screen from its top edge, with a soft shadow under it */
+.passPlace {
+  position: absolute;
+  top: var(--pass-top);
+  left: 50%;
+  width: 300px;
+  translate: -50% 0;
+  scale: var(--k);
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 3px 10px rgb(0 0 0 / 0.14));
+  transition: opacity 300ms ease;
+}
+
+.tile[data-phase='dip'] .passPlace {
+  opacity: 0;
+  transition-duration: 180ms;
+}
+
+/*
+ * The pass: rounded, with a notch cut out of each side under the airports, where a paper boarding pass would be torn.
+ * Each half of the mask has one notch, so together they leave the rest whole.
+ */
+.pass {
+  --notch: 141px;
+
+  padding: 14px 16px 12px;
+  border-radius: 14px;
+  color: var(--pass-ink);
+  background: var(--pass);
+  mask:
+    radial-gradient(circle at 0 var(--notch), transparent 7.5px, #000 8px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% var(--notch), transparent 7.5px, #000 8px) right / 51% 100% no-repeat;
+}
+
+/* A field: a small uppercase label in the pass's label color over its value */
+.field {
+  display: grid;
+  gap: 1px;
+  white-space: nowrap;
+}
+
+.fieldLabel {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 13px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--pass-label);
+}
+
+.fieldValue {
+  font-size: 17px;
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Header: the airline's logo and name, then the fields that matter most at the airport, seat and gate */
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  height: 40px;
+}
+
+.airline {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  margin-right: auto;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.logo {
+  width: 26px;
+  height: 26px;
+  fill: var(--berry);
+}
+
+.seat .fieldValue,
+.gate .fieldValue {
+  font-size: 21px;
+  line-height: 25px;
+}
+
+.gate {
+  justify-items: end;
+}
+
+/*
+ * The gate's two values in one place: the old one leaves upward as the new one comes in from below. While the change
+ * is new, it's marked in amber on a soft amber ground, which fades once it's been seen.
+ */
+.gateValues {
+  display: grid;
+  justify-items: end;
+  margin: 0 -5px;
+  padding: 0 5px;
+  border-radius: 6px;
+  transition:
+    background-color 1400ms ease,
+    color 1400ms ease;
+}
+
+.gateValues > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 380ms ease 260ms,
+    translate 460ms var(--ios) 260ms;
+}
+
+.gateValues [data-gate='new'],
+.tile:is([data-phase='changed'], [data-phase='noted'], [data-phase='settled']) [data-gate='old'] {
+  opacity: 0;
+  translate: 0 -8px;
+}
+
+.gateValues [data-gate='new'] {
+  translate: 0 8px;
+}
+
+.tile:is([data-phase='changed'], [data-phase='noted'], [data-phase='settled']) [data-gate='new'] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.tile[data-phase='changed'] .gateValues {
+  color: #ffd27a;
+  background: rgb(255 210 122 / 0.2);
+  transition-delay: 260ms;
+  transition-duration: 300ms;
+}
+
+/* While the pass is out of sight between loops, the old gate snaps back, so it never looks like a second change */
+.tile[data-phase='dip'] .gateValues > * {
+  transition:
+    opacity 0s 200ms,
+    translate 0s 200ms;
+}
+
+/* Primary fields: the two airports' codes, large, with their cities over them and a plane between */
+.route {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 60px;
+  margin-top: 14px;
+}
+
+.airport {
+  display: grid;
+}
+
+.airport[data-side='arrival'] {
+  justify-items: end;
+}
+
+.code {
+  font-size: 42px;
+  font-weight: 300;
+  line-height: 46px;
+  letter-spacing: -0.01em;
+}
+
+.plane {
+  width: 26px;
+  height: 26px;
+  margin-bottom: 10px;
+  fill: var(--pass-ink);
+}
+
+/* Secondary and auxiliary fields, under the notches: two rows, each spread across the pass */
+.details {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.row .fieldValue {
+  font-size: 15px;
+  line-height: 20px;
+}
+
+/* The 2D barcode on a white square, as scanners need, with the booking code under it */
+.barcode {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  margin-top: 18px;
+}
+
+.code2d {
+  padding: 8px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.code2d svg {
+  display: block;
+  width: 96px;
+  height: 96px;
+  fill: #000;
+}
+
+.booking {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: 0.12em;
+  color: var(--pass-label);
+}
+
+/*
+ * The notification: a banner in the system's frosted material that slides down from the top of the screen, with the
+ * airline's icon, its name, when, and the change message. It stays a few seconds, then slides back up.
+ */
+.banner {
+  position: absolute;
+  top: calc(var(--bar) + 2px);
+  right: 8px;
+  left: 8px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px 10px 10px;
+  border-radius: 22px;
+  background: light-dark(rgb(246 246 246 / 0.84), rgb(40 40 42 / 0.84));
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.16);
+  visibility: hidden;
+  translate: 0 calc(-100% - var(--bar) - 12px);
+  transition:
+    translate 340ms cubic-bezier(0.4, 0, 1, 1),
+    visibility 0s linear 340ms;
+}
+
+.tile:is([data-phase='changed'], [data-phase='noted']) .banner {
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    translate 560ms var(--ios),
+    visibility 0s;
+}
+
+.bannerIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--pass);
+}
+
+.bannerMark {
+  width: 22px;
+  height: 22px;
+  fill: var(--berry);
+}
+
+.bannerText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.bannerTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bannerTitle {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bannerTime {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--secondary);
+}
+
+.bannerBody {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.homeIndicator {
+  position: absolute;
+  bottom: calc(8px * var(--s));
+  left: 50%;
+  width: calc(134px * var(--s));
+  height: calc(5px * var(--s));
+  border-radius: 3px;
+  background: var(--label);
+  translate: -50% 0;
+}
+
+/* Reduced motion: the gate has just changed, the notification in view (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
