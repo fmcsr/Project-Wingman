@@ -11,7 +11,15 @@ export const liveCursorsSpecs: UiElementSpec[] = [
     variant: 'Whiteboard · three people',
     summary:
       'Everyone in the file at once: each person’s pointer moves on your screen as they move it, with their name beside it. You see who’s looking at what, as if you were at the same table.',
-    aliases: ['multiplayer cursors', 'presence', 'other people’s mouse pointers', 'real-time collaboration'],
+    aliases: [
+      'multiplayer cursors',
+      'presence',
+      'other people’s mouse pointers',
+      'real-time collaboration',
+      'Figma cursors',
+      'shared cursors',
+      'collaborative cursors',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -32,6 +40,19 @@ export const liveCursorsSpecs: UiElementSpec[] = [
         term: 'Live updates',
         plain:
           'What others do shows up as they do it: a note being dragged moves on your screen too, before they let go.',
+      },
+    ],
+    platforms: {
+      web: { name: 'Live cursors', api: 'Custom component; no built-in one (positions shared over a WebSocket)' },
+    },
+    useInstead: [
+      {
+        element: 'read-receipts',
+        when: 'In a chat, to show who has seen a message, rather than where everyone is right now.',
+      },
+      {
+        element: 'floating-reactions',
+        when: 'To let a crowd react to a live video or talk, with emoji that float up and fade.',
       },
     ],
   },

@@ -11,7 +11,16 @@ export const dragAndDropSpecs: UiElementSpec[] = [
     variant: 'Kanban card · Backlog → In progress',
     summary:
       'Moving something by picking it up and putting it down elsewhere. On a board, dragging a card to another column changes its status, and the cards around it make room.',
-    aliases: ['drag', 'move a card', 'reorder', 'kanban board'],
+    aliases: [
+      'drag',
+      'move a card',
+      'reorder',
+      'kanban board',
+      'drag to reorder',
+      'sortable list',
+      'Trello board',
+      'pick up and move',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -37,6 +46,27 @@ export const dragAndDropSpecs: UiElementSpec[] = [
         term: 'Settle on drop',
         value: 'cubic-bezier(0.34, 1.5, 0.64, 1) · 420ms',
         plain: 'Let go and the card springs into place with a tiny overshoot, and both column counts update.',
+      },
+    ],
+    platforms: {
+      ios: {
+        name: 'Drag and drop',
+        api: 'SwiftUI .draggable and .dropDestination · UIKit UIDragInteraction and UIDropInteraction',
+      },
+      android: {
+        name: 'Drag and drop',
+        api: 'Jetpack Compose Modifier.dragAndDropSource and Modifier.dragAndDropTarget',
+      },
+      web: { name: 'Drag and drop', api: 'HTML draggable attribute with the dragstart, dragover and drop events' },
+    },
+    useInstead: [
+      {
+        element: 'file-dropzone',
+        when: 'To take files dragged in from the computer, rather than move things around the page.',
+      },
+      {
+        element: 'context-menu',
+        when: 'As a second way to move an item without dragging: a Move to command, which works from the keyboard too.',
       },
     ],
   },

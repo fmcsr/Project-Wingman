@@ -12,7 +12,16 @@ export const commandPaletteSpecs: UiElementSpec[] = [
     variant: '⌘K · over an issue list',
     summary:
       'A search box that opens over the whole app with a shortcut (⌘K) and runs any command by name: type a few letters, pick a result, press Enter. No menus, no mouse.',
-    aliases: ['⌘K menu', 'command menu', 'quick actions', 'the search-everything box', 'spotlight for the app'],
+    aliases: [
+      '⌘K menu',
+      'command menu',
+      'quick actions',
+      'the search-everything box',
+      'spotlight for the app',
+      'Ctrl+K menu',
+      'command bar',
+      'quick switcher',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -38,6 +47,21 @@ export const commandPaletteSpecs: UiElementSpec[] = [
         term: 'Context chip',
         value: 'WEB-218',
         plain: 'Opened on an issue, it names that issue above the input: commands like Assign act on it.',
+      },
+    ],
+    platforms: {
+      web: { name: 'Command menu', api: 'shadcn/ui Command in a CommandDialog (cmdk)' },
+    },
+    useInstead: [
+      { element: 'combobox', when: 'To pick a value for one field from a long list, like a time zone.' },
+      {
+        element: 'search-bar',
+        when: 'To search the content itself, like messages or products, with the results on a page.',
+      },
+      { element: 'context-menu', when: 'For the actions on one item, right where it is, with a right-click.' },
+      {
+        element: 'collapsible-sidebar',
+        when: 'For an app’s main places, always in view for people who don’t know the shortcut.',
       },
     ],
   },
