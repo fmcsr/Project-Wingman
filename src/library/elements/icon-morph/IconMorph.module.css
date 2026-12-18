@@ -1,0 +1,345 @@
+/*
+ * A podcast site on a phone, in the idiom of the streaming sites: a white page (near-black in dark mode), a header
+ * with the wordmark and a menu button, square covers, and a mini player pinned to the bottom on a gray card. Teal is
+ * the site's one accent: its mark, the saved state and the progress line.
+ */
+.tile {
+  --bg: light-dark(#fff, #0f1012);
+  --ink: light-dark(#16181d, #f2f3f5);
+  --muted: light-dark(#5f6470, #9aa0aa);
+  --line: light-dark(#e8e9ec, #26282d);
+  --raised: light-dark(#f2f3f5, #1c1e22);
+  --accent: light-dark(#0b7a75, #2dd4bf);
+  --on-accent: light-dark(#fff, #04201e);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 4px 0 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.logo {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The menu button: a 40px round target around a 24px icon */
+.iconButton {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+/* Line icons, 2px with round ends, so the strokes stay soft while they bend */
+.strokes {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The filled play and pause shapes, their corners rounded by a stroke of the same color */
+.shape {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.page {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 14px 0;
+}
+
+.heading {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 17px;
+  color: var(--muted);
+}
+
+/* The covers run on past the edge, as a row you could scroll */
+.covers {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.cover {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+/*
+ * The menu: it drops in under the header over the page, above the mini player's place, on Material's emphasized
+ * decelerate curve, and leaves on the accelerate one
+ */
+.menu {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0;
+  background: var(--bg);
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -8px;
+  transition:
+    opacity var(--exit-ms) var(--exit),
+    translate var(--exit-ms) var(--exit),
+    visibility 0s linear var(--exit-ms);
+}
+
+.tile[data-menu] .menu {
+  opacity: 1;
+  visibility: visible;
+  translate: none;
+  transition:
+    opacity var(--enter-ms) var(--enter),
+    translate var(--enter-ms) var(--enter),
+    visibility 0s;
+}
+
+/* Three 30px rows, so the list ends above the mini player even in the shortest tile */
+.menuItem {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* The mini player: a gray card pinned 8px from the bottom, with the progress line along its foot */
+.player {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 60px;
+  padding: 0 8px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--raised);
+}
+
+.art {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.episode {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.title,
+.show {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.show {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+/* Save: a plus in a ring; saved, a check in a filled circle of the accent, the fill changing with the icon */
+.save {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--muted);
+  transition:
+    background-color var(--standard-ms) var(--standard),
+    box-shadow var(--standard-ms) var(--standard),
+    color var(--standard-ms) var(--standard);
+}
+
+.save .strokes {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.25;
+}
+
+.save[data-saved] {
+  color: var(--on-accent);
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+/* Play and pause: the shape in the page's color on a round button of ink */
+.play {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--bg);
+  background: var(--ink);
+}
+
+/* How far into the episode: it creeps along while it plays and holds while it's paused */
+.progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0.34);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .progress {
+    animation: icon-morph-elapse 90s linear infinite paused;
+  }
+
+  .tile[data-playing]:not([data-paused]) .progress {
+    animation-play-state: running;
+  }
+
+  .tile[data-final] .progress {
+    animation: none;
+  }
+}
+
+@keyframes icon-morph-elapse {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* A fingertip: a gray touch with a light rim, while it touches */
+.finger {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 250ms ease;
+}
+
+.finger[data-down] {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms ease;
+}
+
+/* In the narrowest tiles the episode's art steps aside, so its title still has room */
+@container (max-width: 259px) {
+  .art {
+    display: none;
+  }
+}
+
+/* With room, the covers and the art grow a little */
+@container (min-width: 320px) {
+  .cover {
+    width: 56px;
+    height: 56px;
+  }
+
+  .player {
+    gap: 10px;
+  }
+
+  .art {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Reduced motion: the episode rests playing and saved (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
