@@ -1,0 +1,508 @@
+/*
+ * A discussion in the idiom of Reddit's threads, on its white page (near-black in dark mode): 24px avatars, 12px
+ * names and ages over 14px text, and gray actions under every comment. Replies are indented 26px under the comment
+ * they answer; a 1px thread line runs down from its avatar and curves into each reply's. The one accent, a clear
+ * blue, marks an upvote and the post author's OP tag.
+ */
+.tile {
+  --page: light-dark(#ffffff, #0e1113);
+  --text: light-dark(#0f1a1c, #f2f4f5);
+  --text-2: light-dark(#2a3c42, #d2dadd);
+  --muted: light-dark(#5c6c74, #8ba2ad);
+  --line: light-dark(#d9e0e3, #2f393e);
+  --line-hover: light-dark(#6f8189, #8a9ea6);
+  --hover: light-dark(#e8edef, #1d2529);
+  --press: light-dark(#d9e1e4, #283237);
+  --accent: light-dark(#2f6ce5, #6d9eff);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* How far in a reply sits from its comment, where a comment's thread line runs, and the curve into a reply */
+  --indent: 26px;
+  --line-x: 11.5px;
+  --elbow: 12px;
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--text);
+  background: var(--page);
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  padding: 12px 12px 0 10px;
+}
+
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The post the discussion is under: its community and age, then its title */
+.post {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.community {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: light-dark(#dcefe2, #1f3a2a);
+}
+
+.community svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: light-dark(#2a7a4b, #7fd3a0);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+/* A comment: its own part (byline, text, actions), then its branch of replies */
+.comment {
+  position: relative;
+}
+
+/* A reply: 6px under the comment before it, its avatar joined to the line by the elbow */
+.reply {
+  padding-top: 6px;
+}
+
+.own {
+  position: relative;
+}
+
+.byline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.avatar {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.author {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+/* The post's author, wherever they reply */
+.op {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+.age {
+  color: var(--muted);
+}
+
+.text {
+  margin: 2px 0 0 32px;
+  font-size: 14px;
+  line-height: 20px;
+  text-wrap: pretty;
+  color: var(--text-2);
+}
+
+/* The actions: votes and the score, Reply, Share and more, in gray, each with a round hover fill */
+.actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  margin-left: 24px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.vote {
+  display: flex;
+  align-items: center;
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  transition: background-color 120ms;
+}
+
+.score {
+  display: inline-block;
+  min-width: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.score[data-roll='up'] {
+  animation: roll-up 240ms var(--ease);
+}
+
+.score[data-roll='down'] {
+  animation: roll-down 240ms var(--ease);
+}
+
+@keyframes roll-up {
+  from {
+    opacity: 0;
+    translate: 0 70%;
+  }
+}
+
+@keyframes roll-down {
+  from {
+    opacity: 0;
+    translate: 0 -70%;
+  }
+}
+
+/* Under the pointer the arrow gets its fill, a shade darker while pressed */
+.tile[data-at='vote'] .arrow[data-spot='vote'] {
+  background: var(--hover);
+}
+
+.vote[data-press] .arrow[data-spot='vote'] {
+  background: var(--press);
+}
+
+/* Upvoted: the arrow fills with the accent and the score takes it too */
+.vote[data-voted] {
+  color: var(--accent);
+}
+
+.vote[data-voted] .arrow[data-spot='vote'] .icon {
+  fill: currentColor;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+}
+
+.dots {
+  padding: 0 6px;
+}
+
+.dots .icon {
+  stroke-width: 2.4;
+}
+
+/* Share shows once there's room for it beside Reply */
+.share {
+  display: none;
+}
+
+/*
+ * The thread line: from under a comment's avatar down to its last reply, 1px, curving into each reply's avatar. It's
+ * made of the comment's stem, an elbow in every reply and, past every reply but the last, a rail going on down to the
+ * next one. Under the pointer the whole line darkens.
+ */
+.stem,
+.rail,
+.elbow {
+  position: absolute;
+  transition:
+    background-color 150ms,
+    border-color 150ms;
+}
+
+.stem {
+  top: 28px;
+  bottom: 0;
+  left: var(--line-x);
+  width: 1px;
+  background: var(--line);
+}
+
+.rail {
+  top: 0;
+  bottom: 0;
+  left: calc(var(--line-x) - var(--indent));
+  width: 1px;
+  background: var(--line);
+}
+
+.elbow {
+  top: 0;
+  left: calc(var(--line-x) - var(--indent));
+  width: var(--elbow);
+  height: 18px;
+  border-bottom: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  border-bottom-left-radius: var(--elbow);
+}
+
+.stem[data-hover],
+.rail[data-hover] {
+  background: var(--line-hover);
+}
+
+.elbow[data-hover] {
+  border-color: var(--line-hover);
+}
+
+/* The fold button: a small circled minus on the line, beside the actions; it goes while the branch is folded */
+.toggle {
+  position: absolute;
+  top: 8px;
+  left: calc(var(--line-x) + 0.5px - 8px - 24px);
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--line-hover);
+  border-radius: 50%;
+  color: var(--muted);
+  background: var(--page);
+  transition:
+    opacity 150ms,
+    border-color 150ms,
+    color 150ms,
+    visibility 0s;
+}
+
+.toggle .icon {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2;
+}
+
+.toggle[data-hover] {
+  border-color: var(--text);
+  color: var(--text);
+}
+
+.toggle[data-hidden] {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 150ms,
+    visibility 0s linear 150ms;
+}
+
+/*
+ * A branch folds by shrinking to nothing (its rows from 1fr to 0fr), and the row that stands in for it opens the same
+ * way, so the comments below move up and down smoothly.
+ */
+.fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 280ms var(--ease);
+}
+
+.fold[data-closed] {
+  grid-template-rows: 0fr;
+}
+
+.replies {
+  min-height: 0;
+  overflow: hidden;
+  padding-left: var(--indent);
+}
+
+.fold[data-closed] > .replies {
+  visibility: hidden;
+  transition: visibility 0s linear 280ms;
+}
+
+/* The folded branch: a circled plus at the end of the elbow and how many replies it holds */
+.more {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.plus {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 2px;
+  border: 1px solid var(--line-hover);
+  border-radius: 50%;
+  color: var(--muted);
+  background: var(--page);
+}
+
+.plus .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.8;
+}
+
+.more[data-hover] {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.more[data-hover] .plus {
+  border-color: var(--text);
+  color: var(--text);
+}
+
+/*
+ * The pointer: an arrow while it rests, a pointing hand on the line, the folded row and the vote. It moves the way a
+ * hand moves a mouse: slow out, quick through the middle, gentle landing. It dips when it clicks.
+ */
+.pointer {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  translate: var(--px, 80%) var(--py, 40%);
+}
+
+.page[data-ready] .pointer {
+  transition: translate 520ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.cursor,
+.hand {
+  position: absolute;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  stroke-linejoin: round;
+  transition:
+    opacity 100ms,
+    scale 120ms var(--ease);
+}
+
+.cursor {
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 20px;
+  fill: #1d1d1f;
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.hand {
+  top: -2px;
+  left: -10px;
+  width: 24px;
+  height: 24px;
+  fill: #fff;
+  stroke: #1d1d1f;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-origin: 10px 2px;
+}
+
+.hand path + path {
+  fill: none;
+}
+
+.tile:not([data-at='rest']) .cursor {
+  opacity: 0;
+}
+
+.tile:not([data-at='rest']) .hand {
+  opacity: 1;
+}
+
+.tile[data-press] .hand {
+  scale: 0.9;
+}
+
+/* On the narrowest tiles replies step in less and their actions tighten, so two levels down still fit */
+@container (width < 260px) {
+  .page {
+    --indent: 22px;
+    --elbow: 8px;
+  }
+
+  .arrow {
+    width: 26px;
+    height: 26px;
+  }
+
+  .action {
+    padding: 0 6px;
+  }
+
+  .reply .dots {
+    display: none;
+  }
+}
+
+@container (width >= 300px) {
+  .share {
+    display: flex;
+  }
+}
+
+/* Reduced motion: the branch stays folded (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
