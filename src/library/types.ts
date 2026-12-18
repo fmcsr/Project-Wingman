@@ -4,8 +4,8 @@ import type { LazyDemo } from './lazyDemo';
 export type Platform = 'mobile' | 'web' | 'watch' | 'elements';
 
 /**
- * The library's filter chips. Elements use their own families: Commerce, Data, Feedback, Forms, iOS, Media,
- * Micro-interactions, Navigation, Overlays, Productivity, Social and Travel.
+ * The library's filter chips. Elements use their own families: Commerce, Data, Feedback, Forms, Glass, iOS, Media,
+ * Micro-interactions, Motion, Navigation, Overlays, Productivity, Social and Travel.
  */
 export type Category =
   | 'AI'
@@ -20,11 +20,13 @@ export type Category =
   | 'Finance'
   | 'Food'
   | 'Forms'
+  | 'Glass'
   | 'Health'
   | 'iOS'
   | 'Marketing'
   | 'Media'
   | 'Micro-interactions'
+  | 'Motion'
   | 'Navigation'
   | 'Overlays'
   | 'Productivity'

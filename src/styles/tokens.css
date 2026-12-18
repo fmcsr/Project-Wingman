@@ -65,7 +65,17 @@
   --shadow-lg: 0 1px 2px light-dark(rgb(0 0 0 / 0.04), transparent);
   --shadow-pop: 0 24px 48px -16px light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.6));
 
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Motion, for Wingman's own interface: quick and quiet. The examples move like the products they follow, with the
+     values in src/motion/ */
+  --duration-fast: 150ms; /* color, opacity, a small state change */
+  --duration-base: 250ms; /* something small moving or changing size */
+  --duration-slow: 400ms; /* a card growing into its page, a chip flying to the brief */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); /* arriving and settling */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1); /* leaving */
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1); /* going from one place to another */
+  /* Landing with a small overshoot, like a count stepping up: WINGMAN_SPRING in src/motion/tokens.ts */
+  --spring: linear(0, 0.0303, 0.1044, 0.2021, 0.3093, 0.4165, 0.5177, 0.6094, 0.6898, 0.7585, 0.8158, 0.8628, 0.9004, 0.9299, 0.9527, 0.9699, 0.9825, 0.9916, 0.9978, 1.0019, 1.0044, 1.0057, 1.0062, 1.0062, 1.0059, 1.0053, 1.0047, 1.004, 1.0033, 1.0027, 1.0022, 1.0017, 1.0013, 1);
+  --spring-duration: 558ms;
 }
 
 :root[data-theme='light'] {

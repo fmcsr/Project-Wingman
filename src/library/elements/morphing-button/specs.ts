@@ -16,10 +16,7 @@ export const morphingButtonSpecs: UiElementSpec[] = [
       'morph transition',
       'button to panel',
       'expanding button',
-      'container transform',
-      'shared element transition',
       'button that turns into a card',
-      'liquid glass morph',
     ],
     concepts: [
       {

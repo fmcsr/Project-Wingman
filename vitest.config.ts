@@ -8,6 +8,8 @@ export default mergeConfig(
     test: {
       include: ['src/**/*.test.{ts,tsx}'],
       environment: 'node',
+      // Vitest reads CSS as empty text; the motion test checks Wingman's spring in the design tokens
+      css: { include: [/src\/styles\/tokens\.css/] },
     },
   }),
 );
