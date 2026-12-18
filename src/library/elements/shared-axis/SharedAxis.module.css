@@ -1,0 +1,545 @@
+/*
+ * A shop's checkout on an Android phone in Material 3, in the light and dark schemes of one amber seed color: a warm
+ * white or deep brown surface, outlined choices, a filled Next button. The screen fills a picture shaped like a
+ * phone; a squarer or wider picture shows a phone up to 360px wide instead, cropped at the bottom, with its black
+ * border and band.
+ *
+ * The move: the three steps lie one over the other, the ones already done 30px to the left and the ones to come 30px
+ * to the right, all faded out. The step that leaves slides away from the one that arrives while it fades out over the
+ * first 35% of the transition's eased progress; the one that arrives slides into place and fades in over the rest.
+ * Only translate and opacity change. The duration, the easing and the two fades (as linear() easings) come from
+ * SharedAxis.
+ */
+.tile {
+  --surface: light-dark(#fff8f5, #19120c);
+  --surface-container-high: light-dark(#f4e6dd, #31281f);
+  --surface-container-highest: light-dark(#eee0d7, #3c332a);
+  --on-surface: light-dark(#221a13, #f0dfd5);
+  --on-surface-variant: light-dark(#52443a, #d7c3b5);
+  --outline: light-dark(#857467, #9f8d81);
+  --outline-variant: light-dark(#d7c3b5, #52443a);
+  --primary: light-dark(#8b5000, #ffb874);
+  --on-primary: light-dark(#fff, #4a2800);
+  --primary-container: light-dark(#ffdcbf, #6a3c00);
+  --secondary-container: light-dark(#fbddc8, #5b4130);
+  --on-secondary-container: light-dark(#2c160a, #fbddc8);
+  --band: light-dark(#c7c7cc, #48484a);
+  /* Material's slide distance for the shared axis */
+  --slide: 30px;
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: shared-axis-tile / size;
+  font-family: var(--font-sans);
+  color: var(--on-surface);
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: shared-axis-screen / size;
+  background: var(--surface);
+}
+
+@container shared-axis-tile (aspect-ratio > 0.75) {
+  .screen {
+    top: 14px;
+    width: min(360px, 100cqw - 48px);
+    margin-inline: auto;
+    border-radius: 36px 36px 0 0;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+}
+
+.app {
+  --status: 34px;
+  --buttons: 72px;
+
+  position: absolute;
+  inset: 0;
+}
+
+.icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.filled {
+  fill: currentColor;
+  stroke: none;
+}
+
+.statusBar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--status);
+  padding: 0 20px;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.camera {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #000;
+  translate: -50% 0;
+}
+
+.indicators {
+  display: flex;
+  gap: 3px;
+}
+
+.indicators .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* The top app bar: close and the title */
+.appBar {
+  position: absolute;
+  top: var(--status);
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 56px;
+  padding: 0 16px;
+}
+
+.appTitle {
+  font-size: 20px;
+  line-height: 28px;
+}
+
+/* The progress: three 4px segments, 4px apart; filled ones in the primary color */
+.progress {
+  position: absolute;
+  top: calc(var(--status) + 56px);
+  right: 16px;
+  left: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.segment {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--primary-container);
+}
+
+/* A segment fills from its start and empties back to it, on the steps' own duration and easing */
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  transform-origin: 0 0;
+  scale: 0 1;
+  transition: scale var(--duration) var(--emphasized);
+}
+
+.fill[data-filled] {
+  scale: 1;
+}
+
+/* The steps' place, between the progress and the buttons; what slides past its sides is cut off there */
+.steps {
+  position: absolute;
+  top: calc(var(--status) + 72px);
+  right: 0;
+  bottom: var(--buttons);
+  left: 0;
+  overflow: hidden;
+}
+
+/*
+ * A step. To the side and faded out unless it's the current one. Leaving, it slides on the emphasized easing and
+ * fades out on the fade-out easing, gone at 35% of the eased progress; arriving, it slides into place and fades in on
+ * the fade-in easing. Both slide over the whole duration.
+ */
+.step {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration) var(--fade-out),
+    translate var(--duration) var(--emphasized),
+    visibility 0s linear var(--duration);
+}
+
+.step[data-place='before'] {
+  translate: calc(var(--slide) * -1) 0;
+}
+
+.step[data-place='after'] {
+  translate: var(--slide) 0;
+}
+
+.step[data-place='current'] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--duration) var(--fade-in),
+    translate var(--duration) var(--emphasized),
+    visibility 0s;
+}
+
+.overline {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+}
+
+.headline {
+  margin: 2px 0 14px;
+  font-size: 22px;
+  line-height: 28px;
+}
+
+/* Choices: outlined cards, the selected one with a primary outline and a filled radio button */
+.options {
+  display: grid;
+  gap: 8px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 14px;
+  border: 1px solid var(--outline-variant);
+  border-radius: 14px;
+}
+
+.option[data-selected] {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
+.radio {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--on-surface-variant);
+  border-radius: 50%;
+}
+
+.option[data-selected] .radio {
+  border-color: var(--primary);
+}
+
+.option[data-selected] .radio::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.optionText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.optionTitle,
+.optionDetail {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.optionTitle {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.optionDetail {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--on-surface-variant);
+}
+
+.label {
+  margin: 16px 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+}
+
+/* Filter chips for the delivery slot */
+.chips {
+  display: flex;
+  gap: 8px;
+}
+
+.chip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--outline-variant);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--on-surface-variant);
+}
+
+.chip[data-selected] {
+  padding-left: 8px;
+  border-color: transparent;
+  color: var(--on-secondary-container);
+  background: var(--secondary-container);
+}
+
+.check {
+  width: 18px;
+  height: 18px;
+}
+
+/* Save the card: a row with a switch, on */
+.saveRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  border-radius: 16px;
+  background: var(--primary);
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--on-primary);
+}
+
+/* The order: the item with its photo, then the totals */
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--outline-variant);
+}
+
+.itemPhoto {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #fff;
+}
+
+.amount {
+  flex: none;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.totals {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.line,
+.total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.line {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-surface-variant);
+}
+
+.total {
+  margin-top: 4px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+/* Back and Next at the bottom: an outlined button and a filled one, 40px tall */
+.buttons {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--buttons);
+  padding: 0 16px;
+}
+
+.back,
+.next {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 24px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.back {
+  border: 1px solid var(--outline);
+  color: var(--primary);
+  transition: opacity 150ms linear;
+}
+
+/* On the first step there's nothing to go back to */
+.back[data-disabled] {
+  border-color: color-mix(in srgb, var(--on-surface) 12%, transparent);
+  color: var(--on-surface);
+  opacity: 0.38;
+}
+
+/* Wide enough for Place order, so the button keeps its size when its label changes */
+.next {
+  min-width: 124px;
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
+/* On a narrow screen the buttons keep less room around their labels, so both fit */
+@container shared-axis-screen (width < 260px) {
+  .back,
+  .next {
+    min-width: 0;
+    padding: 0 16px;
+  }
+}
+
+/* Pressed: the label color at 10% over the button */
+.back::after,
+.next::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.tile[data-touch='next'] .next::after,
+.tile[data-touch='back'] .back::after {
+  opacity: 0.1;
+}
+
+/* The finger: a gray touch with a light rim, as a screen recording shows it, on Next and then on Back */
+.finger {
+  position: absolute;
+  bottom: calc(var(--buttons) / 2);
+  width: 40px;
+  height: 40px;
+  margin: 0 0 -20px -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  scale: 1.15;
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    scale 180ms ease,
+    visibility 0s linear 180ms;
+}
+
+.finger[data-for='next'] {
+  left: calc(100% - 16px - 62px);
+}
+
+.finger[data-for='back'] {
+  left: calc(16px + 40px);
+}
+
+/* On a narrow screen, the middle of the narrower buttons */
+@container shared-axis-screen (width < 260px) {
+  .finger[data-for='next'] {
+    left: calc(100% - 16px - 48px);
+  }
+
+  .finger[data-for='back'] {
+    left: calc(16px + 32px);
+  }
+}
+
+.tile[data-touch='next'] .finger[data-for='next'],
+.tile[data-touch='back'] .finger[data-for='back'] {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 140ms ease,
+    visibility 0s;
+}
+
+/* Reduced motion: the middle step rests (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile *,
+  .tile *::after {
+    transition: none !important;
+  }
+}
