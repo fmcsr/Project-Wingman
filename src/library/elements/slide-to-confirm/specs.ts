@@ -12,7 +12,16 @@ export const slideToConfirmSpecs: UiElementSpec[] = [
     variant: 'Send money · iOS',
     summary:
       'A button you drag instead of tap: the thumb has to travel the whole track before the money goes. It guards actions you can’t take back, where a stray tap would cost something.',
-    aliases: ['swipe to pay', 'slide to unlock', 'swipe button', 'drag to confirm', 'the slider at the bottom'],
+    aliases: [
+      'swipe to pay',
+      'slide to unlock',
+      'swipe button',
+      'drag to confirm',
+      'the slider at the bottom',
+      'swipe to confirm',
+      'slide to pay',
+      'swipe to send',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -34,6 +43,26 @@ export const slideToConfirmSpecs: UiElementSpec[] = [
         plain:
           'At the end the whole track turns green, the arrow becomes a check and the label says Sent. Done, no doubt about it.',
       },
+    ],
+    platforms: {
+      ios: { name: 'Slide to confirm', api: 'Custom view; no built-in component' },
+      android: {
+        name: 'Slide to confirm',
+        api: 'Custom view; no built-in component (Jetpack Compose Modifier.anchoredDraggable moves the thumb)',
+      },
+      web: { name: 'Slide to confirm', api: 'Custom component; no built-in one (role="slider" on the thumb)' },
+    },
+    useInstead: [
+      {
+        element: 'hold-to-confirm',
+        when: 'When there’s no room for a track: press and hold the button until it fills.',
+      },
+      {
+        element: 'alert-dialog',
+        when: 'With a mouse or on a large screen, where dragging is awkward: ask once, with a clear button to confirm.',
+      },
+      { element: 'swipe-actions', when: 'For quick actions on the rows of a list, revealed by a sideways swipe.' },
+      { element: 'range-slider', when: 'To choose a value or a range, rather than confirm one action.' },
     ],
   },
   {

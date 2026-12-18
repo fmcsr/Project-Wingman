@@ -11,7 +11,16 @@ export const swipeActionsSpecs: UiElementSpec[] = [
     variant: 'Trailing · More, Flag, Trash',
     summary:
       'Buttons hidden behind a list row that come into view when you swipe the row sideways: quick actions on one item without opening it.',
-    aliases: ['swipe to delete', 'slide actions', 'row actions', 'hidden buttons', 'swipe menu'],
+    aliases: [
+      'swipe to delete',
+      'slide actions',
+      'row actions',
+      'hidden buttons',
+      'swipe menu',
+      'swipe to archive',
+      'swipe gestures',
+      'slide to delete',
+    ],
     concepts: [
       {
         kind: 'behavior',
@@ -32,6 +41,28 @@ export const swipeActionsSpecs: UiElementSpec[] = [
         value: { light: '#8e8e93 · #ff9500 · #ff3b30', dark: '#8e8e93 · #ff9f0a · #ff453a' },
         plain: 'Gray for More, orange for Flag, red for Trash, so the eye finds the right one before reading it.',
       },
+    ],
+    platforms: {
+      ios: {
+        name: 'Swipe actions',
+        api: 'SwiftUI .swipeActions(edge:allowsFullSwipe:content:) · UIKit UISwipeActionsConfiguration',
+      },
+      android: {
+        name: 'Swipe to dismiss',
+        api: 'Jetpack Compose Material 3 SwipeToDismissBox; buttons behind a row are custom',
+      },
+      web: { name: 'Swipe actions', api: 'Custom component; no built-in one' },
+    },
+    useInstead: [
+      {
+        element: 'context-menu',
+        when: 'With a mouse, or for more than three actions: a menu opened with a right-click or a long press.',
+      },
+      {
+        element: 'action-sheet',
+        when: 'When the actions need words, or people won’t know to swipe: a sheet of labeled buttons.',
+      },
+      { element: 'drag-and-drop', when: 'To reorder the rows rather than act on them.' },
     ],
   },
   {

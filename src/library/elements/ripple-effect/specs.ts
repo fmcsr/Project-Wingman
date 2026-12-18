@@ -11,7 +11,16 @@ export const rippleEffectSpecs: UiElementSpec[] = [
     variant: 'Material 3 · pressed',
     summary:
       'The circle that spreads across a button or row from the spot you touched, so you can see your press land before anything else happens.',
-    aliases: ['ink ripple', 'touch ripple', 'press feedback', 'tap effect', 'the wave when you tap'],
+    aliases: [
+      'ink ripple',
+      'touch ripple',
+      'press feedback',
+      'tap effect',
+      'the wave when you tap',
+      'material ripple',
+      'click animation',
+      'splash effect',
+    ],
     concepts: [
       {
         kind: 'behavior',
@@ -38,6 +47,28 @@ export const rippleEffectSpecs: UiElementSpec[] = [
         term: 'Fade on release',
         value: 'opacity: 0.12 → 0 · 375ms linear',
         plain: 'Let go and it stays full size and fades away, together with the state layer under it.',
+      },
+    ],
+    platforms: {
+      ios: {
+        name: 'Highlighted state (no ripple on iOS)',
+        api: 'SwiftUI ButtonStyle with configuration.isPressed · UIKit UIControl isHighlighted',
+      },
+      android: { name: 'Ripple', api: 'Jetpack Compose Material 3 ripple() · RippleDrawable (Android Views)' },
+      web: { name: 'Ripple', api: 'Material Web <md-ripple>, or a custom one; no HTML element' },
+    },
+    useInstead: [
+      {
+        element: 'magnetic-button',
+        when: 'With a mouse on a desktop site, where a button can respond before it’s pressed.',
+      },
+      {
+        element: 'progress-button',
+        when: 'When the press starts something that takes a while: the button shows its progress.',
+      },
+      {
+        element: 'like-animation',
+        when: 'To celebrate one special tap, like a like, rather than acknowledge every press.',
       },
     ],
   },

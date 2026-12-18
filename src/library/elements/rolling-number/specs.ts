@@ -12,7 +12,16 @@ export const rollingNumberSpecs: UiElementSpec[] = [
     variant: 'Odometer · $12,846.20',
     summary:
       'A big figure that changes in place: when it updates, only the digits that changed roll to their new value, like the wheels of a car’s odometer.',
-    aliases: ['odometer', 'ticker', 'number flip', 'animated counter', 'the spinning numbers'],
+    aliases: [
+      'odometer',
+      'ticker',
+      'number flip',
+      'animated counter',
+      'the spinning numbers',
+      'count-up animation',
+      'number ticker',
+      'rolling digits',
+    ],
     concepts: [
       {
         kind: 'behavior',
@@ -34,6 +43,21 @@ export const rollingNumberSpecs: UiElementSpec[] = [
         value: 'font-variant-numeric: tabular-nums · 34px · 600',
         plain: 'Every digit is the same width, so the figure never shifts sideways while its digits roll.',
       },
+    ],
+    platforms: {
+      ios: { name: 'Numeric text transition', api: 'SwiftUI .contentTransition(.numericText(value:))' },
+      android: {
+        name: 'Animated counter',
+        api: 'Custom view; no built-in component (Jetpack Compose AnimatedContent for each digit)',
+      },
+      web: { name: 'Rolling number', api: 'Custom component; no built-in one' },
+    },
+    useInstead: [
+      {
+        element: 'split-flap',
+        when: 'For words as well as numbers, like a departures board, flipping character by character.',
+      },
+      { element: 'candlestick', when: 'To show how a price moved over the day, not just where it is now.' },
     ],
   },
   {

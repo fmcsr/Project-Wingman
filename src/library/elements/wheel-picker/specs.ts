@@ -11,7 +11,16 @@ export const wheelPickerSpecs: UiElementSpec[] = [
     variant: 'Time · wheels style',
     summary:
       'Values on spinning wheels, one wheel for each part of the time. You flick a wheel, it slows down, and the value that comes to rest in the gray band is the one picked.',
-    aliases: ['spinner', 'scroll wheel', 'drum picker', 'slot machine picker', 'time spinner'],
+    aliases: [
+      'spinner',
+      'scroll wheel',
+      'drum picker',
+      'slot machine picker',
+      'time spinner',
+      'iOS picker',
+      'scroll picker',
+      'picker wheel',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -40,6 +49,22 @@ export const wheelPickerSpecs: UiElementSpec[] = [
         value: 'row height: 34px',
         plain: 'It never stops between two values: the spin always ends with one resting exactly in the band.',
       },
+    ],
+    platforms: {
+      ios: {
+        name: 'Picker (wheels style)',
+        api: 'SwiftUI DatePicker with .datePickerStyle(.wheel), Picker with .pickerStyle(.wheel) · UIKit UIPickerView',
+      },
+      android: { name: 'Number picker', api: 'NumberPicker (Android Views); Jetpack Compose has no wheel picker' },
+      web: {
+        name: 'Wheel picker',
+        api: 'Custom component; no built-in one (CSS scroll-snap-type: y mandatory snaps each row)',
+      },
+    },
+    useInstead: [
+      { element: 'date-picker', when: 'For a date further away, like a trip next month, picked from a calendar.' },
+      { element: 'input-mask', when: 'When people know the value, like a time: typing 7:30 beats spinning to it.' },
+      { element: 'quantity-stepper', when: 'For a small number, like guests, changed one at a time.' },
     ],
   },
   {

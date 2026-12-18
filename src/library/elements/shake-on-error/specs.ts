@@ -12,7 +12,16 @@ export const shakeOnErrorSpecs: UiElementSpec[] = [
     variant: 'Password field · damped shake',
     summary:
       'A field that shakes side to side when what you typed is wrong, like a head shaking no. Here the password field shakes once and turns red.',
-    aliases: ['error shake', 'wiggle', 'head-shake animation', 'the field jiggles', 'wrong password shake'],
+    aliases: [
+      'error shake',
+      'wiggle',
+      'head-shake animation',
+      'the field jiggles',
+      'wrong password shake',
+      'shake animation',
+      'login error shake',
+      'invalid input shake',
+    ],
     concepts: [
       {
         kind: 'behavior',
@@ -34,6 +43,27 @@ export const shakeOnErrorSpecs: UiElementSpec[] = [
         value: 'first keystroke',
         plain: 'As soon as you start typing again, the red and the message go away and the field is ready for another try.',
       },
+    ],
+    platforms: {
+      ios: {
+        name: 'Shake animation',
+        api: 'Custom view; no built-in component (SwiftUI .keyframeAnimator, with .sensoryFeedback(.error, trigger:))',
+      },
+      android: {
+        name: 'Text field error state',
+        api: 'Jetpack Compose TextField with isError and supportingText; no built-in shake',
+      },
+      web: {
+        name: 'Shake animation',
+        api: 'Custom; CSS @keyframes on transform: translateX(), with aria-invalid="true" on the field',
+      },
+    },
+    useInstead: [
+      {
+        element: 'inline-alert',
+        when: 'For an error about the whole form or the account, like a locked account, that needs words more than motion.',
+      },
+      { element: 'password-strength', when: 'On sign-up, to guide a new password before it can be wrong.' },
     ],
   },
   {
