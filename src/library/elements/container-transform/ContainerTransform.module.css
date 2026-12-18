@@ -1,0 +1,558 @@
+/*
+ * A mail app's inbox on an Android phone in Material 3, in the light and dark schemes of one blue seed color: a cool
+ * white or near-black surface, the emails as cards on a tinted container, a tonal Compose button. The screen fills a
+ * picture shaped like a phone; a squarer or wider picture shows a phone up to 360px wide instead, cropped at the
+ * bottom, with its black border and band.
+ *
+ * The move: one container, the whole screen, clipped to the second card's shape in the list. Opening, its clip-path
+ * opens up to the screen's edges (corners from 16px to none) while the card's text rides along and the email fades in
+ * over it; nothing animates its size or position, only clip-path, transform and opacity. The durations and the
+ * easing come from ContainerTransform as --open, --close and --emphasized.
+ */
+.tile {
+  --surface: light-dark(#f9f9ff, #111318);
+  --surface-container-high: light-dark(#e7e8ee, #282a2f);
+  --surface-container-highest: light-dark(#e2e2e9, #33353a);
+  --on-surface: light-dark(#191c20, #e2e2e9);
+  --on-surface-variant: light-dark(#44474e, #c4c6d0);
+  --primary-container: light-dark(#d6e3ff, #284777);
+  --on-primary-container: light-dark(#284777, #d6e3ff);
+  --band: light-dark(#c7c7cc, #48484a);
+  /* Elevation level 3, the floating action button's */
+  --elevation-3:
+    0 1px 3px rgb(0 0 0 / 0.3),
+    0 4px 8px 3px rgb(0 0 0 / 0.15);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: container-transform-tile / size;
+  font-family: var(--font-sans);
+  color: var(--on-surface);
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: container-transform-screen / size;
+  background: var(--surface);
+}
+
+@container container-transform-tile (aspect-ratio > 0.75) {
+  .screen {
+    top: 14px;
+    width: min(360px, 100cqw - 48px);
+    margin-inline: auto;
+    border-radius: 36px 36px 0 0;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+}
+
+/*
+ * The inbox's measurements, which place the second card and so the container's starting shape: the status bar, the
+ * search bar's block, then 110px cards 8px apart.
+ */
+.app {
+  --status: 34px;
+  --margin: 12px;
+  --card: 110px;
+  --gap: 8px;
+  --card-top: calc(var(--status) + 64px + var(--card) + var(--gap));
+  /* The card's width over the screen's, and back (tan(atan2(a, b)) is a ÷ b as a number) */
+  --fit: tan(atan2(100cqw - 2 * var(--margin), 100cqw));
+  --grow: tan(atan2(100cqw, 100cqw - 2 * var(--margin)));
+
+  position: absolute;
+  inset: 0;
+}
+
+.icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.filled {
+  fill: currentColor;
+  stroke: none;
+}
+
+.statusBar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--status);
+  padding: 0 20px;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.camera {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #000;
+  translate: -50% 0;
+}
+
+.indicators {
+  display: flex;
+  gap: 3px;
+}
+
+.indicators .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* The inbox */
+.list {
+  position: absolute;
+  inset: 0;
+  padding-top: var(--status);
+}
+
+/* The search bar: a full pill on the container color, with the menu, the hint and the account photo */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  margin: 8px var(--margin);
+  padding: 0 7px 0 14px;
+  border-radius: 24px;
+  background: var(--surface-container-high);
+}
+
+.placeholder {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--on-surface-variant);
+}
+
+.account {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* An email's card, and the place kept for the second one, which the container draws */
+.card,
+.slot {
+  height: var(--card);
+  margin: 0 var(--margin) var(--gap);
+}
+
+.card,
+.cardContent {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--surface-container-high);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+}
+
+.avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.sender {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.time {
+  flex: none;
+  font-size: 12px;
+  color: var(--on-surface-variant);
+}
+
+.subject {
+  margin-top: 10px;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sender[data-unread],
+.subject[data-unread] {
+  font-weight: 600;
+}
+
+.preview {
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--on-surface-variant);
+}
+
+/* The extended Compose button: tonal, 16px corners, raised */
+.fab {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 20px 0 16px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--on-primary-container);
+  background: var(--primary-container);
+  box-shadow: var(--elevation-3);
+}
+
+/* On a short screen the button would sit over the card that opens, so it's left out */
+@container container-transform-screen (height < 420px) {
+  .fab {
+    display: none;
+  }
+}
+
+/* Material's scrim, black at 32%, over the list while the card grows; covered once the email fills the screen */
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.32);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--close) var(--emphasized),
+    visibility 0s linear var(--close);
+}
+
+.tile[data-open] .scrim {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--open) var(--emphasized),
+    visibility 0s;
+}
+
+/*
+ * The container: the whole screen in the card's color, clipped to the second card's place in the list with its 16px
+ * corners. Open, the clip reaches the screen's edges and the corners straighten.
+ */
+.container {
+  position: absolute;
+  inset: 0;
+  background: var(--surface-container-high);
+  clip-path: inset(
+    var(--card-top) var(--margin) calc(100% - var(--card-top) - var(--card)) var(--margin) round 16px
+  );
+  transition: clip-path var(--close) var(--emphasized);
+}
+
+.tile[data-open] .container {
+  clip-path: inset(0px 0px 0px 0px round 0px);
+  transition: clip-path var(--open) var(--emphasized);
+}
+
+/* The card's own text, at the card's place; it rides with the container's top left, scaled to its width */
+.cardContent {
+  position: absolute;
+  top: var(--card-top);
+  left: var(--margin);
+  width: calc(100cqw - 2 * var(--margin));
+  height: var(--card);
+  border-radius: 0;
+  transform-origin: 0 0;
+  transition:
+    translate var(--close) var(--emphasized),
+    scale var(--close) var(--emphasized);
+}
+
+.tile[data-open] .cardContent {
+  translate: calc(var(--margin) * -1) calc(var(--card-top) * -1);
+  scale: var(--grow);
+  transition:
+    translate var(--open) var(--emphasized),
+    scale var(--open) var(--emphasized);
+}
+
+/* The pressed card: a ripple of the text color at 10% spreads from the finger */
+.ripple {
+  position: absolute;
+  top: 50%;
+  left: 62%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  background: var(--on-surface);
+  opacity: 0;
+  scale: 0;
+  transition:
+    opacity 300ms ease,
+    scale 0s linear 300ms;
+}
+
+.tile[data-touch='card'] .ripple {
+  opacity: 0.1;
+  scale: 9;
+  transition:
+    opacity 80ms ease,
+    scale 450ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/*
+ * The email's screen, laid out at full size and scaled to the container's width as it grows, so its text never
+ * reflows. Opening, it fades in over the first quarter of the move; going back, it stays until the card is nearly in
+ * place, fading out between 60% and 90% of the way.
+ */
+.detail {
+  position: absolute;
+  inset: 0;
+  padding-top: var(--status);
+  background: var(--surface);
+  transform-origin: 0 0;
+  translate: var(--margin) var(--card-top);
+  scale: var(--fit);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    translate var(--close) var(--emphasized),
+    scale var(--close) var(--emphasized),
+    opacity calc(var(--close) * 0.3) linear calc(var(--close) * 0.6),
+    visibility 0s linear var(--close);
+}
+
+.tile[data-open] .detail {
+  translate: none;
+  scale: none;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    translate var(--open) var(--emphasized),
+    scale var(--open) var(--emphasized),
+    opacity calc(var(--open) * 0.25) linear,
+    visibility 0s;
+}
+
+/* The top app bar: back, then archive, mark unread and more */
+.appBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 4px;
+  color: var(--on-surface-variant);
+}
+
+.back,
+.actions .icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+
+.back {
+  color: var(--on-surface);
+}
+
+/* Pressed: a 40px state layer of the icon's color at 10% */
+.back::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.tile[data-touch='back'] .back::before {
+  opacity: 0.1;
+}
+
+.actions {
+  display: flex;
+}
+
+.actions .icon {
+  padding: 12px;
+}
+
+.headline {
+  margin: 4px 16px 0;
+  font-size: 22px;
+  line-height: 28px;
+}
+
+/* The email's label, after the subject */
+.label {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+  vertical-align: 3px;
+  color: var(--on-surface-variant);
+  background: var(--surface-container-highest);
+}
+
+.from {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 16px 14px;
+  color: var(--on-surface-variant);
+}
+
+.fromAvatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.fromText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.fromName {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--on-surface);
+}
+
+.fromTo {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.body {
+  padding: 0 16px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.body p {
+  margin: 0 0 12px;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.photos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+/* The finger: a gray touch with a light rim, as a screen recording shows it, on the card and then on back */
+.finger {
+  position: absolute;
+  z-index: 4;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  scale: 1.15;
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    scale 180ms ease,
+    visibility 0s linear 180ms;
+}
+
+.finger[data-for='card'] {
+  top: calc(var(--card-top) + var(--card) / 2);
+  left: 62%;
+}
+
+.finger[data-for='back'] {
+  top: calc(var(--status) + 28px);
+  left: 28px;
+}
+
+.tile[data-touch='card'] .finger[data-for='card'],
+.tile[data-touch='back'] .finger[data-for='back'] {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 140ms ease,
+    visibility 0s;
+}
+
+/* Reduced motion: the email rests open (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
