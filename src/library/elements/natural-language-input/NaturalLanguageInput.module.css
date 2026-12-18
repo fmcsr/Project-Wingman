@@ -1,0 +1,407 @@
+/*
+ * The to-do app's quick add (the library's to-do app: white or charcoal, soft grays, 6px and 10px corners, teal as
+ * the one accent). Under a task in the list, the editor is a bordered card: the name, a description, a row of chips,
+ * then the list menu and the buttons. The words the app understands get a pale teal tint in the name.
+ */
+.tile {
+  --page: light-dark(#ffffff, #1f1f1f);
+  --text: light-dark(#202020, #e9e9e9);
+  --text-2: light-dark(#666666, #a5a5a5);
+  --text-3: light-dark(#9a9a9a, #6f6f6f);
+  --line: light-dark(#e5e5e5, #363636);
+  --edge: light-dark(#d4d4d4, #474747);
+  --hover: light-dark(#f1f1f1, #333333);
+  --accent: light-dark(#0b7a80, #3cbfc6);
+  --accent-press: light-dark(#086267, #6fd3d8);
+  --accent-soft: light-dark(#e1f1f2, rgb(60 191 198 / 0.16));
+  --accent-line: light-dark(rgb(11 122 128 / 0.35), rgb(60 191 198 / 0.4));
+  --on-accent: light-dark(#ffffff, #0d2224);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --row: 40px;
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text);
+  background: var(--page);
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  padding: 8px 14px 0;
+}
+
+.icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The list and the editor under it, at most as wide as the app's list column */
+.stack {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* Adding a task: the list moves up a row as the new task opens under the last one, so the editor stays put */
+.tile[data-added] .stack {
+  translate: 0 calc(var(--row) * -1);
+  transition: translate 380ms var(--ease);
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--row);
+  border-bottom: 1px solid var(--line);
+  transition: opacity 250ms var(--ease);
+}
+
+.tile[data-added] .task:first-child,
+.tile[data-dip] .task {
+  opacity: 0;
+}
+
+/* The new task, folded away until Enter; it leaves at once when the loop starts over */
+.task[data-new] {
+  height: 0;
+  overflow: hidden;
+  border-bottom-width: 0;
+  opacity: 0;
+}
+
+.tile[data-added] .task[data-new] {
+  height: var(--row);
+  border-bottom-width: 1px;
+  transition:
+    height 380ms var(--ease),
+    opacity 300ms var(--ease) 80ms;
+}
+
+.tile[data-added]:not([data-dip]) .task[data-new] {
+  opacity: 1;
+}
+
+.check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--text-3);
+  border-radius: 50%;
+}
+
+.taskName {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The new task's date and list, at the end of its row */
+.taskMeta {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.taskDate,
+.taskList {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.taskDate {
+  color: var(--accent);
+}
+
+.taskList {
+  color: var(--text-2);
+}
+
+/* The editor: a bordered card with the fields on top and the menu and buttons under a line */
+.editor {
+  margin-top: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--page);
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+}
+
+/* The name: what's typed, the tinted words in it, and the text cursor */
+.name {
+  min-height: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+/* Words the app understood: tinted behind the letters only, so the words don't move and a space still parts two */
+.token {
+  border-radius: 3px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  animation: tint 300ms var(--ease);
+}
+
+@keyframes tint {
+  from {
+    color: inherit;
+    background: transparent;
+  }
+}
+
+.caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 17px;
+  margin: 0 1px -3px;
+  background: var(--text);
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.placeholder {
+  color: var(--text-3);
+}
+
+.description {
+  margin-top: 2px;
+  color: var(--text-3);
+}
+
+/* The chips: what the name says, read back (the date and time), and the task's other settings */
+.chips {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.chip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 12.5px;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+/* A reading fades in; when the task is added the editor is empty again at once */
+.chip[data-set] {
+  border-color: var(--accent-line);
+  color: var(--accent);
+  transition:
+    color 200ms,
+    border-color 200ms;
+}
+
+.chip[data-more] {
+  padding: 0 6px;
+}
+
+.dots {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+/* A new reading fades in: keyed on the label in NaturalLanguageInput */
+.chipLabel {
+  animation: fade-in 260ms var(--ease);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.clear {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-right: -2px;
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px 8px 8px;
+  border-top: 1px solid var(--line);
+}
+
+/* The list the task goes in: Inbox until a #list is typed */
+.list {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+.list[data-set] {
+  color: var(--text);
+  background: var(--accent-soft);
+  transition: background-color 200ms;
+}
+
+.list[data-set] .listIcon {
+  stroke: var(--accent);
+}
+
+.listIcon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.cancel,
+.add {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cancel {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.add {
+  color: var(--on-accent);
+  background: var(--accent);
+  transition:
+    opacity 200ms,
+    background-color 100ms;
+}
+
+/* With an empty name there's nothing to add */
+.tile[data-empty] .add {
+  opacity: 0.45;
+}
+
+.tile[data-key='down'] .add {
+  background: var(--accent-press);
+}
+
+/* The key being pressed: a key cap at the top right, which dips while it's down */
+.key {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid light-dark(#d4d5da, #45464c);
+  border-bottom-width: 3px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  background: light-dark(#fafafb, #2a2a2d);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.08);
+  opacity: 0;
+  scale: 0.92;
+  transition:
+    opacity 200ms,
+    scale 200ms var(--ease),
+    translate 80ms,
+    height 80ms,
+    border-bottom-width 80ms;
+}
+
+.tile[data-key] .key {
+  opacity: 1;
+  scale: 1;
+}
+
+/* Down: 2px lower and 2px shorter, its bottom edge where it was */
+.tile[data-key='down'] .key {
+  height: 26px;
+  border-bottom-width: 1px;
+  color: var(--accent);
+  translate: 0 2px;
+}
+
+/* Narrow tiles: the chips and the new task's row keep only what fits */
+@container (width < 440px) {
+  .chip[data-optional],
+  .taskList {
+    display: none;
+  }
+}
+
+@container (width < 360px) {
+  .page {
+    padding-inline: 10px;
+  }
+
+  .fields {
+    padding-inline: 10px;
+  }
+}
