@@ -1,0 +1,767 @@
+/*
+ * The top of an online store on a narrow screen, in the store's own colors (Shelf, the library's store): a deep plum
+ * header in both themes, mint for the search button and the focus ring, plum for the store's own links. The page
+ * follows the theme. The search bar is 40px tall with 8px corners; focused, the page dims and the suggestions hang
+ * under it in a card of the same width, 36px rows with an icon each.
+ */
+.tile {
+  --bg: light-dark(#ffffff, #141316);
+  --text: light-dark(#0f1111, #ebe9ee);
+  --muted: light-dark(#565959, #a9a5af);
+  --faint: light-dark(#6b6e6e, #8f8a96);
+  --line: light-dark(#e3e6e6, #2c2a31);
+  --bar: light-dark(#24142f, #1b0f24);
+  --strip: light-dark(#4a2d5b, #33203f);
+  --link: light-dark(#6b2f93, #c9a4ec);
+  --soft: light-dark(#f4edf8, #261d2d);
+  --field: light-dark(#ffffff, #2b2831);
+  --scope: light-dark(#e8e8e8, #3a3641);
+  --menu: light-dark(#ffffff, #221f27);
+  --hover: light-dark(#eef0f0, #36323d);
+  --mint: #3dd6a0;
+  --on-mint: #10201a;
+  --star: light-dark(#f0a10a, #f5b337);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* The header: the 44px belt, the 40px search bar and 10px under it */
+  --header: 94px;
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The header: the menu, the logo and the cart on one line, the search bar under them */
+.header {
+  flex: none;
+  height: var(--header);
+  color: #ffffff;
+  background: var(--bar);
+}
+
+.belt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 10px 0 8px;
+}
+
+.menu {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.logoMark {
+  display: block;
+  width: 26px;
+  height: 22px;
+}
+
+.logoBox {
+  fill: var(--mint);
+}
+
+.logoBoxBack {
+  fill: #a7ecd2;
+}
+
+.logoShelf {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.wordmark {
+  margin-top: -2px;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.cart {
+  position: relative;
+  margin-left: auto;
+}
+
+.cart .icon {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.6;
+}
+
+/* Count badge: a mint pill on the cart's corner */
+.cartCount {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--on-mint);
+  background: var(--mint);
+  box-shadow: 0 0 0 2px var(--bar);
+}
+
+/*
+ * The search bar: the department menu, the field and the mint button, joined into one bar. With focus it gets a mint
+ * ring, which the dropdown under it hangs from.
+ */
+.search {
+  display: flex;
+  height: 40px;
+  margin: 0 10px;
+  overflow: clip;
+  border-radius: 8px;
+  background: var(--field);
+  transition: box-shadow 150ms ease;
+}
+
+.tile[data-focus] .search {
+  box-shadow: 0 0 0 3px var(--mint);
+}
+
+.scope {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px 0 10px;
+  border-right: 1px solid light-dark(#cdcdcd, #4a4551);
+  font-size: 12px;
+  color: light-dark(#555555, #cfcad6);
+  background: var(--scope);
+}
+
+/* The department's name: keyed on it in SearchBar, so a new one fades in */
+.scopeName {
+  animation: fade-in 300ms var(--ease);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.caretDown {
+  flex: none;
+  width: 8px;
+  height: 5px;
+  fill: currentColor;
+}
+
+.field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  padding: 0 10px;
+  overflow: hidden;
+  font-size: 15px;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.query {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.placeholder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--faint);
+}
+
+/* The text cursor, blinking at the end of the text or in front of the placeholder */
+.caret {
+  flex: none;
+  width: 1.5px;
+  height: 19px;
+  margin: 0 1px;
+  background: var(--text);
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  color: var(--on-mint);
+  background: var(--mint);
+}
+
+.button .icon {
+  width: 21px;
+  height: 21px;
+  stroke-width: 2.25;
+}
+
+/* Where it delivers: a lighter plum strip under the header */
+.strip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: #ffffff;
+  background: var(--strip);
+}
+
+.strip .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.stripText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The page under the header: the home page, and the results in its place once the search is sent */
+.content {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+.home,
+.results {
+  position: absolute;
+  inset: 0;
+  padding: 12px 10px;
+}
+
+/* The results replace the home page at once and fade in, the way a new page loads; they leave at once too */
+.results {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.tile[data-done] .home {
+  visibility: hidden;
+}
+
+.tile[data-done] .results {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    opacity 300ms var(--ease),
+    visibility 300ms;
+}
+
+/* Starting over: the page and the bar's words fade out, and the home page is back when they return */
+.tile[data-dip] :is(.content, .field > *, .scopeName) {
+  opacity: 0;
+}
+
+.content,
+.field > *,
+.scopeName {
+  transition: opacity 250ms var(--ease);
+}
+
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.shortcut {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.bubble {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--link);
+  background: var(--soft);
+}
+
+.bubble .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.promo,
+.plus {
+  display: grid;
+  gap: 2px;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.promo {
+  background: var(--soft);
+}
+
+.plus {
+  border: 1px solid var(--line);
+}
+
+.promoTitle,
+.plusTitle {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 21px;
+}
+
+.promoText {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+.promoLink {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--link);
+}
+
+.promoLink .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.2;
+}
+
+.count {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.resultQuery {
+  font-weight: 700;
+  color: var(--link);
+}
+
+/* On a phone the results are rows: the photo on the left, the details beside it */
+.grid {
+  display: grid;
+  gap: 10px;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Product photos are content: the same light studio tile in both themes */
+.photo {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #f7f7f7;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.details {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 17px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.delivery {
+  overflow: hidden;
+  font-size: 11.5px;
+  line-height: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--link);
+}
+
+.stars {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 55px;
+  height: 11px;
+}
+
+.stars svg {
+  display: block;
+  width: 55px;
+  height: 11px;
+}
+
+.starsOutline {
+  fill: none;
+  stroke: var(--star);
+  stroke-width: 1.5;
+}
+
+.starsFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+}
+
+.starsSolid {
+  fill: var(--star);
+}
+
+.price {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.priceSmall {
+  position: relative;
+  top: -0.45em;
+  font-size: 10px;
+}
+
+/* The page dims under the header while the field has focus; a click on it would close the list */
+.scrim {
+  position: absolute;
+  inset: var(--header) 0 0;
+  background: rgb(0 0 0 / 0.45);
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 200ms ease,
+    visibility 200ms;
+}
+
+.tile[data-open] .scrim {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* The suggestions: a card as wide as the search bar, 4px under it; it fades in and drops a little */
+.suggestions {
+  position: absolute;
+  top: calc(44px + 40px + 4px);
+  right: 10px;
+  left: 10px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0;
+  border-radius: 8px;
+  background: var(--menu);
+  box-shadow:
+    0 8px 24px rgb(0 0 0 / 0.25),
+    0 1px 3px rgb(0 0 0 / 0.12);
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 -4px;
+  transition:
+    opacity 150ms ease,
+    translate 150ms var(--ease),
+    visibility 150ms;
+}
+
+.tile[data-open] .suggestions {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+}
+
+.listHead {
+  padding: 6px 12px 2px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+/* A row: a clock for a recent search, a magnifier for the rest */
+.row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 15px;
+  white-space: nowrap;
+  transition: background-color 100ms ease;
+}
+
+.row[data-active] {
+  background: var(--hover);
+}
+
+/* Enter: the highlighted row darkens for a moment before the list closes */
+.tile[data-key='enter'] .row[data-active] {
+  background: light-dark(#dfe3e3, #423d4a);
+}
+
+.rowIcon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.words {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The letters still to type are the bold part, so the eye lands on what each suggestion adds */
+.rest {
+  font-weight: 700;
+}
+
+.plain {
+  font-weight: 400;
+}
+
+.scopeHint {
+  color: var(--link);
+}
+
+/* The key being pressed: a key cap at the bottom right, which dips while it's down */
+.key {
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid light-dark(#d4d5da, #4a4652);
+  border-bottom-width: 3px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: light-dark(#3d3f45, #e2dee8);
+  background: light-dark(#fafafb, #2a2730);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.92;
+  transition:
+    opacity 200ms,
+    scale 200ms var(--ease),
+    translate 80ms,
+    height 80ms,
+    border-bottom-width 80ms,
+    visibility 200ms;
+}
+
+.tile[data-keys] .key {
+  visibility: visible;
+  opacity: 1;
+  scale: 1;
+}
+
+/* Down: 2px lower and 2px shorter, its bottom edge where it was */
+.tile[data-key] .key {
+  height: 28px;
+  border-bottom-width: 1px;
+  translate: 0 2px;
+}
+
+/* The pointer moves the way a hand moves a mouse; it hides once typing starts, as the system hides it */
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  width: 14px;
+  height: 20px;
+  fill: #1d1d1f;
+  stroke: #fff;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  pointer-events: none;
+  transform-origin: 1px 1px;
+  translate: var(--px, 0) var(--py, 0);
+  transition:
+    scale 120ms var(--ease),
+    opacity 120ms ease;
+}
+
+.page[data-ready] .pointer {
+  transition:
+    translate 520ms cubic-bezier(0.45, 0, 0.25, 1),
+    scale 120ms var(--ease),
+    opacity 120ms ease;
+}
+
+.tile[data-press] .pointer {
+  scale: 0.88;
+}
+
+.tile[data-hidden] .pointer {
+  opacity: 0;
+}
+
+/* Wider tiles: a longer bar, and the results three or four across */
+@container (width >= 420px) {
+  .search {
+    margin-inline: 14px;
+  }
+
+  .suggestions {
+    right: 14px;
+    left: 14px;
+  }
+
+  .home,
+  .results {
+    padding-inline: 14px;
+  }
+
+  /* Cards in a grid, two to four across */
+  .grid {
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+  }
+
+  .card {
+    grid-template-columns: none;
+    align-content: start;
+    gap: 6px;
+    padding-bottom: 8px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  /* A little wider than tall, so a row of cards shows its prices in a short tile */
+  .photo {
+    aspect-ratio: 4 / 3;
+    border-radius: 0;
+  }
+
+  .details {
+    padding: 0 8px;
+  }
+
+  .title {
+    font-size: 12.5px;
+    line-height: 16px;
+  }
+}
+
+/* The narrowest tiles: a little less room around the words, so “headphones” fits in the field next to Audio */
+@container (width < 260px) {
+  .search {
+    margin-inline: 8px;
+  }
+
+  .suggestions {
+    right: 8px;
+    left: 8px;
+  }
+
+  .field {
+    padding: 0 8px;
+  }
+
+  .row {
+    gap: 8px;
+    padding: 0 10px;
+  }
+}
