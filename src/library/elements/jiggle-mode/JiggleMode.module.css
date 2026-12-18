@@ -1,0 +1,460 @@
+/*
+ * An iPhone's Home Screen with our own apps: the beach wallpaper (dimmed in dark mode, as iOS dims it), four icons to a
+ * row with their names under them, the search pill and the frosted dock at the bottom. Everything is drawn at an
+ * iPhone's 402pt width and scaled to the screen, so the grid keeps the phone's proportions; names never go below 9px.
+ * The screen fills a picture shaped like a phone; a squarer or wider picture shows the top of a phone instead, cut
+ * off by the picture's edge.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --band: light-dark(#c7c7cc, #48484a);
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: jiggle-mode-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+.screen {
+  /* The screen's size against a 402pt-wide iPhone (tan(atan2(a, b)) is a ÷ b as a number) */
+  --s: tan(atan2(100cqw, 402px));
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: jiggle-mode-screen / size;
+  background: #1b1b1f;
+}
+
+/* A squarer picture: the top of a phone, 14px below the picture's edge, its bottom cut off (see the end too) */
+@container jiggle-mode-tile (aspect-ratio > 0.62) {
+  .screen {
+    top: 14px;
+    width: min(360px, 100cqw - 48px, (100cqh - 14px) * 0.8);
+    margin-inline: auto;
+    border-radius: 44px 44px 0 0;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+}
+
+.wallpaper {
+  position: absolute;
+  inset: 0;
+}
+
+.wallpaper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.wallpaper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.38));
+}
+
+/* Status bar and Dynamic Island at an iPhone's 402pt width, scaled to the screen */
+.statusBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 402px;
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+}
+
+.clock,
+.indicators {
+  position: absolute;
+  width: 132px;
+  transition: opacity 240ms ease;
+}
+
+.clock {
+  top: 19px;
+  left: 0;
+  line-height: 21px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicators {
+  top: 23.5px;
+  right: 0;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 138px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+/* In edit mode the time and icons give way to Edit and Done, on glass pills in the same corners */
+.tile[data-editing] :is(.clock, .indicators) {
+  opacity: 0;
+}
+
+.pill {
+  position: absolute;
+  top: 12px;
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 32px;
+  color: var(--label);
+  background: light-dark(rgb(255 255 255 / 0.72), rgb(44 44 46 / 0.72));
+  backdrop-filter: blur(16px) saturate(180%);
+  box-shadow:
+    inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.12)),
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.08));
+  opacity: 0;
+  scale: 0.9;
+  transition:
+    opacity 240ms ease,
+    scale 320ms var(--ios);
+}
+
+.pill[data-side='left'] {
+  left: 16px;
+}
+
+.pill[data-side='right'] {
+  right: 16px;
+}
+
+.tile[data-editing] .pill {
+  opacity: 1;
+  scale: 1;
+}
+
+.pill[data-pressed] {
+  opacity: 0.6;
+  transition-duration: 60ms;
+}
+
+/* The apps' page: its contents fade out between loops while the moved icon goes back */
+.home {
+  position: absolute;
+  inset: 0;
+  transition: opacity 300ms ease;
+}
+
+.tile[data-phase='dip'] .home {
+  opacity: 0;
+  transition-duration: 200ms;
+}
+
+/*
+ * An app: a 62pt icon with its name under it, at its place in the grid: columns 95⅓pt apart from 27pt in, rows 100pt
+ * apart from 72pt down. A change of place slides it there, after the dragged icon has nearly arrived.
+ */
+.app {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(62px * var(--s));
+  height: calc(62px * var(--s));
+  translate: calc((27px + var(--col) * 95.333px) * var(--s)) calc((72px + var(--row) * 100px) * var(--s));
+  transition: translate 420ms var(--ios) 420ms;
+}
+
+/* The dock's apps sit on the dock, 15pt above its bottom edge, in the same columns */
+.app[data-dock] {
+  translate: calc((27px + var(--col) * 95.333px) * var(--s)) calc(100cqh - 89px * var(--s));
+}
+
+/* The held icon follows the finger, above the others, without delay */
+.app[data-held] {
+  z-index: 2;
+  transition: translate 900ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+/* Between loops the icons go back to their places at once, while the page is out of sight */
+.tile[data-phase='dip'] .app {
+  transition: translate 0s 220ms;
+}
+
+/*
+ * The jiggle: each icon rocks 1.8° either way in 260ms, starting at its own point of the swing and half of them the
+ * other way round, so no two neighbors move together. It pauses with the rest of the demo.
+ */
+.jiggle {
+  position: absolute;
+  inset: 0;
+  transition: scale 240ms var(--ios);
+}
+
+.tile[data-editing] .jiggle {
+  animation: jiggle 260ms ease-in-out infinite;
+  animation-delay: calc(var(--beat) * -47ms);
+  animation-direction: var(--turn);
+}
+
+.tile[data-paused] .jiggle {
+  animation-play-state: paused;
+}
+
+@keyframes jiggle {
+  0%,
+  100% {
+    rotate: -1.8deg;
+    translate: 0 0.3px;
+  }
+
+  50% {
+    rotate: 1.8deg;
+    translate: 0 -0.3px;
+  }
+}
+
+/* Held, the icon lifts a little bigger and stops jiggling, and its name and badge go */
+.app[data-held] .jiggle {
+  scale: 1.12;
+  animation: none;
+}
+
+.app[data-held] :is(.badge, .label) {
+  opacity: 0;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.18));
+  transition: filter 300ms ease;
+}
+
+/* Pressed and held, the icon darkens a little before edit mode starts */
+.app[data-pressed] .art {
+  filter: brightness(0.78) drop-shadow(0 1px 3px rgb(0 0 0 / 0.18));
+}
+
+.edge {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.12);
+  stroke-width: 0.6;
+}
+
+/* The remove badge: a minus on a gray disc over the icon's top-left corner, in edit mode only */
+.badge {
+  position: absolute;
+  top: calc(-6px * var(--s));
+  left: calc(-6px * var(--s));
+  display: grid;
+  place-items: center;
+  width: calc(22px * var(--s));
+  height: calc(22px * var(--s));
+  border-radius: 50%;
+  background: light-dark(rgb(229 229 234 / 0.94), rgb(72 72 74 / 0.94));
+  backdrop-filter: blur(8px);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 200ms ease,
+    scale 260ms var(--ios);
+}
+
+.badge svg {
+  width: 72%;
+  height: 72%;
+  fill: none;
+  stroke: var(--label);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.tile[data-editing] .badge {
+  opacity: 1;
+  scale: 1;
+}
+
+.label {
+  position: absolute;
+  top: calc(67px * var(--s));
+  left: 50%;
+  width: calc(92px * var(--s));
+  overflow: hidden;
+  font-size: max(9px, calc(12px * var(--s)));
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+  translate: -50% 0;
+  transition: opacity 200ms ease;
+}
+
+/* The search pill over the dock; in edit mode its label gives way to the page dots */
+.search {
+  position: absolute;
+  bottom: calc(116px * var(--s));
+  left: 50%;
+  display: grid;
+  place-items: center;
+  height: calc(30px * var(--s));
+  min-width: calc(92px * var(--s));
+  padding: 0 calc(12px * var(--s));
+  border-radius: calc(15px * var(--s));
+  font-size: max(9px, calc(14px * var(--s)));
+  font-weight: 500;
+  background: rgb(255 255 255 / 0.2);
+  backdrop-filter: blur(16px) saturate(160%);
+  translate: -50% 0;
+}
+
+.searchLabel,
+.dots {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  gap: calc(4px * var(--s));
+  transition: opacity 240ms ease;
+}
+
+.searchLabel svg {
+  width: calc(15px * var(--s));
+  height: calc(15px * var(--s));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.dots {
+  gap: calc(8px * var(--s));
+  opacity: 0;
+}
+
+.dots span {
+  width: calc(7px * var(--s));
+  height: calc(7px * var(--s));
+  border-radius: 50%;
+  background: #fff;
+}
+
+.dots span + span {
+  opacity: 0.45;
+}
+
+.tile[data-editing] .searchLabel {
+  opacity: 0;
+}
+
+.tile[data-editing] .dots {
+  opacity: 1;
+}
+
+/* The dock: a frosted shelf 12pt in from the screen's edges, with corners that follow the screen's */
+.dock {
+  position: absolute;
+  right: calc(12px * var(--s));
+  bottom: calc(12px * var(--s));
+  left: calc(12px * var(--s));
+  height: calc(92px * var(--s));
+  border-radius: calc(40px * var(--s));
+  background: rgb(255 255 255 / 0.22);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+
+/*
+ * The finger: a gray touch with a light rim, as a screen recording shows it. It presses on Loop, drags it to its new
+ * place, lifts, and then taps Done; it moves only while it drags, or out of sight.
+ */
+.finger {
+  position: absolute;
+  top: calc(203px * var(--s));
+  left: calc(344px * var(--s));
+  z-index: 4;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid rgb(255 255 255 / 0.85);
+  border-radius: 50%;
+  background: rgb(235 235 245 / 0.34);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 240ms ease,
+    visibility 0s linear 240ms;
+}
+
+.tile:is([data-phase='drag'], [data-phase='drop']) .finger {
+  top: calc(103px * var(--s));
+  left: calc(153.333px * var(--s));
+}
+
+.tile:is([data-phase='done'], [data-phase='still']) .finger {
+  top: calc(28px * var(--s));
+  left: calc(350px * var(--s));
+}
+
+.tile:is([data-phase='press'], [data-phase='lift'], [data-phase='drag'], [data-phase='done']) .finger {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms var(--ios),
+    visibility 0s;
+}
+
+.tile[data-phase='drag'] .finger {
+  transition:
+    top 900ms cubic-bezier(0.45, 0, 0.25, 1),
+    left 900ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.homeIndicator {
+  position: absolute;
+  bottom: calc(8px * var(--s));
+  left: 50%;
+  width: calc(134px * var(--s));
+  height: calc(5px * var(--s));
+  border-radius: 3px;
+  background: #fff;
+  translate: -50% 0;
+}
+
+/* The top of a phone has no bottom: no search pill, dock or home indicator. After their own rules, so it wins. */
+@container jiggle-mode-tile (aspect-ratio > 0.62) {
+  .search,
+  .dock,
+  .app[data-dock],
+  .homeIndicator {
+    display: none;
+  }
+}
+
+/* Reduced motion: edit mode mid-drag (see useDemoMotion), the icons still at a point of their swing */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
