@@ -1,0 +1,527 @@
+/*
+ * A wallet app in the iOS Wallet style on an iPhone screen, in iOS's own light and dark colors: a grouped gray page
+ * (black in dark mode), a large title with round glass buttons, and the cards in a stack. Cards keep a real card's
+ * shape (85.6 × 54 mm), 16px in from the screen's sides, and each shows the top 24% of its face over the one behind.
+ * Card art is flat color with our own banks' marks. The screen fills a picture shaped like a phone; a squarer or
+ * wider picture shows the top of a narrow phone instead, with its black border and band, cut off by the picture's edge.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --separator: light-dark(rgb(60 60 67 / 0.2), rgb(84 84 88 / 0.65));
+  --page: light-dark(#f2f2f7, #000);
+  --cell: light-dark(#fff, #1c1c1e);
+  --band: light-dark(#c7c7cc, #48484a);
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: wallet-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * The screen. Sizes inside are worked out from it (100cqw and 100cqh are the screen's): the cards' size, the strip of
+ * each card that shows in the stack, and where the pile sits.
+ */
+.screen {
+  /* The screen's size against a 402pt-wide iPhone (tan(atan2(a, b)) is a ÷ b as a number) */
+  --s: tan(atan2(100cqw, 402px));
+  --bar: calc(54px * var(--s));
+  /* The stack starts under the title row */
+  --top: calc(var(--bar) + 52px);
+  --card-w: calc(100cqw - 32px);
+  --card-h: calc(var(--card-w) / 1.586);
+  --strip: calc(var(--card-h) * 0.24);
+  /* The pile: its front card shows its top edge and a little more, with the home indicator over it */
+  --pile-front: calc(var(--strip) + 14px);
+  --pile: calc(100cqh - var(--top) - var(--pile-front));
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: wallet-screen / size;
+  background: var(--page);
+}
+
+/*
+ * A squarer picture: the top of a phone, its top 14px below the picture's edge and its bottom cut off. It's no wider
+ * than 62% of the height it shows, since the cards grow with the screen's width and the open card has to leave room
+ * for its details.
+ */
+@container wallet-tile (aspect-ratio > 0.62) {
+  .screen {
+    top: 14px;
+    width: min(360px, 100cqw - 48px, (100cqh - 14px) * 0.62);
+    margin-inline: auto;
+    border-radius: 44px 44px 0 0;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+
+  .homeIndicator {
+    display: none;
+  }
+}
+
+/* Status bar and Dynamic Island, drawn at an iPhone's 402pt width and scaled to the screen */
+.statusBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 402px;
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+}
+
+/* The time and the icons, each centered in the 132pt nearest its edge, level with the island's middle */
+.clock,
+.indicators {
+  position: absolute;
+  width: 132px;
+}
+
+.clock {
+  top: 19px;
+  left: 0;
+  line-height: 21px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicators {
+  top: 23.5px;
+  right: 0;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 138px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+/* The large title with Add and More on the right; with a card open, only More stays */
+.header {
+  position: absolute;
+  top: calc(var(--bar) + 2px);
+  right: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+}
+
+.title {
+  margin-right: auto;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 36px;
+  letter-spacing: -0.02em;
+}
+
+/* Liquid Glass: a translucent fill that blurs what's under it, a hairline edge and a light catch along the top */
+.round {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: light-dark(rgb(255 255 255 / 0.72), rgb(44 44 46 / 0.72));
+  backdrop-filter: blur(16px) saturate(180%);
+  box-shadow:
+    0 4px 14px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.35)),
+    inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.12)),
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.08));
+}
+
+.round svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.round .dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+.title,
+.round[data-hides] {
+  transition: opacity 260ms ease 160ms;
+}
+
+.tile[data-open] :is(.title, .round[data-hides]) {
+  opacity: 0;
+  transition-delay: 0ms;
+  transition-duration: 180ms;
+}
+
+/* Everything the stack takes, from its top down to the screen's bottom edge */
+.wallet {
+  position: absolute;
+  top: var(--top);
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+/*
+ * A card. In the stack each one sits a strip lower than the one before, on top of it. Open, the picked card rides
+ * up to the stack's top, and the others drop into the pile: the front card shows its top edge, the two behind it
+ * peek out 6px apart, each a little narrower, and the rest hide behind them.
+ */
+.card {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  z-index: calc(var(--i) + 1);
+  width: var(--card-w);
+  height: var(--card-h);
+  border-radius: calc(var(--card-w) * 0.045);
+  color: var(--ink);
+  background: var(--card);
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.1),
+    0 -1px 6px rgb(0 0 0 / 0.1);
+  translate: 0 calc(var(--i) * var(--strip));
+  transform-origin: 50% 0;
+  transition:
+    translate 560ms var(--ios),
+    scale 560ms var(--ios);
+}
+
+.tile[data-open] .card {
+  translate: 0 calc(var(--pile) - min(var(--depth), 2) * 6px);
+  scale: calc(1 - min(var(--depth), 2) * 0.05);
+}
+
+.tile[data-open] .card[data-picked] {
+  translate: 0 0;
+  scale: 1;
+}
+
+/* Each card's art: a flat color with its bank's mark and name in the card's ink */
+.card[data-tone='harbor'] {
+  --card: #1c1d21;
+  --ink: #e6e8eb;
+}
+
+.card[data-tone='linden'] {
+  --card: #2f4b72;
+  --ink: #fff;
+}
+
+.card[data-tone='vault'] {
+  --card: #0b6b3c;
+  --ink: #fff;
+}
+
+.card[data-tone='cityline'] {
+  --card: #f2c230;
+  --ink: #241d06;
+}
+
+.card[data-tone='ember'] {
+  --card: #b4532a;
+  --ink: #fff8f2;
+}
+
+.card[data-tone='sand'] {
+  --card: #e6dac4;
+  --ink: #3d3426;
+}
+
+/* The top edge: what shows of a card in the stack, so it's where a finger picks it */
+.edge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--strip);
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+.mark {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.markStroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Lines and shapes cut out of a mark in the card's color: the leaf's vein, the bean's crease, the tram's window */
+.markCut {
+  fill: none;
+  stroke: var(--card);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.markHole {
+  fill: var(--card);
+}
+
+.name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: -0.01em;
+}
+
+.label {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
+.number {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The open card's details: they fade in under it once it has risen, and run on beneath the pile */
+.details {
+  position: absolute;
+  top: calc(var(--card-h) + 14px);
+  right: 16px;
+  left: 16px;
+  opacity: 0;
+  translate: 0 10px;
+  transition:
+    opacity 180ms ease,
+    translate 180ms ease;
+}
+
+.tile[data-open] .details {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 320ms ease 260ms,
+    translate 460ms var(--ios) 200ms;
+}
+
+.balance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 20px;
+  background: var(--cell);
+}
+
+.amount {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.transactions {
+  margin-top: 14px;
+}
+
+.heading {
+  display: block;
+  margin: 0 0 8px 2px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 22px;
+  letter-spacing: -0.02em;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 12px;
+  background: var(--cell);
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 14px;
+}
+
+/* Hairlines between rows start where the text does, as in an inset grouped list */
+.row + .row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 54px;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+/* A merchant without a logo gets its category's symbol on the category's color */
+.category {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 5px;
+  border-radius: 7px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.category[data-tone='food'] {
+  background: light-dark(#ff9500, #ff9f0a);
+}
+
+.category[data-tone='ride'] {
+  background: light-dark(#5856d6, #5e5ce6);
+}
+
+.category[data-tone='music'] {
+  background: light-dark(#ff2d55, #ff375f);
+}
+
+.merchant {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.merchantName {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 19px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.merchantDetail {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--secondary);
+}
+
+.price {
+  font-size: 15px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Where the pile is while a card is open: a tap there puts the stack back */
+.pile {
+  position: absolute;
+  right: 16px;
+  bottom: 0;
+  left: 16px;
+  z-index: 10;
+  height: calc(var(--pile-front) + 12px);
+  visibility: hidden;
+}
+
+.tile[data-open] .pile {
+  visibility: visible;
+}
+
+.homeIndicator {
+  position: absolute;
+  bottom: calc(8px * var(--s));
+  left: 50%;
+  z-index: 11;
+  width: calc(134px * var(--s));
+  height: calc(5px * var(--s));
+  border-radius: 3px;
+  background: var(--label);
+  translate: -50% 0;
+}
+
+/*
+ * The finger: a gray touch with a light rim, as a screen recording shows it. It appears where it presses (the
+ * Everyday card's top edge, then the pile) and fades as it lifts; it moves only while it's out of sight.
+ */
+.finger {
+  position: absolute;
+  top: calc(var(--top) + 2.5 * var(--strip));
+  left: 66%;
+  z-index: 12;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 240ms ease,
+    visibility 0s linear 240ms;
+}
+
+.tile[data-finger='pile'] .finger {
+  top: calc(100cqh - var(--pile-front) + var(--strip) / 2);
+  left: 50%;
+}
+
+.tile[data-down] .finger {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms var(--ios),
+    visibility 0s;
+}
+
+/* Reduced motion: the card stays open (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
