@@ -1,0 +1,505 @@
+/*
+ * A clock app on an Android phone in Material 3, in the light and dark schemes of one teal seed color: a pale or deep
+ * teal-gray surface, rounded cards on a tinted container, a navigation bar with a pill behind the selected icon. The
+ * screen fills a picture shaped like a phone; a squarer or wider picture shows a phone up to 360px wide instead,
+ * cropped at the bottom, with its black border and band.
+ *
+ * The move: the three pages lie one over the other. The one leaving fades out over the first 35% of the transition's
+ * eased progress and doesn't scale; the one arriving fades in over the rest while it grows from 92%. Only opacity and
+ * scale change. The duration, the easing and the two fades (as linear() easings) come from FadeThrough.
+ */
+.tile {
+  --surface: light-dark(#f4fbfa, #0e1514);
+  --surface-container: light-dark(#e9efee, #1a2120);
+  --surface-container-highest: light-dark(#dde4e3, #2f3635);
+  --on-surface: light-dark(#161d1d, #dde4e3);
+  --on-surface-variant: light-dark(#3f4948, #bec9c8);
+  --outline: light-dark(#6f7979, #899392);
+  --primary: light-dark(#006a6a, #80d5d4);
+  --on-primary: light-dark(#fff, #003737);
+  --primary-container: light-dark(#9cf1f0, #004f4f);
+  --on-primary-container: light-dark(#002020, #9cf1f0);
+  --secondary-container: light-dark(#cce8e7, #324b4b);
+  --on-secondary-container: light-dark(#051f1f, #cce8e7);
+  --band: light-dark(#c7c7cc, #48484a);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: fade-through-tile / size;
+  font-family: var(--font-sans);
+  color: var(--on-surface);
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: fade-through-screen / size;
+  background: var(--surface);
+}
+
+@container fade-through-tile (aspect-ratio > 0.75) {
+  .screen {
+    top: 14px;
+    width: min(360px, 100cqw - 48px);
+    margin-inline: auto;
+    border-radius: 36px 36px 0 0;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+}
+
+.app {
+  --status: 34px;
+  --nav: 80px;
+
+  position: absolute;
+  inset: 0;
+}
+
+.icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.filled {
+  fill: currentColor;
+  stroke: none;
+}
+
+.statusBar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--status);
+  padding: 0 20px;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.camera {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #000;
+  translate: -50% 0;
+}
+
+.indicators {
+  display: flex;
+  gap: 3px;
+}
+
+.indicators .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* The pages' place, between the status bar and the navigation bar */
+.pages {
+  position: absolute;
+  top: var(--status);
+  right: 0;
+  bottom: var(--nav);
+  left: 0;
+}
+
+/*
+ * A page. Leaving, it fades out on the fade-out easing, which is done at 35% of the eased progress, and only then takes
+ * its 92% scale for next time; arriving, it fades in on the fade-in easing and grows to full size on the emphasized
+ * easing, both over the whole duration.
+ */
+.page {
+  position: absolute;
+  inset: 0;
+  padding: 0 16px;
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.92;
+  transition:
+    opacity var(--duration) var(--fade-out),
+    scale 0s linear var(--duration),
+    visibility 0s linear var(--duration);
+}
+
+.page[data-current] {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity var(--duration) var(--fade-in),
+    scale var(--duration) var(--emphasized),
+    visibility 0s;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  font-size: 24px;
+  line-height: 32px;
+}
+
+/* Add alarm, at the end of the title's row */
+.titleAction {
+  margin-right: 4px;
+  color: var(--on-surface-variant);
+}
+
+/* Alarm: a card per alarm, the time large, a switch at the end */
+.cards {
+  display: grid;
+  gap: 8px;
+}
+
+.alarm {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px 14px 20px;
+  border-radius: 24px;
+  background: var(--surface-container);
+}
+
+.alarmText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.alarmTime {
+  font-size: 38px;
+  line-height: 46px;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.alarm:not([data-on]) .alarmTime {
+  color: var(--on-surface-variant);
+}
+
+.period {
+  margin-left: 4px;
+  font-size: 16px;
+  letter-spacing: 0;
+}
+
+.days {
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--on-surface-variant);
+}
+
+/* The switch: on, a primary track with the thumb at the end; off, an outlined track with a smaller thumb */
+.switch {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  border: 2px solid var(--outline);
+  border-radius: 16px;
+  background: var(--surface-container-highest);
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--outline);
+}
+
+.alarm[data-on] .switch {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.alarm[data-on] .switch::after {
+  top: 2px;
+  left: 22px;
+  width: 24px;
+  height: 24px;
+  background: var(--on-primary);
+}
+
+/* Clock: the time now, large, then a card per city */
+.now {
+  display: block;
+  margin-top: 4px;
+  font-size: 56px;
+  font-weight: 300;
+  line-height: 64px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.nowPeriod {
+  margin-left: 6px;
+  font-size: 20px;
+  letter-spacing: 0;
+}
+
+.date {
+  display: block;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--on-surface-variant);
+}
+
+.cities {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.city {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px 12px 20px;
+  border-radius: 24px;
+  background: var(--surface-container);
+}
+
+.cityText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.cityName {
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.cityTime {
+  flex: none;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Timer: a ring for the time left, the time in it, Reset and pause under it */
+.timer {
+  position: relative;
+  display: grid;
+  place-items: center;
+  /* As large as the screen's width allows, and on a short screen as its height allows under the title */
+  width: min(220px, 100cqw - 64px, 100cqh - 202px);
+  aspect-ratio: 1;
+  margin: 8px auto 0;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+}
+
+.ring circle {
+  fill: none;
+  stroke-width: 5;
+}
+
+.track {
+  stroke: var(--surface-container-highest);
+}
+
+.left {
+  stroke: var(--primary);
+  stroke-linecap: round;
+  stroke-dasharray: 64 100;
+}
+
+.timerText {
+  display: grid;
+  justify-items: center;
+}
+
+.timerLabel {
+  font-size: 14px;
+  color: var(--on-surface-variant);
+}
+
+.timerTime {
+  font-size: 48px;
+  font-weight: 300;
+  line-height: 56px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timerAdd {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--primary);
+}
+
+.timerActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 20px;
+}
+
+/* A short screen keeps the ring and leaves the buttons out */
+@container fade-through-screen (height < 470px) {
+  .timerActions {
+    display: none;
+  }
+}
+
+.tonal {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 24px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--on-secondary-container);
+  background: var(--secondary-container);
+}
+
+.pause {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
+/* The navigation bar: three destinations, a pill behind the selected one's icon */
+.nav {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: var(--nav);
+  background: var(--surface-container);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 12px;
+  color: var(--on-surface-variant);
+}
+
+.indicator {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 32px;
+}
+
+/* The pill: it grows out from the middle when its destination is selected, and fades when it isn't */
+.indicator::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: var(--secondary-container);
+  opacity: 0;
+  scale: 0.5 1;
+  transition:
+    opacity 100ms linear,
+    scale 0s linear 100ms;
+}
+
+.item[data-selected] .indicator::before {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 100ms linear,
+    scale 200ms var(--emphasized);
+}
+
+.indicator .icon {
+  position: relative;
+}
+
+.item[data-selected] {
+  color: var(--on-surface);
+}
+
+.item[data-selected] .indicator {
+  color: var(--on-secondary-container);
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+}
+
+/* The finger: a gray touch with a light rim, as a screen recording shows it, on the destination it taps */
+.finger {
+  position: absolute;
+  top: 28px;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  scale: 1.15;
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    scale 180ms ease,
+    visibility 0s linear 180ms;
+}
+
+.finger[data-shown] {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 140ms ease,
+    visibility 0s;
+}
+
+/* Reduced motion: the Clock tab rests (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile *,
+  .tile *::before {
+    transition: none !important;
+  }
+}
