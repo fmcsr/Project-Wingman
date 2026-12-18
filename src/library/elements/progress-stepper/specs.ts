@@ -12,7 +12,16 @@ export const progressStepperSpecs: UiElementSpec[] = [
     variant: '4 steps · numbered, with connectors',
     summary:
       'The row of steps above a form that’s split into parts: which steps are done, which one you’re on and how many are left. On a phone it shrinks to “Step 2 of 4” over a segmented bar.',
-    aliases: ['stepper', 'wizard steps', 'progress tracker', 'step indicator', 'the numbered circles at the top'],
+    aliases: [
+      'stepper',
+      'wizard steps',
+      'progress tracker',
+      'step indicator',
+      'the numbered circles at the top',
+      'multi-step progress bar',
+      'checkout steps',
+      'onboarding steps',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -33,6 +42,31 @@ export const progressStepperSpecs: UiElementSpec[] = [
         value: 'Back · Continue',
         plain:
           'Going back undoes the step’s check but not what you typed, so moving between steps never costs any work.',
+      },
+    ],
+    platforms: {
+      ios: { name: 'Step indicator', api: 'Custom view; no built-in component (SwiftUI ProgressView for a plain bar)' },
+      android: {
+        name: 'Step indicator',
+        api: 'Custom view; no built-in component (Jetpack Compose LinearProgressIndicator for a plain bar)',
+      },
+      web: {
+        name: 'Stepper',
+        api: 'Custom component; no built-in one (an <ol> with aria-current="step" on the current step)',
+      },
+    },
+    useInstead: [
+      {
+        element: 'quantity-stepper',
+        when: 'To change a number up or down one at a time, like a quantity: iOS calls that a stepper.',
+      },
+      {
+        element: 'breadcrumbs',
+        when: 'To show where a page sits in the site, rather than how far through a task someone is.',
+      },
+      {
+        element: 'animated-tabs',
+        when: 'When the parts can be filled in any order: tabs let people move between them freely.',
       },
     ],
   },

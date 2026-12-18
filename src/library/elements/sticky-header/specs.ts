@@ -9,7 +9,16 @@ export const stickyHeaderSpecs: UiElementSpec[] = [
     variant: 'Condensing · stays at the top',
     summary:
       'The bar at the top of the page that stays pinned there while you scroll, so the product’s name and the way to buy it are always in reach.',
-    aliases: ['sticky nav', 'fixed header', 'top bar', 'local nav', 'the bar that follows you down'],
+    aliases: [
+      'sticky nav',
+      'fixed header',
+      'top bar',
+      'local nav',
+      'the bar that follows you down',
+      'navbar',
+      'sticky menu',
+      'header that shrinks on scroll',
+    ],
     concepts: [
       {
         kind: 'behavior',
@@ -31,6 +40,27 @@ export const stickyHeaderSpecs: UiElementSpec[] = [
         value: '380ms · 160ms into the scroll',
         plain:
           'The change starts a moment after the page begins to move, when it passes the threshold, and takes a little over a third of a second.',
+      },
+    ],
+    platforms: {
+      ios: {
+        name: 'Navigation bar with a large title',
+        api: 'SwiftUI .navigationBarTitleDisplayMode(.large) in a NavigationStack · UIKit prefersLargeTitles',
+      },
+      android: {
+        name: 'Large top app bar',
+        api: 'Jetpack Compose Material 3 LargeTopAppBar with TopAppBarDefaults.exitUntilCollapsedScrollBehavior()',
+      },
+      web: { name: 'Sticky header', api: 'CSS position: sticky with top: 0 on a <header>' },
+    },
+    useInstead: [
+      {
+        element: 'collapsible-sidebar',
+        when: 'In an app with many sections, where navigation down the side leaves the full height for content.',
+      },
+      {
+        element: 'scrollspy',
+        when: 'On a long page of sections, to keep a list of them in view and show which one is being read.',
       },
     ],
   },

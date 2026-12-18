@@ -9,7 +9,16 @@ export const scrollspySpecs: UiElementSpec[] = [
     variant: 'Scrollspy · column, or a compact bar on narrow screens',
     summary:
       'The “On this page” list of a long article’s sections. It keeps track of where you are as you read, and jumps to a section when you click it.',
-    aliases: ['on this page', 'TOC', 'page outline', 'jump links', 'the list on the right'],
+    aliases: [
+      'on this page',
+      'TOC',
+      'page outline',
+      'jump links',
+      'the list on the right',
+      'in-page navigation',
+      'anchor links',
+      'section links',
+    ],
     concepts: [
       {
         kind: 'behavior',
@@ -31,6 +40,30 @@ export const scrollspySpecs: UiElementSpec[] = [
         value: 'below 460px wide',
         plain:
           'Where there’s no room for a column, it turns into a bar at the top that names the current section. Tapping it opens the full list.',
+      },
+    ],
+    platforms: {
+      web: {
+        name: 'Table of contents with scrollspy',
+        api: 'Custom; no built-in component (an IntersectionObserver on the headings, or the experimental CSS scroll-target-group with :target-current)',
+      },
+    },
+    useInstead: [
+      {
+        element: 'collapsible-sidebar',
+        when: 'For the site’s own sections, listed down the side of every page, rather than one page’s headings.',
+      },
+      {
+        element: 'reading-progress',
+        when: 'For an article with no sections to jump to: a thin line that shows how far through it someone is.',
+      },
+      {
+        element: 'breadcrumbs',
+        when: 'To show where the page sits in the site, rather than where the reader is on the page.',
+      },
+      {
+        element: 'accordion',
+        when: 'For separate questions people pick from, rather than one long text read from top to bottom.',
       },
     ],
   },

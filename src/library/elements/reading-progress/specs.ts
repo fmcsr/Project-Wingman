@@ -41,7 +41,15 @@ export const readingProgressSpecs: UiElementSpec[] = [
     variant: '3px · under the sticky header',
     summary:
       'A thin line that fills from left to right as you scroll through the article, so you always see how far you are and how much is left.',
-    aliases: ['scroll progress bar', 'reading indicator', 'progress line', 'the line at the top that fills up'],
+    aliases: [
+      'scroll progress bar',
+      'reading indicator',
+      'progress line',
+      'the line at the top that fills up',
+      'article progress bar',
+      'page progress bar',
+      'reading bar',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -62,6 +70,31 @@ export const readingProgressSpecs: UiElementSpec[] = [
         value: 'from the title to the last paragraph',
         plain:
           'It measures the article, not the comments and footer under it, so it reaches the end when the reading does.',
+      },
+    ],
+    platforms: {
+      ios: {
+        name: 'Reading progress bar',
+        api: 'Custom view; no built-in component (SwiftUI ProgressView fed by .onScrollGeometryChange)',
+      },
+      android: {
+        name: 'Reading progress bar',
+        api: 'Custom view; no built-in component (Jetpack Compose LinearProgressIndicator fed by ScrollState)',
+      },
+      web: {
+        name: 'Scroll progress bar',
+        api: 'CSS animation-timeline: scroll() driving scaleX() on a bar; no built-in component',
+      },
+    },
+    useInstead: [
+      {
+        element: 'scrollspy',
+        when: 'On a long page of sections, to show which one is being read and jump between them.',
+      },
+      { element: 'progress-stepper', when: 'For progress through the steps of a form, rather than down a page.' },
+      {
+        element: 'scroll-reveal',
+        when: 'To stage one statement as it scrolls into view, rather than track the whole article.',
       },
     ],
   },

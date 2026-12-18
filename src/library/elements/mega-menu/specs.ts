@@ -45,7 +45,16 @@ export const megaMenuSpecs: UiElementSpec[] = [
     variant: 'Morphing dropdown · Products',
     summary:
       'A big dropdown panel that lays out a whole section of a site at once: groups of links with icons and short descriptions, a featured card and a row of links along the bottom.',
-    aliases: ['dropdown menu', 'flyout menu', 'nav dropdown', 'mega dropdown', 'the big menu under the header'],
+    aliases: [
+      'dropdown menu',
+      'flyout menu',
+      'nav dropdown',
+      'mega dropdown',
+      'the big menu under the header',
+      'navigation menu',
+      'header dropdown',
+      'hover menu',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -77,6 +86,23 @@ export const megaMenuSpecs: UiElementSpec[] = [
         value: 'rotateX(-14deg) → 0 + fade · 250ms in, 180ms out',
         plain:
           'It swings down a little from its top edge as it fades in. It stays open while the pointer travels into the panel, and closes, a bit faster, once the pointer has left both.',
+      },
+    ],
+    platforms: {
+      web: { name: 'Mega menu', api: 'shadcn/ui Navigation Menu (Radix Navigation Menu)' },
+    },
+    useInstead: [
+      {
+        element: 'popover',
+        when: 'For a handful of links or options under one button, where a big panel would be too much.',
+      },
+      {
+        element: 'accordion',
+        when: 'On a phone, where the menu becomes a full-screen list whose groups open one under another.',
+      },
+      {
+        element: 'collapsible-sidebar',
+        when: 'Inside an app, where its sections stay listed down the side instead of behind the header.',
       },
     ],
   },
