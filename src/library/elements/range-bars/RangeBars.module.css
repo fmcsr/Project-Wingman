@@ -1,0 +1,327 @@
+/*
+ * A phone's weather app: white type over the sky, a day sky in the light theme and a night sky in the dark one, flat
+ * rather than the app's moving backdrop. The forecast sits on a translucent card with hairlines between the days.
+ * The bars are the only strong color, and their color is data: the temperatures they span.
+ */
+.tile {
+  --sky: light-dark(#3d7cc9, #101b30);
+  --card: light-dark(rgb(0 30 80 / 0.16), rgb(255 255 255 / 0.07));
+  /* The card's color over the sky, for the ring that sets today's dot apart from its bar */
+  --card-solid: light-dark(#336db6, #212b3f);
+  --ink: #ffffff;
+  --ink-2: rgb(255 255 255 / 0.62);
+  --hairline: rgb(255 255 255 / 0.2);
+  --track: light-dark(rgb(0 24 64 / 0.24), rgb(0 0 0 / 0.32));
+  --chance: #7fd4ff;
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--sky);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The places side by side; a swipe moves the strip a whole screen */
+.strip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  transition: translate 480ms var(--ios);
+}
+
+.tile[data-page='1'] .strip {
+  translate: -100% 0;
+}
+
+/*
+ * A place: the city and its weather now, then the forecast card. Rows share the height under the card's header
+ * (32–40px); on short tiles they stay 32px and the card runs on past the bottom, as on a phone.
+ */
+.page {
+  --head: 103px;
+  --bottom: 0px;
+  --row: clamp(32px, (100cqh - var(--head) - var(--bottom) - 8px) / 10, 40px);
+
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 16px 10px 0;
+}
+
+.place {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  height: 45px;
+  margin-bottom: 12px;
+  white-space: nowrap;
+}
+
+.city {
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.conditions {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 17px;
+}
+
+.card {
+  flex: none;
+  width: 100%;
+  max-width: 440px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.cardHeader svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A day: its name, the sky, the low, the bar, the high */
+.row {
+  display: grid;
+  grid-template-columns: 44px 26px 30px minmax(0, 1fr) 30px;
+  align-items: center;
+  column-gap: 8px;
+  height: var(--row);
+  border-top: 0.5px solid var(--hairline);
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sky {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.symbol {
+  width: 21px;
+  height: 21px;
+}
+
+.sun {
+  fill: #ffd23f;
+}
+
+.rays {
+  fill: none;
+  stroke: #ffd23f;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.cloud {
+  fill: #ffffff;
+}
+
+.drops {
+  fill: none;
+  stroke: var(--chance);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+
+.flakes {
+  fill: #ffffff;
+}
+
+/* The chance of rain or snow, in light blue under the symbol */
+.chance {
+  margin-top: -1px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 11px;
+  color: var(--chance);
+}
+
+.low {
+  text-align: right;
+  color: var(--ink-2);
+}
+
+.high {
+  text-align: right;
+}
+
+/*
+ * The track: the week's scale, lowest low on the left to highest high on the right, as a dim capsule; 16px tall for
+ * pointing, 5px drawn. The bar paints the temperature gradient along the whole track and clips it to its own low and
+ * high (--lo and --hi, shares of the scale), so the bars of a week are slices of one gradient.
+ */
+.track {
+  position: relative;
+  height: 16px;
+}
+
+.track::before,
+.bar {
+  content: '';
+  position: absolute;
+  top: calc(50% - 2.5px);
+  right: 0;
+  left: 0;
+  height: 5px;
+  border-radius: 3px;
+}
+
+.track::before {
+  background: var(--track);
+}
+
+/* Before it grows in, a bar is clipped down to nothing at its middle; it opens out both ways, row after row */
+.bar {
+  clip-path: inset(0 calc((1 - var(--mid)) * 100%) 0 calc(var(--mid) * 100%) round 3px);
+}
+
+.page[data-grown] .bar {
+  clip-path: inset(0 calc((1 - var(--hi)) * 100%) 0 calc(var(--lo) * 100%) round 3px);
+  transition: clip-path 640ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 55ms);
+}
+
+/* Now: a white dot on today's bar at the temperature this moment, ringed in the card's color; it lands once the bars are in */
+.now {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--at) * 100%);
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 2px var(--card-solid);
+  scale: 0;
+}
+
+.page[data-grown] .now {
+  scale: 1;
+  transition: scale 320ms cubic-bezier(0.34, 1.56, 0.64, 1) 760ms;
+}
+
+/* The bottom bar, on tiles tall enough for all ten days: the map, a location arrow and a dot for the places, the list */
+.toolbar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 16px;
+  border-top: 0.5px solid var(--hairline);
+  background: var(--sky);
+}
+
+.toolbar > svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pages {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.here {
+  width: 9px;
+  height: 9px;
+  fill: rgb(255 255 255 / 0.45);
+  transition: fill 200ms;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.45);
+  transition: background-color 200ms;
+}
+
+.here[data-current] {
+  fill: var(--ink);
+}
+
+.dot[data-current] {
+  background: var(--ink);
+}
+
+/* The finger: on the right or the left, shown while it touches; a swipe carries it across with the page */
+.finger {
+  position: absolute;
+  top: 44%;
+  left: 0;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid rgb(255 255 255 / 0.9);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.28);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  scale: 0.8;
+  translate: 76cqw 0;
+  pointer-events: none;
+  transition:
+    opacity 160ms ease,
+    scale 160ms ease,
+    translate 480ms var(--ios);
+}
+
+.tile[data-finger='left'] .finger {
+  translate: 24cqw 0;
+}
+
+.tile[data-touch] .finger {
+  opacity: 1;
+  scale: 1;
+}
+
+@container (height >= 440px) {
+  .page {
+    --bottom: 44px;
+  }
+
+  .toolbar {
+    display: flex;
+  }
+}
