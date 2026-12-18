@@ -1,0 +1,451 @@
+/*
+ * A phone watching a live video, after Instagram Live: the video fills the screen and everything over it is white, so
+ * it looks the same in both themes. Jade, the Loop example's color, marks the Live badge, the host's ring and the
+ * viewer's own hearts.
+ *
+ * The screen fills a picture shaped like a phone; a squarer picture shows the lower part of a phone up to 320px wide
+ * instead, with the header moved down into view. Sizes come from the screen, not the tile: its width (--sw) and
+ * height (--sh), a point of an iPhone 402pt wide (--u), and how much of it is cut off at the top (--hidden).
+ */
+.tile {
+  --accent: #00a67e;
+  --ring: conic-gradient(from 210deg, #b5e853, #00a67e 50%, #b5e853);
+  --band: light-dark(#c7c7cc, #48484a);
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: floating-reactions-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+.screen {
+  --sw: 100cqw;
+  --sh: 100cqh;
+  --hidden: 0px;
+  --u: calc(var(--sw) / 402);
+  /* The bottom bar's foot, above the home indicator, and the room the reactions rise through */
+  --bar-bottom: calc(30 * var(--u) + 4px);
+  --room: calc(100cqh - 84 * var(--u) - 102px);
+  --row: 34px;
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+@container floating-reactions-tile (aspect-ratio > 0.62) {
+  .screen {
+    --phone: min(320px, 100cqw - 48px);
+    --sw: var(--phone);
+    --sh: calc(var(--phone) * 874 / 402);
+    --hidden: calc(var(--sh) - 100cqh + 14px);
+    --room: calc(100cqh - 30 * var(--u) - 126px);
+
+    top: auto;
+    right: auto;
+    bottom: 14px;
+    left: calc(50% - var(--phone) / 2);
+    width: var(--phone);
+    height: var(--sh);
+    border-radius: 0 0 44px 44px;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+}
+
+.icon {
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3));
+}
+
+/* The live video, framed on the cook and the flame in the part of the screen in view */
+.video {
+  position: absolute;
+  inset: var(--hidden) 0 0;
+  width: 100%;
+  height: calc(100% - var(--hidden));
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+/* A soft dark fade at the top and the bottom keeps the white header and comments readable over any frame */
+.shade {
+  position: absolute;
+  inset: var(--hidden) 0 0;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0.35), transparent 22%),
+    linear-gradient(0deg, rgb(0 0 0 / 0.55), transparent 50%);
+}
+
+/* The status bar, on a full-height phone only */
+.statusBar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(54 * var(--u));
+  font-size: calc(17 * var(--u));
+  font-weight: 600;
+}
+
+.time,
+.indicators {
+  position: absolute;
+  width: calc(132 * var(--u));
+}
+
+.time {
+  top: calc(19 * var(--u));
+  left: 0;
+  line-height: calc(21 * var(--u));
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicators {
+  top: calc(23.5 * var(--u));
+  right: 0;
+  /* The icons are drawn at 402pt; this is the screen's width over that, as a number (tan(atan2()) divides lengths) */
+  scale: max(0.75, tan(atan2(var(--sw), 402px)));
+}
+
+.island {
+  position: absolute;
+  top: calc(11 * var(--u));
+  left: calc(50% - 63 * var(--u));
+  width: calc(126 * var(--u));
+  height: calc(37 * var(--u));
+  border-radius: calc(18.5 * var(--u));
+  background: #000;
+}
+
+/* The header: the host with their ring, Live and the viewer count, and the close button */
+.header {
+  position: absolute;
+  top: max(var(--hidden) + 12px, 54 * var(--u) + 2px);
+  right: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+}
+
+.host {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ring {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--ring);
+}
+
+/*
+ * The host is the cook: his picture is his face, cut from the video's photo. The photo is 5.6 times the circle's
+ * width, placed so his face (79% across, 18.5% down it) sits in the middle.
+ */
+.avatar {
+  position: absolute;
+  inset: 2px;
+  overflow: hidden;
+  border: 2px solid #000;
+  border-radius: 50%;
+  background: #000;
+}
+
+.avatar img {
+  position: absolute;
+  top: -150%;
+  left: -390%;
+  width: 560%;
+  max-width: none;
+}
+
+.handle {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+.badges {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.live,
+.viewers {
+  display: flex;
+  align-items: center;
+  height: 20px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.live {
+  padding: 0 6px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--accent);
+}
+
+.viewers {
+  gap: 3px;
+  padding: 0 6px 0 4px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: rgb(0 0 0 / 0.4);
+}
+
+.viewers .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+  filter: none;
+}
+
+.close {
+  width: 22px;
+  height: 22px;
+}
+
+/*
+ * The comments: a picture, the name above the words, newest at the bottom. Each new one fades in at the bottom as
+ * the list slides up a row, and the oldest fades out at the top.
+ */
+.comments {
+  position: absolute;
+  right: 72px;
+  bottom: calc(var(--bar-bottom) + 50px);
+  left: 12px;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  translate: 0 calc((1 - var(--slide, 1)) * var(--row));
+  mask-image: linear-gradient(180deg, transparent, #000 38%);
+}
+
+.comment {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  grid-template-rows: 15px 17px;
+  column-gap: 8px;
+  height: var(--row);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+}
+
+.comment:last-child {
+  opacity: var(--slide, 1);
+}
+
+.commenter {
+  grid-row: span 2;
+  align-self: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.text {
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 17px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The bottom bar: the comment field, share and the heart */
+.bar {
+  position: absolute;
+  right: 12px;
+  bottom: var(--bar-bottom);
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 40px;
+}
+
+.field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: 19px;
+  font-size: 13.5px;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.like {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  transition: scale 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.like .icon {
+  width: 26px;
+  height: 26px;
+}
+
+.screen[data-down] .like {
+  scale: 0.82;
+  transition-duration: 80ms;
+  transition-timing-function: ease;
+}
+
+/*
+ * The reactions: a pool of elements over the heart's column. Each one in the air is placed by the clock: how far
+ * it has risen through the room (--rise), how far it has swung aside (--x), its tilt and its size.
+ */
+.reactions {
+  position: absolute;
+  right: 12px;
+  bottom: calc(var(--bar-bottom) + 46px);
+  width: 26px;
+  height: var(--room);
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  opacity: 0;
+  transform: translate(calc(var(--x, 0) * 1px), calc(var(--rise, 0) * -1 * var(--room)))
+    rotate(calc(var(--turn, 0) * 1deg)) scale(var(--scale, 1));
+  will-change: transform, opacity;
+}
+
+.mine,
+.theirs {
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.3));
+}
+
+.mine {
+  fill: var(--accent);
+}
+
+.theirs {
+  width: 24px;
+  height: 24px;
+  fill: rgb(255 255 255 / 0.92);
+}
+
+.emoji {
+  font-size: 22px;
+  line-height: 1;
+}
+
+/* The finger: a touch drawn on the screen, as a screen recording shows it, on the heart while it taps */
+.finger {
+  position: absolute;
+  right: calc(12px + 13px - 20px);
+  bottom: calc(var(--bar-bottom) + 20px - 20px);
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid rgb(255 255 255 / 0.55);
+  border-radius: 50%;
+  background: rgb(235 235 245 / 0.3);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 160ms ease,
+    scale 200ms ease;
+}
+
+.screen[data-down] .finger {
+  opacity: 1;
+  scale: 1;
+  transition-duration: 60ms, 100ms;
+}
+
+.homeIndicator {
+  position: absolute;
+  bottom: calc(8 * var(--u));
+  left: 50%;
+  width: calc(134 * var(--u));
+  height: calc(5 * var(--u));
+  border-radius: 3px;
+  background: #fff;
+  translate: -50% 0;
+}
+
+/* The narrowest phones: a smaller ring and tighter gaps, so the host's name still fits beside the badges */
+@container floating-reactions-tile (width < 260px) {
+  .header,
+  .host {
+    gap: 6px;
+  }
+
+  .ring {
+    width: 28px;
+    height: 28px;
+  }
+
+  .viewers .icon {
+    display: none;
+  }
+
+  .viewers {
+    padding-left: 6px;
+  }
+}
+
+/* Reduced motion: reactions stay where they are mid-flight (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
