@@ -1,8 +1,10 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { User } from '../auth/session';
 import { signOut } from '../auth/session';
 import { BrandMark } from '../brand/BrandMark';
 import { BriefPage } from '../brief/BriefPage';
 import { useBriefItems } from '../brief/briefStore';
+import { untilLanding } from '../brief/flyToBrief';
 import { ErrorBoundary } from '../errors/ErrorBoundary';
 import { PageError } from '../errors/PageError';
 import { ThemeToggle } from '../landing/ThemeToggle';
@@ -18,6 +20,35 @@ type WorkspaceProps = {
   /** The path's segments after /app: the library tab (or `brief`) and, optionally, an example id. */
   segments: string[];
 };
+
+/**
+ * The brief's count on the header's Brief link. A new count rolls in, up as it grows and down as it shrinks, and the
+ * badge lands with a small spring when an element is added; after Add to brief it waits for the check flying in. It
+ * stays mounted at 0, so the first element rolls in too.
+ */
+function BriefCount({ count }: { count: number }) {
+  const [counts, setCounts] = useState({ now: count, was: count });
+  if (counts.now !== count) setCounts({ now: count, was: counts.now });
+  const badge = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    badge.current?.style.setProperty('--wait', `${Math.round(untilLanding())}ms`);
+  }, [counts.now]);
+
+  if (counts.now === 0) return null;
+  const roll = counts.now === counts.was ? undefined : counts.now > counts.was ? 'up' : 'down';
+  return (
+    // A new key for each count starts the animations over
+    <span key={counts.now} ref={badge} className={styles.briefCount} data-roll={roll}>
+      <span className={styles.countNow}>{counts.now}</span>
+      {roll && counts.was > 0 && (
+        <span className={styles.countWas} aria-hidden="true">
+          {counts.was}
+        </span>
+      )}
+      <span className="sr-only"> {counts.now === 1 ? 'element' : 'elements'}</span>
+    </span>
+  );
+}
 
 /**
  * The signed-in area: the library at /app/mobile, /app/web, /app/watch and /app/elements, each example at
@@ -45,14 +76,14 @@ export function Workspace({ user, segments }: WorkspaceProps) {
             <span className={styles.brandName}>Project Wingman</span>
           </Link>
           <div className={styles.actions}>
-            <Link href="/app/brief" className={styles.briefLink} aria-current={page === 'brief' ? 'page' : undefined}>
+            <Link
+              href="/app/brief"
+              className={styles.briefLink}
+              aria-current={page === 'brief' ? 'page' : undefined}
+              data-brief-target
+            >
               Brief
-              {briefCount > 0 && (
-                <span className={styles.briefCount}>
-                  {briefCount}
-                  <span className="sr-only"> {briefCount === 1 ? 'element' : 'elements'}</span>
-                </span>
-              )}
+              <BriefCount count={briefCount} />
             </Link>
             <ThemeToggle />
             <span className={styles.user}>

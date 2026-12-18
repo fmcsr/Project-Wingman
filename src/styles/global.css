@@ -83,6 +83,37 @@ section[id] {
   white-space: nowrap;
 }
 
+/*
+ * Changing pages (changePage in router.tsx): the old page fades out quickly and the new one rises 8px as it fades in,
+ * the header stays put, and an example's picture grows from its card into its page. Theme changes keep the browser's
+ * plain crossfade. With reduced motion there's no transition at all.
+ */
+:root[data-transition='page']::view-transition-old(root) {
+  animation: var(--duration-fast) var(--ease-in) both page-out;
+}
+
+:root[data-transition='page']::view-transition-new(root) {
+  animation: var(--duration-base) var(--ease-out) 50ms both page-in;
+}
+
+:root[data-transition='page']::view-transition-group(example-picture) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-in-out);
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

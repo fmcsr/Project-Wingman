@@ -24,7 +24,8 @@ export function PhoneFrame({ before, label = 'this app', children }: PhoneFrameP
 
   return (
     <div ref={slotRef} className={styles.slot}>
-      <div className={styles.phone}>
+      {/* The picture an example's card grows from when it opens its page (router.tsx) */}
+      <div className={styles.phone} data-picture>
         <div
           className={styles.screen}
           style={before ? ({ '--split': `${compare.split}%` } as CSSProperties) : undefined}

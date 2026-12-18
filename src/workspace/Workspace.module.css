@@ -4,6 +4,11 @@
 }
 
 /* Unlike the landing page, the app header is a bar: it frames a working area rather than a story */
+/* The header stays put while the page under it changes (changePage in router.tsx) */
+:global(:root[data-transition='page']) .header {
+  view-transition-name: workspace-header;
+}
+
 .header {
   position: sticky;
   top: 0;
@@ -51,7 +56,7 @@
   text-decoration: none;
   color: var(--color-text);
   background: var(--color-fill-secondary);
-  transition: background-color 150ms;
+  transition: background-color var(--duration-fast);
 }
 
 .briefLink:has(.briefCount) {
@@ -64,6 +69,8 @@
 }
 
 .briefCount {
+  position: relative;
+  overflow: hidden;
   display: grid;
   place-items: center;
   min-width: 20px;
@@ -74,6 +81,71 @@
   font-variant-numeric: tabular-nums;
   color: var(--color-on-primary);
   background: var(--color-primary);
+}
+
+/*
+ * A new count rolls in, up as it grows and down as it shrinks, and the badge lands with a small spring when an element
+ * is added. After Add to brief, both wait for the check flying in (--wait, from flyToBrief.ts).
+ */
+.countWas {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.briefCount[data-roll] .countNow {
+  animation: count-in var(--duration-base) var(--ease-out) var(--wait, 0ms) backwards;
+}
+
+.briefCount[data-roll] .countWas {
+  animation: count-out var(--duration-base) var(--ease-out) var(--wait, 0ms) forwards;
+}
+
+.briefCount[data-roll='down'] .countNow {
+  animation-name: count-in-down;
+}
+
+.briefCount[data-roll='down'] .countWas {
+  animation-name: count-out-down;
+}
+
+.briefCount[data-roll='up'] {
+  animation: count-land var(--spring-duration) var(--spring) var(--wait, 0ms);
+}
+
+@keyframes count-in {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes count-out {
+  to {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes count-in-down {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes count-out-down {
+  to {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes count-land {
+  from {
+    transform: scale(1.25);
+  }
 }
 
 .user {
@@ -106,7 +178,7 @@
   color: var(--color-text);
   background: var(--color-fill-secondary);
   cursor: pointer;
-  transition: background-color 150ms;
+  transition: background-color var(--duration-fast);
 }
 
 .signOut:hover {

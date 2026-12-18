@@ -20,7 +20,8 @@ export function WatchFrame({ children }: { children: ReactNode }) {
 
   return (
     <div ref={slotRef} className={styles.slot}>
-      <div className={styles.watch}>
+      {/* The picture an example's card grows from when it opens its page (router.tsx) */}
+      <div className={styles.watch} data-picture>
         <span className={styles.crown} aria-hidden="true" />
         <span className={styles.sideButton} aria-hidden="true" />
         <div className={styles.case}>

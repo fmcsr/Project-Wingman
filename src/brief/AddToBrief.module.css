@@ -13,8 +13,8 @@
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background-color 150ms,
-    color 150ms;
+    background-color var(--duration-fast),
+    color var(--duration-fast);
 }
 
 .button svg {
@@ -67,4 +67,42 @@
 .button[data-tone='balloon']:focus-visible {
   outline: 2px solid var(--balloon-focus);
   outline-offset: 2px;
+}
+
+/* The check draws itself when the element goes in (pathLength is 1) */
+.draw {
+  stroke-dasharray: 1;
+  animation: draw var(--duration-base) var(--ease-out);
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* The check that flies from the button to the Brief link in the header (flyToBrief.ts) */
+.flyer {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.flyer > span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: var(--radius-full);
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}
+
+.flyer svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }

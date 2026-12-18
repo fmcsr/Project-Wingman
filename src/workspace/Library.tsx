@@ -253,13 +253,16 @@ export function Library({ platform }: { platform: Platform }) {
   );
 }
 
+/** A card's picture, which grows into the example's page when the card's link opens it. */
+const pictureOf = (link: HTMLAnchorElement) => link.closest('li')?.querySelector('[data-picture]');
+
 /** A phone or a watch, inspectable in place. */
 function DeviceCard({ example }: { example: LibraryExample }) {
   const Frame = example.platform === 'watch' ? FitWatch : FitPhone;
   return (
     <li className={styles.card}>
       <div className={styles.meta}>
-        <Link href={`/app/${example.platform}/${example.id}`} className={styles.name}>
+        <Link href={`/app/${example.platform}/${example.id}`} className={styles.name} picture={pictureOf}>
           {example.name}
         </Link>
         <span className={styles.kind}>{example.kind}</span>
@@ -284,7 +287,7 @@ function DeviceCard({ example }: { example: LibraryExample }) {
 function ElementCard({ example }: { example: LibraryExample }) {
   return (
     <li className={tiles.tile} data-size={example.size}>
-      <div className={tiles.picture}>
+      <div className={tiles.picture} data-picture>
         <InspectSurface
           label={example.name}
           specs={example.specs}
@@ -295,7 +298,7 @@ function ElementCard({ example }: { example: LibraryExample }) {
         </InspectSurface>
       </div>
       <div className={tiles.caption}>
-        <Link href={`/app/elements/${example.id}`} className={styles.tileName}>
+        <Link href={`/app/elements/${example.id}`} className={styles.tileName} picture={pictureOf}>
           {example.name}
         </Link>
         <span className={styles.tileCount}>{example.specs.length} parts</span>

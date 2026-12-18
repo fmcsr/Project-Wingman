@@ -97,6 +97,12 @@
   top: 88px;
 }
 
+/* While the page changes, the example's picture is the one its card grows from (changePage in router.tsx) */
+:global(:root[data-transition='page']) .elementTile,
+:global(:root[data-transition='page']) .phoneColumn [data-picture] {
+  view-transition-name: example-picture;
+}
+
 .elementTile {
   position: relative;
   width: 274px;
