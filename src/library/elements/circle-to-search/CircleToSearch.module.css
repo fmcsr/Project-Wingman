@@ -1,0 +1,633 @@
+/*
+ * An Android phone in light or dark mode on a social feed (Loop, the library's photo app: white or black, small type,
+ * outlined icons). The search is the system's own layer over it, in neutral Material 3 colors with one tonal blue for
+ * the chosen filter: a dimmed screen, a white line drawn by the finger, white corners around what was circled, and a
+ * sheet of results with 28px top corners. The screen fills a picture shaped like a phone; a squarer or wider picture
+ * shows a whole phone up to 360px wide, with its black border and band.
+ */
+.tile {
+  --page: light-dark(#ffffff, #000000);
+  --ink: light-dark(#0c1014, #f5f5f5);
+  --ink-2: light-dark(#737373, #a8a8a8);
+  --surface: light-dark(#fbfcff, #1a1c1e);
+  --container: light-dark(#eceff4, #2a2c30);
+  --on-surface: light-dark(#1a1c1e, #e3e2e6);
+  --on-surface-variant: light-dark(#44474e, #c4c6d0);
+  --outline: light-dark(#c4c6d0, #44474e);
+  --tonal: light-dark(#d6e3ff, #284777);
+  --on-tonal: light-dark(#001b3e, #d6e3ff);
+  --band: light-dark(#c7c7cc, #48484a);
+  /* Material's emphasized easing: a quick start that settles slowly */
+  --emphasized: cubic-bezier(0.2, 0, 0, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: circle-to-search-tile / size;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ink);
+  background: light-dark(#f2f2f4, #111113);
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: circle-to-search-screen / size;
+  background: var(--page);
+}
+
+@container circle-to-search-tile (aspect-ratio > 0.75) {
+  .screen {
+    top: 14px;
+    bottom: 14px;
+    width: min(360px, 100cqw - 48px);
+    margin-inline: auto;
+    border-radius: 32px;
+    box-shadow:
+      0 0 0 5px #000000,
+      0 0 0 7.5px var(--band);
+  }
+}
+
+.icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.filled {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* The frozen screen: the status bar and the app, with the search drawn over them */
+.shot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  transition: translate 450ms var(--emphasized);
+}
+
+.tile[data-phase='results'] .shot {
+  translate: 0 calc(var(--lift) * -1);
+}
+
+.statusBar {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  padding: 0 18px;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.camera {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #000000;
+  translate: -50% 0;
+}
+
+.indicators {
+  display: flex;
+  gap: 3px;
+}
+
+.indicators .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.topBar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  padding: 0 12px;
+}
+
+/* The app's wordmark in round strokes, drawn so it renders the same everywhere */
+.wordmark {
+  width: 40px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.3;
+  stroke-linecap: round;
+}
+
+.topIcons {
+  display: flex;
+  gap: 16px;
+}
+
+/* The feed, scrolled to the post with the sneakers: laid out from the bottom up, the post before cut off at the top */
+.feed {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 0;
+  padding-bottom: 24px;
+  overflow: hidden;
+}
+
+.photoBefore {
+  flex: none;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.photoBefore img,
+.avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  height: 36px;
+  padding: 0 12px;
+}
+
+.save {
+  margin-left: auto;
+}
+
+.line {
+  flex: none;
+  margin: 0;
+  padding: 0 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.line + .line {
+  margin-top: 2px;
+}
+
+.postHeader {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  margin-top: 8px;
+  padding: 0 8px 0 12px;
+}
+
+.avatar {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.byline {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.place {
+  font-size: 10px;
+  line-height: 12px;
+  color: var(--ink-2);
+}
+
+/* The photo: the sneakers on their light gray backdrop, set in a frame of the same gray with room around them */
+.photo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #f2f2f2;
+}
+
+.photo img {
+  display: block;
+  width: 88%;
+  height: auto;
+}
+
+/* On a short screen the feed loses its top bar and the likes and caption, and the photo is cropped wider */
+@container circle-to-search-screen (height < 520px) {
+  .extra {
+    display: none;
+  }
+}
+
+@container circle-to-search-screen (height < 420px) {
+  .topBar {
+    display: none;
+  }
+
+  /* 74% of the width is 92% of the height here: the photo is 10:7, the frame 16:9 */
+  .photo {
+    aspect-ratio: 16 / 9;
+  }
+
+  .photo img {
+    width: 74%;
+  }
+}
+
+/* The screen dims as it freezes, so the white line shows on any photo */
+.dim {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.32);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.tile:is([data-phase='armed'], [data-phase='touch'], [data-phase='draw'], [data-phase='lift']) .dim {
+  opacity: 1;
+}
+
+/*
+ * The line: white with round ends and a faint dark edge, drawn as the finger moves. It shares its path with the
+ * finger, and the drawn length and the finger's place along the path move on the same timing, so the line ends
+ * under the finger.
+ */
+.stroke {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.stroke path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 1.5px rgb(0 0 0 / 0.35));
+}
+
+.tile:is([data-phase='draw'], [data-phase='lift'], [data-phase='select']) .stroke path {
+  stroke-dashoffset: 0;
+}
+
+.tile[data-phase='draw'] .stroke path {
+  transition: stroke-dashoffset 1000ms cubic-bezier(0.45, 0, 0.4, 1);
+}
+
+/* Once the finger lifts, the line gives way to the selection */
+.tile[data-phase='select'] .stroke {
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+/* The selection: clear inside, everything else under a darker veil, and four white corners */
+.selection {
+  position: absolute;
+  top: var(--sel-y);
+  left: var(--sel-x);
+  width: var(--sel-w);
+  height: var(--sel-h);
+  border-radius: 16px;
+  box-shadow: 0 0 0 200vmax rgb(0 0 0 / 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.tile:is([data-phase='select'], [data-phase='results']) .selection {
+  opacity: 1;
+}
+
+.corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 0 solid #ffffff;
+  filter: drop-shadow(0 0 1.5px rgb(0 0 0 / 0.35));
+  scale: 1.15;
+  transition: scale 350ms var(--emphasized);
+}
+
+.tile:is([data-phase='select'], [data-phase='results']) .corner {
+  scale: 1;
+}
+
+.corner[data-corner^='n'] {
+  top: -2px;
+  border-top-width: 4px;
+}
+
+.corner[data-corner^='s'] {
+  bottom: -2px;
+  border-bottom-width: 4px;
+}
+
+.corner[data-corner$='w'] {
+  left: -2px;
+  border-left-width: 4px;
+}
+
+.corner[data-corner$='e'] {
+  right: -2px;
+  border-right-width: 4px;
+}
+
+.corner[data-corner='nw'] {
+  border-top-left-radius: 16px;
+  transform-origin: 100% 100%;
+}
+
+.corner[data-corner='ne'] {
+  border-top-right-radius: 16px;
+  transform-origin: 0 100%;
+}
+
+.corner[data-corner='sw'] {
+  border-bottom-left-radius: 16px;
+  transform-origin: 100% 0;
+}
+
+.corner[data-corner='se'] {
+  border-bottom-right-radius: 16px;
+  transform-origin: 0 0;
+}
+
+/* The search bar that comes up from the bottom with the frozen screen */
+.bar {
+  position: absolute;
+  right: 12px;
+  bottom: 22px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  color: var(--on-surface-variant);
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+  opacity: 0;
+  translate: 0 24px;
+  transition:
+    opacity 250ms ease,
+    translate 350ms var(--emphasized);
+}
+
+.tile:is([data-phase='armed'], [data-phase='touch'], [data-phase='draw'], [data-phase='lift'], [data-phase='select']) .bar {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.barText {
+  flex: 1;
+  font-size: 13px;
+}
+
+/* The results: a sheet that slides up from the bottom as tall as layout allows */
+.sheet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  height: var(--sheet);
+  overflow: hidden;
+  border-radius: 28px 28px 0 0;
+  color: var(--on-surface);
+  background: var(--surface);
+  box-shadow: 0 -2px 12px rgb(0 0 0 / 0.16);
+  translate: 0 110%;
+  transition: translate 450ms var(--emphasized);
+}
+
+.tile[data-phase='results'] .sheet {
+  translate: 0 0;
+}
+
+.grabber {
+  flex: none;
+  width: 32px;
+  height: 4px;
+  margin: 10px auto 8px;
+  border-radius: 2px;
+  background: var(--outline);
+}
+
+/* The search box: what was circled, as a thumbnail, and room to add words to it */
+.query {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  margin: 0 12px;
+  padding: 0 14px 0 8px;
+  border-radius: 22px;
+  color: var(--on-surface-variant);
+  background: var(--container);
+}
+
+.thumb {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #f2f2f2;
+}
+
+.queryText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chips {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  margin: 10px 12px 0;
+  overflow: hidden;
+}
+
+.chip {
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--outline);
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--on-surface-variant);
+}
+
+.chip[data-on] {
+  border-color: transparent;
+  color: var(--on-tonal);
+  background: var(--tonal);
+}
+
+.results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 10px;
+  margin: 12px 12px 0;
+}
+
+.card {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+/* Product photos are content: the same light backdrop in both themes */
+.cardPhoto {
+  display: block;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 3px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f2f2f2;
+}
+
+.cardPhoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cardTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 14px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.cardMeta {
+  font-size: 10.5px;
+  color: var(--on-surface-variant);
+}
+
+.cardMeta b {
+  color: var(--on-surface);
+}
+
+/* The navigation handle: the system's, over the app and over the sheet */
+.handle {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: min(32%, 110px);
+  height: 4px;
+  border-radius: 2px;
+  background: light-dark(rgb(0 0 0 / 0.55), rgb(255 255 255 / 0.75));
+  translate: -50% 0;
+}
+
+/* The finger: a gray touch with a light rim, as a screen recording shows it */
+.finger {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.3), rgb(235 235 245 / 0.32));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  scale: 1.15;
+  pointer-events: none;
+  transition:
+    opacity 160ms ease,
+    scale 160ms ease,
+    visibility 0s linear 160ms;
+}
+
+/* Holding the handle: on it, at the bottom middle of the screen */
+.finger[data-press] {
+  top: calc(100% - 28px);
+  left: calc(50% - 18px);
+}
+
+.tile[data-phase='press'] .finger[data-press],
+.tile:is([data-phase='touch'], [data-phase='draw']) .finger[data-draw] {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 140ms ease,
+    visibility 0s;
+}
+
+/*
+ * Drawing: the finger rides the circle's path (set by CircleToSearch), centered on it and upright, from its start
+ * to its end on the same timing as the line.
+ */
+.finger[data-draw] {
+  offset-anchor: center;
+  offset-distance: 0%;
+  offset-rotate: 0deg;
+}
+
+.tile:is([data-phase='draw'], [data-phase='lift']) .finger[data-draw] {
+  offset-distance: 100%;
+}
+
+.tile[data-phase='draw'] .finger[data-draw] {
+  transition:
+    offset-distance 1000ms cubic-bezier(0.45, 0, 0.4, 1),
+    opacity 100ms ease,
+    scale 140ms ease,
+    visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}

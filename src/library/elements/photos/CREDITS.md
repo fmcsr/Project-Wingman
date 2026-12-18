@@ -29,6 +29,10 @@ noah.webp: https://unsplash.com/photos/UJbqowk5fso, Unsplash License
 overclock.webp: https://unsplash.com/photos/dA0-qxdbyyY by https://unsplash.com/@nattgw, Unsplash License (cropped)
 paper-boats.webp: https://unsplash.com/photos/frWz1uERABI by https://unsplash.com/@__isabella__, Unsplash License (cropped)
 pinecrest.webp: https://unsplash.com/photos/OYFHT4X5isg by https://unsplash.com/@danotis, Unsplash License (cropped)
+rally-pair-cobalt.webp: https://unsplash.com/photos/AY_NKyWETiM by Gabre Cameron, Unsplash License (the same retouched photo, full frame, red accents shifted to blue)
+rally-pair-lagoon.webp: https://unsplash.com/photos/AY_NKyWETiM by Gabre Cameron, Unsplash License (the same retouched photo, full frame, red accents shifted to teal)
+rally-pair-smoke.webp: https://unsplash.com/photos/AY_NKyWETiM by Gabre Cameron, Unsplash License (the same retouched photo, full frame, red accents turned gray)
+rally-pair.webp: https://unsplash.com/photos/AY_NKyWETiM by Gabre Cameron (named in the photo's metadata; profile URL not known), Unsplash License. Mirrored and cropped, the backdrop neutralized to a light gray, and the two printed brand logos (on the red midsole insert and on the outsole heel) retouched out.
 rosa.webp: https://unsplash.com/photos/woman-on-focus-photography-SJvDxw0azqw by https://unsplash.com/@wocintechchat, Unsplash License
 sawmill.webp: https://unsplash.com/photos/WpmmCFQoGG0, Unsplash License
 sofia.webp: https://unsplash.com/photos/mEZ3PoFGs_k (photographer not listed), Unsplash License
