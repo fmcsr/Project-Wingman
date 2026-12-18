@@ -12,7 +12,16 @@ export const floatingLabelSpecs: UiElementSpec[] = [
     variant: 'Floating label · notched outline',
     summary:
       'A text field drawn as a thin outline, with its label inside. The label doubles as the placeholder until you click in, then moves up into the border, so the field always says what it’s for.',
-    aliases: ['input box', 'text box', 'Material text field', 'the box you type in', 'outlined input'],
+    aliases: [
+      'input box',
+      'text box',
+      'Material text field',
+      'the box you type in',
+      'outlined input',
+      'floating label input',
+      'input field',
+      'form field',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -45,6 +54,22 @@ export const floatingLabelSpecs: UiElementSpec[] = [
         plain:
           'The field checks what you typed as you go. A complete email address gets a green check at the end of the field; a broken one would turn the field red.',
       },
+    ],
+    platforms: {
+      ios: { name: 'Text field', api: 'SwiftUI TextField; no floating label built in' },
+      android: { name: 'Outlined text field', api: 'Jetpack Compose Material 3 OutlinedTextField with label' },
+      web: {
+        name: 'Floating label',
+        api: 'Custom component; no built-in one (an <input> and its <label>, moved with :focus and :placeholder-shown)',
+      },
+    },
+    useInstead: [
+      {
+        element: 'combobox',
+        when: 'When the answer is one from a long list, like a country: type to narrow it, then pick.',
+      },
+      { element: 'date-picker', when: 'For a date, picked from a calendar rather than typed.' },
+      { element: 'inline-edit', when: 'To change one value where it’s shown, like a name in a table, without a form.' },
     ],
   },
   {

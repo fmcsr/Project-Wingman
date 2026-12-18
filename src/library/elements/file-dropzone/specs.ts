@@ -12,7 +12,16 @@ export const fileDropzoneSpecs: UiElementSpec[] = [
     variant: 'Drag and drop or browse · PNG, JPG, PDF up to 10 MB',
     summary:
       'An area that takes files dragged onto it from the desktop. A click on it opens the file picker instead, and it says up front which files it accepts.',
-    aliases: ['drop area', 'upload box', 'drag-and-drop area', 'file upload', 'the dashed box'],
+    aliases: [
+      'drop area',
+      'upload box',
+      'drag-and-drop area',
+      'file upload',
+      'the dashed box',
+      'file uploader',
+      'drop files here',
+      'upload zone',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -35,6 +44,24 @@ export const fileDropzoneSpecs: UiElementSpec[] = [
         term: 'Accepted types and limit',
         value: 'accept=".png,.jpg,.pdf" · 10 MB',
         plain: 'The small gray line under the prompt says what will be turned away, before anyone tries.',
+      },
+    ],
+    platforms: {
+      ios: { name: 'Document picker', api: 'SwiftUI .fileImporter, with .dropDestination for drops on iPad' },
+      android: {
+        name: 'File picker',
+        api: 'ActivityResultContracts.OpenMultipleDocuments · Modifier.dragAndDropTarget for drops',
+      },
+      web: { name: 'Dropzone', api: 'HTML <input type="file" multiple accept> with the dragover and drop events' },
+    },
+    useInstead: [
+      {
+        element: 'drag-and-drop',
+        when: 'To move things around within the page, like cards between columns, rather than bring files in.',
+      },
+      {
+        element: 'progress-button',
+        when: 'On a phone, where there’s nothing to drag in: one button that picks the file and shows the upload’s progress.',
       },
     ],
   },

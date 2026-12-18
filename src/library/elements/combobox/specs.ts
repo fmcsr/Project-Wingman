@@ -17,6 +17,9 @@ export const comboboxSpecs: UiElementSpec[] = [
       'typeahead',
       'filterable select',
       'the dropdown you can type in',
+      'autocomplete field',
+      'select with search',
+      'autosuggest',
     ],
     concepts: [
       {
@@ -47,6 +50,26 @@ export const comboboxSpecs: UiElementSpec[] = [
           dark: 'border-color: #7ea6ff · box-shadow: 0 0 0 3px rgb(126 166 255 / 0.25)',
         },
         plain: 'While it’s open the field has a blue border and a pale blue halo, so it’s clear where typing goes.',
+      },
+    ],
+    platforms: {
+      ios: { name: 'Searchable list', api: 'SwiftUI List with .searchable(text:)' },
+      android: {
+        name: 'Exposed dropdown menu',
+        api: 'Jetpack Compose Material 3 ExposedDropdownMenuBox with an editable TextField',
+      },
+      web: { name: 'Combobox', api: 'HTML <input list> with <datalist> · shadcn/ui Combobox' },
+    },
+    useInstead: [
+      {
+        element: 'command-palette',
+        when: 'To run commands or jump anywhere in the app from one shortcut, rather than fill in one field.',
+      },
+      { element: 'tag-input', when: 'When people can pick more than one, each shown as a chip in the field.' },
+      { element: 'mention-menu', when: 'To pick a person while writing a message, after typing @.' },
+      {
+        element: 'selectable-cards',
+        when: 'For a handful of options that each need a line of explanation, all in view at once.',
       },
     ],
   },

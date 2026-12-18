@@ -11,7 +11,16 @@ export const inputMaskSpecs: UiElementSpec[] = [
     variant: 'US phone · (___) ___-____',
     summary:
       'A field that formats what you type as you type it, so a phone number goes in as digits and comes out looking like a phone number.',
-    aliases: ['masked input', 'formatted field', 'phone formatter', 'auto-format', 'input pattern'],
+    aliases: [
+      'masked input',
+      'formatted field',
+      'phone formatter',
+      'auto-format',
+      'input pattern',
+      'phone number field',
+      'card number field',
+      'as-you-type formatting',
+    ],
     concepts: [
       {
         kind: 'behavior',
@@ -42,6 +51,21 @@ export const inputMaskSpecs: UiElementSpec[] = [
         plain:
           'The tenth digit completes the number: a green check pops in at the end of the field and the Continue button turns on.',
       },
+    ],
+    platforms: {
+      ios: {
+        name: 'Formatted text field',
+        api: 'Custom view; no built-in component (SwiftUI TextField with .keyboardType(.phonePad))',
+      },
+      android: { name: 'Formatted text field', api: 'Jetpack Compose TextField with an OutputTransformation' },
+      web: { name: 'Input mask', api: 'Custom component; no built-in one (an <input> with inputmode="tel")' },
+    },
+    useInstead: [
+      {
+        element: 'one-time-code',
+        when: 'For a code sent by text message: a box per digit, filled in from the message.',
+      },
+      { element: 'date-picker', when: 'For a date people have to look up, like a trip, picked from a calendar.' },
     ],
   },
   {

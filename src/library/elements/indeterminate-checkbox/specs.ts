@@ -12,7 +12,16 @@ export const indeterminateCheckboxSpecs: UiElementSpec[] = [
     variant: 'Select all · 2 of 4 checked',
     summary:
       'The select-all box at the top of a list. It shows a dash when only some rows are checked, a check when all are, and stays empty when none are.',
-    aliases: ['select all', 'master checkbox', 'parent checkbox', 'tri-state checkbox', 'the box with a dash'],
+    aliases: [
+      'select all',
+      'master checkbox',
+      'parent checkbox',
+      'tri-state checkbox',
+      'the box with a dash',
+      'mixed checkbox',
+      'bulk select',
+      'half-checked box',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -35,6 +44,21 @@ export const indeterminateCheckboxSpecs: UiElementSpec[] = [
         plain:
           'A click on the header’s box checks every row or clears them all. From the dash, most design systems check all, while mail apps clear the selection.',
       },
+    ],
+    platforms: {
+      ios: { name: 'Select All in edit mode', api: 'SwiftUI List(selection:) with EditButton; iOS has no checkbox' },
+      android: {
+        name: 'Indeterminate checkbox',
+        api: 'Jetpack Compose Material 3 TriStateCheckbox with ToggleableState.Indeterminate',
+      },
+      web: {
+        name: 'Indeterminate checkbox',
+        api: 'HTML <input type="checkbox"> with its indeterminate property · Radix Checkbox with checked="indeterminate"',
+      },
+    },
+    useInstead: [
+      { element: 'toggle-switch', when: 'For one setting that takes effect at once, like turning on notifications.' },
+      { element: 'swipe-actions', when: 'On a phone, to act on one row at a time without selecting it first.' },
     ],
   },
   {
