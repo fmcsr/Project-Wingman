@@ -1,0 +1,351 @@
+/*
+ * A scheduling poll's page: white (near black in dark mode), the meeting on top, then two grids side by side with
+ * days across and half hours down. One color, green, for free time: solid in your grid, and in six steps from blank
+ * to solid in the group's, where the shade counts the people free. The steps carry data, so they're the only scale.
+ */
+.tile {
+  --page: light-dark(#ffffff, #18191c);
+  --ink: light-dark(#1d2024, #eceef1);
+  --muted: light-dark(#666b73, #9ca2aa);
+  --card: light-dark(#ffffff, #2a2c31);
+  --card-edge: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.08));
+  --level-0: light-dark(#eef0f2, #26282c);
+  --level-1: light-dark(#d4eee2, #1c3b2f);
+  --level-2: light-dark(#a8dcc4, #1e5440);
+  --level-3: light-dark(#6fc39f, #227252);
+  --level-4: light-dark(#30a274, #29956a);
+  --level-5: light-dark(#0d7a52, #36c48c);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Twelve rows share what the header, the titles and the day names leave */
+  --row: clamp(14px, (100cqh - 148px) / 12, 28px);
+  --time: 34px;
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background: var(--page);
+  -webkit-font-smoothing: antialiased;
+}
+
+.board {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+}
+
+.header {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.subtitle {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+
+/*
+ * The two grids. Yours starts out wider by its column of times, so that both grow by the same share and their days
+ * come out the same width.
+ */
+.panels {
+  display: flex;
+  flex: none;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.panel {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.panel:first-child {
+  flex-basis: var(--time);
+}
+
+.panelTitle {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 16px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--level-0);
+}
+
+.swatch + .swatch {
+  margin-left: 6px;
+}
+
+.scale {
+  display: flex;
+  gap: 1px;
+}
+
+.scale .swatch + .swatch {
+  margin-left: 0;
+}
+
+.grid {
+  display: flex;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+/* Times on the hour, centered on the line above their row */
+.times {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 1px;
+  width: var(--time);
+  padding-top: 30px;
+  padding-right: 4px;
+}
+
+.time {
+  height: var(--row);
+  font-size: 10px;
+  line-height: 10px;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--muted);
+  translate: 0 -5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.day {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.dayHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 29px;
+  line-height: 13px;
+}
+
+.weekday {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.date {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 15px;
+}
+
+.cell {
+  height: var(--row);
+  border-radius: 2px;
+  background: var(--level-0);
+  /* Paints as the pointer gets there, not as it sets off */
+  transition: background-color 140ms 160ms;
+}
+
+/* Yours: blank when busy, solid green when free */
+.cell[data-free],
+.swatch[data-free] {
+  background: var(--level-5);
+}
+
+/* The group's: darker for each person free */
+[data-level='1'] {
+  background: var(--level-1);
+}
+
+[data-level='2'] {
+  background: var(--level-2);
+}
+
+[data-level='3'] {
+  background: var(--level-3);
+}
+
+[data-level='4'] {
+  background: var(--level-4);
+}
+
+[data-level='5'] {
+  background: var(--level-5);
+}
+
+.cell[data-hovered] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+/* Who's free in the hovered slot, a moment after the pointer lands on it: a small card above the slot */
+.who {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 204px;
+  padding: 8px 10px 9px;
+  border: 1px solid var(--card-edge);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow:
+    0 6px 20px rgb(0 0 0 / 0.14),
+    0 1px 3px rgb(0 0 0 / 0.08);
+  translate: var(--cx, 0) var(--cy, 0);
+  animation: who-in 160ms 420ms var(--ease) both;
+}
+
+@keyframes who-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+.tile[data-still] .who {
+  animation: none;
+}
+
+.whoHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.whoTitle {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 17px;
+}
+
+.whoTime {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Each person as a face and a name, wrapping onto a second line */
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.face {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.person[data-busy] {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.person[data-busy] .face {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+/* The pointer moves the way a hand moves a mouse: slow out, quick through the middle, gentle landing */
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 14px;
+  height: 20px;
+  fill: #1d1d1f;
+  stroke: #fff;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  pointer-events: none;
+  transform-origin: 1px 1px;
+  translate: var(--px, 0) var(--py, 0);
+  transition: scale 120ms var(--ease);
+}
+
+.board[data-ready] .pointer {
+  transition:
+    translate 520ms cubic-bezier(0.45, 0, 0.25, 1),
+    scale 120ms var(--ease);
+}
+
+/* Dragging: pressed, and down the column at a steady pace */
+.tile[data-press] .pointer {
+  scale: 0.88;
+  transition:
+    translate 240ms linear,
+    scale 120ms var(--ease);
+}
+
+/* Narrow tiles: Tuesday to Thursday */
+@container (width < 440px) {
+  .day[data-edge] {
+    display: none;
+  }
+}
+
+@container (width >= 600px) {
+  .panels {
+    gap: 24px;
+  }
+}
