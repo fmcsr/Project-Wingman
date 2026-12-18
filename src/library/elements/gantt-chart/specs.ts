@@ -9,7 +9,16 @@ export const ganttChartSpecs: UiElementSpec[] = [
     variant: 'Weeks · task list on the left',
     summary:
       'A project laid out in time: a row per task, each a bar from its first day to its last, so you see at once what runs side by side, what waits on what, and whether the launch date holds.',
-    aliases: ['timeline', 'roadmap', 'project schedule', 'timeline view', 'the bars-on-a-calendar chart'],
+    aliases: [
+      'timeline',
+      'roadmap',
+      'project schedule',
+      'timeline view',
+      'the bars-on-a-calendar chart',
+      'project timeline',
+      'project plan',
+      'schedule chart',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -30,6 +39,17 @@ export const ganttChartSpecs: UiElementSpec[] = [
         term: 'Zoom level',
         value: 'weeks · 4 shown, 5 from a 560px-wide timeline',
         plain: 'The view shows whole weeks; a wider screen shows one more week instead of stretching the days.',
+      },
+    ],
+    platforms: {
+      ios: { name: 'Gantt chart', api: 'Swift Charts BarMark(xStart:xEnd:y:)' },
+      android: { name: 'Gantt chart', api: 'Custom view; no built-in component (Jetpack Compose Canvas)' },
+      web: { name: 'Gantt chart', api: 'Custom component; no built-in one' },
+    },
+    useInstead: [
+      {
+        element: 'drag-and-drop',
+        when: 'For tasks on a board by status, like To do and Done, when their progress matters more than their dates.',
       },
     ],
   },

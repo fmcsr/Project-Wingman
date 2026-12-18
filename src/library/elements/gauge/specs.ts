@@ -9,7 +9,16 @@ export const gaugeSpecs: UiElementSpec[] = [
     variant: 'Half circle · 300 to 850 in five zones',
     summary:
       'A dial that shows one number on a fixed scale, like a speedometer: where the marker stands on the arc says how good the score is before you read it.',
-    aliases: ['dial', 'speedometer chart', 'score meter', 'half donut', 'the credit score arc'],
+    aliases: [
+      'dial',
+      'speedometer chart',
+      'score meter',
+      'half donut',
+      'the credit score arc',
+      'gauge chart',
+      'meter',
+      'speedometer',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -30,6 +39,22 @@ export const gaugeSpecs: UiElementSpec[] = [
         term: 'Min and max labels',
         value: '300 · 850 · 11px, muted',
         plain: "The two ends of the scale are written under the arc's ends, so the number has a frame of reference.",
+      },
+    ],
+    platforms: {
+      ios: { name: 'Gauge', api: 'SwiftUI Gauge with .gaugeStyle(.accessoryCircular)' },
+      android: { name: 'Gauge', api: 'Custom view; no built-in component (Jetpack Compose Canvas with drawArc)' },
+      web: { name: 'Meter', api: 'HTML <meter> for a bar; a custom dial with role="meter"' },
+    },
+    useInstead: [
+      {
+        element: 'progress-indicator',
+        when: 'For progress toward done, like an upload, rather than a score on a scale.',
+      },
+      { element: 'activity-rings', when: 'For a few daily goals, each filling its own ring.' },
+      {
+        element: 'thermostat-dial',
+        when: 'When people set the value themselves by turning the dial, like a temperature.',
       },
     ],
   },

@@ -9,7 +9,16 @@ export const funnelSpecs: UiElementSpec[] = [
     variant: 'Four steps · the last 30 days',
     summary:
       'How many people make it through each step of a flow, from visiting to paying. Each bar is the people who reached that step, so the shape shows where the flow leaks.',
-    aliases: ['conversion funnel', 'drop-off chart', 'step chart', 'pipeline chart', 'the shrinking bars'],
+    aliases: [
+      'conversion funnel',
+      'drop-off chart',
+      'step chart',
+      'pipeline chart',
+      'the shrinking bars',
+      'sales funnel',
+      'funnel analysis',
+      'conversion chart',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -31,6 +40,20 @@ export const funnelSpecs: UiElementSpec[] = [
         value: '8.6% overall',
         plain: 'The headline in the corner: the share of the first step that reached the last.',
       },
+    ],
+    platforms: {
+      ios: { name: 'Funnel chart', api: 'Swift Charts BarMark' },
+      android: { name: 'Funnel chart', api: 'Custom view; no built-in component (Jetpack Compose Canvas)' },
+      web: { name: 'Funnel chart', api: 'shadcn/ui Chart with a Recharts BarChart' },
+    },
+    useInstead: [
+      { element: 'sankey', when: 'When people take different paths between the steps, or leave by different exits.' },
+      {
+        element: 'cohort-table',
+        when: 'To see whether people come back week after week, rather than how far they get through one flow.',
+      },
+      { element: 'waterfall-chart', when: 'To show how a total is built up and worn down, like revenue to profit.' },
+      { element: 'progress-stepper', when: 'To show one person which step of a flow they’re on, like checkout.' },
     ],
   },
   {

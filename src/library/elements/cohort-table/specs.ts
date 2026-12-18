@@ -15,6 +15,9 @@ export const cohortTableSpecs: UiElementSpec[] = [
       'cohort analysis',
       'retention heatmap',
       'the staircase of percentages',
+      'retention chart',
+      'cohort grid',
+      'churn table',
     ],
     concepts: [
       {
@@ -45,6 +48,16 @@ export const cohortTableSpecs: UiElementSpec[] = [
         plain:
           'On a narrower screen the latest weeks leave on the right, a column at a time, instead of squeezing every number until it can’t be read.',
       },
+    ],
+    platforms: {
+      web: { name: 'Cohort table', api: 'HTML <table> · shadcn/ui Table' },
+    },
+    useInstead: [
+      {
+        element: 'funnel',
+        when: 'To see where people drop out of one flow, step by step, rather than whether they come back.',
+      },
+      { element: 'calendar-heatmap', when: 'For one person’s or one team’s activity, day by day over a year.' },
     ],
   },
   {
