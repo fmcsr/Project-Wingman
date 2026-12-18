@@ -1,0 +1,338 @@
+/*
+ * A fashion shop's product page on an Android phone, in Material 3's shapes and Roboto: a top bar with back, the
+ * shop's wordmark and the bag, the product photo on its own light backdrop, the name, color and sizes, and a pill
+ * button. The shop is black and white; the only color is the count, in Material's error red, as its badges come.
+ */
+.tile {
+  --ink: light-dark(#1b1b1b, #ececec);
+  --muted: light-dark(#5e5e5e, #a8a8a8);
+  --outline: light-dark(#c4c4c4, #4a4a4a);
+  --surface: light-dark(#fff, #131313);
+  --on-ink: light-dark(#fff, #131313);
+  --badge: light-dark(#b3261e, #f2b8b5);
+  --on-badge: light-dark(#fff, #601410);
+  /* The photo's height; the copy starts from its middle and flies to the bag's middle, so both are worked out here */
+  --photo: clamp(120px, 100cqh - 220px, 300px);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: 'Roboto Variable', Roboto, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: opacity 200ms ease;
+}
+
+/* The top bar: 48px targets at both ends, the wordmark between */
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 4px;
+}
+
+.iconButton {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wordmark {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.bag {
+  display: grid;
+  place-items: center;
+  transition: scale var(--bag-ms) var(--bag);
+}
+
+/* The count: Material's large badge, over the bag's top right corner, its digits in a column that rolls */
+.badge {
+  position: absolute;
+  top: 7px;
+  right: 6px;
+  height: 16px;
+  min-width: 16px;
+  padding: 0 4px;
+  overflow: hidden;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  text-align: center;
+  color: var(--on-badge);
+  background: var(--badge);
+}
+
+.digits {
+  display: grid;
+}
+
+.digits[data-added] {
+  translate: 0 -16px;
+  transition: translate var(--roll-ms) var(--decelerate);
+}
+
+/* The photo on its own backdrop, the same light gray as the shot's */
+.photo {
+  position: relative;
+  flex: none;
+  height: var(--photo);
+  overflow: hidden;
+  background: #f2f2f2;
+}
+
+.product {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.info {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  min-height: 0;
+  padding: 12px 16px 0;
+}
+
+.nameRow {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.price {
+  flex: none;
+}
+
+.variant {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+/* Sizes as Material's filter chips, running on past the edge; 42 is chosen */
+.sizes {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+
+.size {
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px var(--outline);
+}
+
+.size[data-selected] {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.actions {
+  flex: none;
+  padding: 12px 16px;
+}
+
+/* Add to bag: a 48px pill in ink, with the ripple spreading from the finger inside it */
+.button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 24px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--on-ink);
+  background: var(--ink);
+}
+
+.ripple {
+  position: absolute;
+  top: 50%;
+  left: 62%;
+  width: 280px;
+  height: 280px;
+  margin: -140px 0 0 -140px;
+  border-radius: 50%;
+  background: var(--on-ink);
+  opacity: 0;
+  scale: 0;
+  transition:
+    opacity 150ms ease,
+    scale 0s linear 150ms;
+}
+
+.tile:is([data-phase='press'], [data-phase='lift']) .ripple {
+  opacity: 0.16;
+  scale: 1;
+  transition:
+    opacity 75ms ease,
+    scale var(--ripple-ms) var(--decelerate);
+}
+
+/* A fingertip: a gray touch with a light rim, on the button while it's pressed */
+.finger {
+  position: absolute;
+  top: 50%;
+  left: 62%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1.5px solid rgb(255 255 255 / 0.85);
+  border-radius: 50%;
+  background: rgb(128 128 128 / 0.4);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  scale: 0.8;
+  transition:
+    opacity 200ms ease,
+    scale 250ms ease;
+}
+
+.tile[data-phase='press'] .finger {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms ease;
+}
+
+/*
+ * The flight. Its start is the photo's middle; its end the bag's middle, 28px in from the right and 24px down. One
+ * layer moves across and the other up, each on its own curve, and the copy inside shrinks.
+ */
+.across {
+  position: absolute;
+  top: calc(48px + var(--photo) / 2);
+  left: 50%;
+  z-index: 1;
+}
+
+.up {
+  position: relative;
+  display: block;
+}
+
+.copy {
+  position: absolute;
+  top: -38px;
+  left: -38px;
+  width: 76px;
+  height: 76px;
+  border-radius: 14px;
+  object-fit: cover;
+  background: #f2f2f2;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.22);
+  opacity: 0;
+  scale: 0.8;
+}
+
+/* Lifting: the copy rises off the photo, growing to full size as its shadow deepens */
+.tile[data-phase='lift'] .copy {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale var(--lift-ms) var(--decelerate);
+}
+
+/* Flying: across at an even pace, up on the decelerate curve, shrinking to a quarter, gone as it reaches the bag */
+.tile[data-phase='fly'] .across {
+  translate: calc(50cqw - 28px) 0;
+  transition: translate var(--fly-ms) linear;
+}
+
+.tile[data-phase='fly'] .up {
+  translate: 0 calc(-24px - var(--photo) / 2);
+  transition: translate var(--fly-ms) var(--up);
+}
+
+.tile[data-phase='fly'] .copy {
+  opacity: 0;
+  scale: 0.24;
+  transition:
+    scale var(--fly-ms) var(--shrink),
+    opacity 100ms linear calc(var(--fly-ms) - 100ms);
+}
+
+/* Landing: the bag swells at once, then springs back once the count has rolled */
+.tile[data-phase='land'] .bag {
+  scale: 1.22;
+  transition: scale var(--hit-ms) var(--decelerate);
+}
+
+/* Dimming to start over: the screen fades, and comes back with the count where it began */
+.tile[data-phase='dim'] .screen {
+  opacity: 0;
+}
+
+/*
+ * The still picture: the copy 45% of the way through its flight, the count still 2. Each layer is where its curve has
+ * it at that moment (across 0.45, up 0.86, the size 0.76), so the copy sits on the arc it flies along.
+ */
+.tile[data-phase='still'] .across {
+  translate: calc((50cqw - 28px) * 0.45) 0;
+}
+
+.tile[data-phase='still'] .up {
+  translate: 0 calc((-24px - var(--photo) / 2) * 0.86);
+}
+
+.tile[data-phase='still'] .copy {
+  opacity: 1;
+  scale: 0.76;
+}
+
+/* Reduced motion: the still picture (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .tile * {
+    transition: none !important;
+  }
+}
