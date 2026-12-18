@@ -1,0 +1,524 @@
+/*
+ * An iPhone's Lock Screen: a beach wallpaper (dimmed in dark mode, as iOS dims it), the date over a large clock, and
+ * notifications at the bottom above the flashlight and camera buttons. The notifications are frosted platters in the
+ * page's light or dark theme, as the system draws them. The screen fills a picture shaped like a phone; a squarer or
+ * wider picture shows the top of a narrow phone instead, cut off by the picture's edge, with the notifications at its
+ * bottom.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  /* The notifications' frosted material */
+  --material: light-dark(rgb(246 246 246 / 0.78), rgb(30 30 32 / 0.66));
+  --band: light-dark(#c7c7cc, #48484a);
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: notification-stack-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * The screen. The clock and the buttons are drawn at an iPhone's 402pt width and scaled to the screen; the
+ * notifications keep their size, so they stay readable on a small picture.
+ */
+.screen {
+  /* The screen's size against a 402pt-wide iPhone (tan(atan2(a, b)) is a ÷ b as a number) */
+  --s: tan(atan2(100cqw, 402px));
+  /* A notification's height, how much of each one stacked behind it shows, and the gaps between groups and rows */
+  --h: 56px;
+  --peek: 8px;
+  --gap: 10px;
+  --row: 6px;
+  /* How far a swipe moves a notification to uncover its two actions */
+  --reveal: 160px;
+  /* The list ends above the flashlight and camera buttons */
+  --list-bottom: calc(118px * var(--s));
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: notification-stack-screen / size;
+  color: #fff;
+  background: #1b1b1f;
+}
+
+/* A squarer picture: the top of a narrow phone, 14px below the picture's edge, its bottom (and buttons) cut off */
+@container notification-stack-tile (aspect-ratio > 0.62) {
+  .screen {
+    --list-bottom: 12px;
+
+    top: 14px;
+    width: min(360px, 100cqw - 48px, (100cqh - 14px) * 0.7);
+    margin-inline: auto;
+    border-radius: 44px 44px 0 0;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+
+  .quick,
+  .homeIndicator {
+    display: none;
+  }
+}
+
+/* The wallpaper fills the screen with the sun behind the clock; dark mode dims it, as iOS does */
+.wallpaper {
+  position: absolute;
+  inset: 0;
+}
+
+.wallpaper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.wallpaper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.38));
+}
+
+/* Status bar and Dynamic Island at an iPhone's 402pt width, scaled to the screen; the big clock stands in for the time */
+.statusBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 402px;
+  height: 54px;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 138px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+.indicators {
+  position: absolute;
+  top: 23.5px;
+  right: 0;
+  width: 132px;
+}
+
+/* The date in semibold over the clock in heavy, wide figures, both centered and white over the wallpaper */
+.date,
+.clock {
+  position: absolute;
+  right: 0;
+  left: 0;
+  text-align: center;
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.15);
+}
+
+.date {
+  top: calc(66px * var(--s));
+  font-size: calc(21px * var(--s));
+  font-weight: 600;
+  line-height: 1.2;
+  opacity: 0.9;
+}
+
+.clock {
+  top: calc(86px * var(--s));
+  font-family: -apple-system, 'SF Pro Display', system-ui, sans-serif;
+  font-size: calc(104px * var(--s));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The notifications, laid out from the bottom up: each one's --bottom says how far its bottom edge sits above the
+ * list's, so groups stack and open by moving, not by layout.
+ */
+.list {
+  position: absolute;
+  top: calc(206px * var(--s));
+  right: 10px;
+  bottom: var(--list-bottom);
+  left: 10px;
+}
+
+/* A notification: a frosted platter with large round corners, which moves and scales from its bottom edge */
+.platter {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--h);
+  border-radius: 20px;
+  color: var(--label);
+  background: var(--material);
+  backdrop-filter: blur(24px) saturate(180%);
+  translate: 0 calc(-1 * var(--bottom));
+  transform-origin: 50% 100%;
+  transition:
+    translate 480ms var(--ios),
+    scale 480ms var(--ios),
+    opacity 300ms ease;
+}
+
+/* Before it arrives (and after it's gone) it waits a little smaller, so it grows in as it fades in */
+.platter[data-look='hidden'] {
+  opacity: 0;
+  scale: 0.92;
+}
+
+/* Tucked behind a newer one: narrower and fainter, its edge peeking out below, its content hidden */
+.platter[data-look='peek'] {
+  opacity: 0.7;
+  scale: 0.94;
+}
+
+.platter[data-look='peek'] .content {
+  opacity: 0;
+}
+
+/* Swiped left to uncover its actions, following the finger; then pushed off the left edge */
+.platter[data-look='swiped'] {
+  translate: calc(-1 * var(--reveal)) calc(-1 * var(--bottom));
+  transition-duration: 700ms;
+  transition-timing-function: cubic-bezier(0.25, 0.8, 0.3, 1);
+}
+
+.platter[data-look='gone'] {
+  opacity: 0;
+  translate: calc(-100% - 40px) calc(-1 * var(--bottom));
+  transition:
+    translate 340ms cubic-bezier(0.5, 0, 0.9, 0.6),
+    opacity 200ms ease 140ms;
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  padding: 0 14px 0 11px;
+  transition: opacity 200ms ease;
+}
+
+/* The app's icon: a rounded square in the app's color with its white mark */
+.appIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+
+.appIcon[data-tone='cadence'] {
+  background: #6453e0;
+}
+
+.appIcon svg {
+  width: 26px;
+  height: 26px;
+  fill: #fff;
+}
+
+.markStroke {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+/* A message's icon is the sender's photo, with the app's icon small on its corner */
+.avatar {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+
+.avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.appBadge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4.5px;
+  background: #0b7a75;
+}
+
+.appBadge svg {
+  width: 14px;
+  height: 14px;
+  fill: #fff;
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.time {
+  flex: none;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--secondary);
+}
+
+.body {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* An open group's header: the app's name in white over the wallpaper, and Show Less and Clear on frosted buttons */
+.header {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  opacity: 0;
+  translate: 0 calc(8px - var(--bottom));
+  transition:
+    opacity 200ms ease,
+    translate 480ms var(--ios);
+}
+
+.header[data-shown] {
+  opacity: 1;
+  translate: 0 calc(-1 * var(--bottom));
+  transition-delay: 120ms;
+}
+
+.groupName {
+  flex: 1;
+  padding-left: 4px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.2);
+}
+
+.showLess,
+.clearGroup {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  border-radius: 14px;
+  color: var(--label);
+  background: var(--material);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+.showLess {
+  gap: 3px;
+  padding: 0 9px 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.clearGroup {
+  justify-content: center;
+  width: 28px;
+}
+
+.showLess svg,
+.clearGroup svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The swiped notification's actions, in the gap it leaves on the right: Options, then Clear */
+.actions {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  height: var(--h);
+  opacity: 0;
+  translate: 24px calc(-1 * var(--bottom));
+  transition:
+    opacity 160ms ease,
+    translate 160ms ease;
+}
+
+.actions[data-shown] {
+  opacity: 1;
+  translate: 0 calc(-1 * var(--bottom));
+  transition:
+    opacity 400ms ease 160ms,
+    translate 600ms cubic-bezier(0.25, 0.8, 0.3, 1) 60ms;
+}
+
+.action {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--label);
+  background: var(--material);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+/*
+ * The finger: a gray touch with a light rim, as a screen recording shows it. It appears where it presses and fades as
+ * it lifts; it moves out of sight, except while it drags a notification.
+ */
+.finger {
+  position: absolute;
+  bottom: var(--bottom);
+  left: 62%;
+  z-index: 10;
+  width: 40px;
+  height: 40px;
+  margin: 0 0 -20px -20px;
+  border: 1.5px solid rgb(255 255 255 / 0.85);
+  border-radius: 50%;
+  background: rgb(235 235 245 / 0.34);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 240ms ease,
+    visibility 0s linear 240ms;
+}
+
+.tile[data-finger='row'] .finger {
+  left: 80%;
+}
+
+/* Dragging: the finger moves with the notification it holds */
+.tile[data-finger='swiped'] .finger {
+  left: calc(80% - var(--reveal));
+}
+
+.tile[data-finger='away'] .finger {
+  left: 12%;
+}
+
+.tile[data-down] .finger {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms var(--ios),
+    visibility 0s;
+}
+
+.tile[data-down][data-finger='swiped'] .finger {
+  transition:
+    opacity 100ms ease,
+    scale 150ms var(--ios),
+    left 700ms cubic-bezier(0.25, 0.8, 0.3, 1),
+    visibility 0s;
+}
+
+.tile[data-down][data-finger='away'] .finger {
+  transition:
+    left 340ms cubic-bezier(0.5, 0, 0.9, 0.6),
+    visibility 0s;
+}
+
+/* Flashlight and camera, at an iPhone's size and place, scaled to the screen */
+.quick {
+  position: absolute;
+  bottom: calc(60px * var(--s));
+  display: grid;
+  place-items: center;
+  width: calc(50px * var(--s));
+  height: calc(50px * var(--s));
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.26);
+  backdrop-filter: blur(16px);
+}
+
+.quick[data-side='left'] {
+  left: calc(46px * var(--s));
+}
+
+.quick[data-side='right'] {
+  right: calc(46px * var(--s));
+}
+
+.quick svg {
+  width: calc(24px * var(--s));
+  height: calc(24px * var(--s));
+  fill: #fff;
+}
+
+.homeIndicator {
+  position: absolute;
+  bottom: calc(8px * var(--s));
+  left: 50%;
+  width: calc(134px * var(--s));
+  height: calc(5px * var(--s));
+  border-radius: 3px;
+  background: #fff;
+  translate: -50% 0;
+}
+
+/* Reduced motion: the group open with a notification swiped (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
