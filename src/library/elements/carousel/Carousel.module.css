@@ -1,0 +1,243 @@
+/*
+ * A row of story cards in an app store, after the App Store's: a plain page in the system's light or dark, cards of
+ * photos with white type and an app band at the foot, and page dots under the row. The store's own coral marks See
+ * All, the one accent.
+ *
+ * The tile is a size container: the cards are 42% of its width (200 to 260px), so a narrow tile shows one card and
+ * the next one's edge, a wide one two or three.
+ */
+.tile {
+  --page: light-dark(#fff, #000);
+  --ink: light-dark(#000, #fff);
+  --accent: light-dark(#c8402f, #ff7f6e);
+  --dot: light-dark(rgb(0 0 0 / 0.22), rgb(255 255 255 / 0.28));
+  --card-w: clamp(200px, 42cqw, 260px);
+  --gap: 12px;
+  --inset: 16px;
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: carousel-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--page);
+  -webkit-font-smoothing: antialiased;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 14px var(--inset) 0;
+}
+
+.heading {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.seeAll {
+  font-size: 14px;
+  color: var(--accent);
+}
+
+/*
+ * The row: it moves by whole cards (--pos, fractional while it snaps) plus however far the finger has pulled it
+ * (--drag). A snapped card lines up with the page's 16px margin.
+ */
+.viewport {
+  margin-top: 10px;
+  overflow: hidden;
+}
+
+.track {
+  display: flex;
+  gap: var(--gap);
+  width: max-content;
+  padding: 0 var(--inset);
+  translate: calc(var(--pos, 0) * -1 * (var(--card-w) + var(--gap)) + var(--drag, 0) * 1px) 0;
+}
+
+/* A card: the photo, the story's label and title on top, and the app it's about on a frosted band at the foot */
+.card {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: var(--card-w);
+  height: 136px;
+  overflow: hidden;
+  border-radius: 12px;
+  color: #fff;
+  background: #333;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A soft dark fade behind the type, so it reads over a bright sky too */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 62%;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.5), transparent);
+}
+
+.label,
+.title {
+  position: relative;
+  padding: 0 12px;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+}
+
+.label {
+  margin-top: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.8);
+}
+
+.title {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 18px;
+  letter-spacing: -0.01em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.app {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  margin-top: auto;
+  padding: 0 10px;
+  background: rgb(0 0 0 / 0.28);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+
+.icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.edge {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.2);
+  stroke-width: 1;
+}
+
+.appText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.appName,
+.appAbout {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.appName {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 15px;
+}
+
+.appAbout {
+  font-size: 11px;
+  line-height: 14px;
+  color: rgb(255 255 255 / 0.72);
+}
+
+.get {
+  flex: none;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 24px;
+  background: rgb(255 255 255 / 0.28);
+}
+
+/* Page dots: one per card, the current one solid; it moves as the row snaps */
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 11px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dot);
+  transition: background-color 200ms ease;
+}
+
+.dot[data-current] {
+  background: var(--ink);
+}
+
+/*
+ * The finger: a touch drawn on the screen, as a screen recording shows it. It presses on the first card, its right
+ * part when swiping on and its left part when swiping back, and moves with the drag.
+ */
+.finger {
+  --x: calc(var(--inset) + var(--card-w) * 0.74);
+
+  position: absolute;
+  top: 100px;
+  left: var(--x);
+  width: 40px;
+  height: 40px;
+  margin-left: -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  translate: calc(var(--finger, 0) * 1px) 0;
+  opacity: 0;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 160ms ease,
+    scale 200ms ease;
+}
+
+.tile[data-direction='back'] .finger {
+  --x: calc(var(--inset) + var(--card-w) * 0.3);
+}
+
+.tile[data-down] .finger {
+  opacity: 1;
+  scale: 1;
+  transition-duration: 80ms, 120ms;
+}
+
+/* Reduced motion: the still picture is mid-swipe (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
