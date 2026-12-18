@@ -28,13 +28,33 @@ describe('searchLibrary', () => {
     expect(answer('pop up')).toBe('elements/modal');
   });
 
+  it('answers a plain word with the element most people mean by it', () => {
+    expect(answer('slider')).toBe('elements/range-slider');
+    expect(answer('spinner')).toBe('elements/progress-indicator');
+    expect(answer('search')).toBe('elements/search-bar');
+  });
+
+  it('answers with what a platform calls an element, the platform the search names first', () => {
+    expect(answer('ios sheet')).toBe('elements/bottom-sheet');
+    expect(answer('Skeleton')).toBe('elements/skeleton-screen');
+  });
+
+  it('answers a code name with the element whose name the search also says', () => {
+    expect(answer('ModalBottomSheet')).toBe('elements/bottom-sheet');
+  });
+
+  it('answers with an element ahead of a part of the same name inside an app', () => {
+    expect(answer('tooltip')).toBe('elements/tooltip');
+    expect(answer('carousel')).toBe('elements/carousel');
+  });
+
   it('forgives typos, and says what it searched for', () => {
     expect(searchLibrary('botom shet').correction).toBe('bottom sheet');
     expect(answer('botom shet')).toBe('elements/bottom-sheet');
   });
 
   it('answers with the one element whose name holds the search, and with none when several do', () => {
-    expect(answer('skeleton')).toBe('elements/skeleton-screen');
+    expect(answer('segmented')).toBe('elements/segmented-control');
     expect(answer('button')).toBeUndefined();
     expect(answer('progress')).toBeUndefined();
   });
