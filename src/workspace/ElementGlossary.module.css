@@ -204,3 +204,27 @@
   font-size: 14px;
   color: var(--color-text-muted);
 }
+
+/* A part opened from a link (a search result): clear of the sticky header, and marked for a moment */
+.entry {
+  scroll-margin-top: 96px;
+}
+
+.entry[data-linked] {
+  animation: linked 2.4s var(--ease-out);
+}
+
+@keyframes linked {
+  0%,
+  40% {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-accent-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry[data-linked] {
+    animation: none;
+    border-color: var(--color-accent);
+  }
+}

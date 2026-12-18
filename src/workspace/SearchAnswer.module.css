@@ -1,0 +1,199 @@
+/* The best match for a search: one card above the results, built like an entry in an example's glossary */
+.answer {
+  display: grid;
+  gap: 12px;
+  max-width: 760px;
+  margin-top: 24px;
+  padding: 20px 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: -4px;
+}
+
+.name {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 30px;
+  letter-spacing: -0.02em;
+}
+
+.name a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.name a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.where {
+  font-size: 13px;
+  color: var(--color-text-subtle);
+}
+
+.note {
+  font-size: 15px;
+  color: var(--color-text);
+}
+
+.note strong {
+  font-weight: 600;
+}
+
+.note code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  max-width: 64ch;
+  font-size: 15px;
+  color: var(--color-text-muted);
+}
+
+.platforms {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.platform {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+}
+
+.platform dt {
+  font-size: 13px;
+  color: var(--color-text-subtle);
+}
+
+.platform dd {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+/* The platform whose name the search used */
+.platform[data-matched] dt {
+  color: var(--color-accent-text);
+}
+
+.platform[data-matched] dd {
+  font-weight: 600;
+}
+
+.api {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-text-subtle);
+  overflow-wrap: anywhere;
+}
+
+.more {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.moreTitle {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.alternatives {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alternatives a,
+.seen a {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.alternatives a:hover,
+.seen a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.when {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.seen {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+
+.open {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-accent-text);
+  text-decoration: none;
+}
+
+.open::after {
+  content: ' →';
+}
+
+.open:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

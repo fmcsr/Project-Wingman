@@ -1,26 +1,42 @@
-import { useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AddToBrief } from '../brief/AddToBrief';
 import { InspectSurface } from '../inspector/InspectSurface';
 import { InspectorLayerHost } from '../inspector/InspectorLayer';
-import { ExampleDemo, examplesFor, matchesQuery, PLATFORMS, platformLabel } from '../library';
+import { ExampleDemo, examplesFor, PLATFORMS, platformLabel } from '../library';
 import type { Category, LibraryExample, Platform } from '../library';
 import { Link, useDocumentTitle } from '../router';
+import { countsByPlatform, fold, searchLibrary } from '../search';
 import { FitPhone } from '../showcase/FitPhone';
 import { InteractionGuide } from '../showcase/InteractionGuide';
 import tiles from '../showcase/TileGrid.module.css';
 import { FitWatch } from '../showcase/WatchFrame';
+import { SearchAnswer } from './SearchAnswer';
 import { SitePreview } from './SitePreview';
 import styles from './Library.module.css';
+
+/** The search in the page's address (`?q=`): a search can be shared, and is still there after opening a result. */
+function queryInAddress() {
+  return new URLSearchParams(window.location.search).get('q') ?? '';
+}
+
+/** A tab's address, with the search kept. */
+function tabHref(platform: Platform, query: string) {
+  const trimmed = query.trim();
+  return `/app/${platform}${trimmed ? `?${new URLSearchParams({ q: trimmed })}` : ''}`;
+}
 
 /**
  * The library: mobile apps, websites, watch apps and single elements in four tabs, like a pattern gallery. Phones,
  * watches and elements can be inspected right in the grid; sites open on their own page, where there's room to
  * scroll through them.
+ *
+ * Its search covers all four tabs at once and forgives typos. Above the results it shows the best match, with its
+ * name when the search used another word and what to use instead, and each tab counts what matches there.
  */
 export function Library({ platform }: { platform: Platform }) {
   const label = platformLabel(platform);
   useDocumentTitle(`${label} · Library · Project Wingman`);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(queryInAddress);
   const [category, setCategory] = useState<Category | null>(null);
   // Categories belong to a tab, so switching tabs starts again from "All"
   const [categoryTab, setCategoryTab] = useState(platform);
@@ -29,12 +45,27 @@ export function Library({ platform }: { platform: Platform }) {
     setCategory(null);
   }
 
+  // The address follows the search as it's typed, without a history entry for every letter
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const trimmed = query.trim();
+    if (trimmed) url.searchParams.set('q', trimmed);
+    else url.searchParams.delete('q');
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
+  }, [query, platform]);
+
+  const searching = fold(query) !== '';
+  const result = useMemo(() => searchLibrary(query), [query]);
+  const counts = countsByPlatform(result);
   const examples = examplesFor(platform);
   // Alphabetical regardless of case, so iOS sits among the other families
   const categories = [...new Set(examples.map((example) => example.category))].sort((a, b) => a.localeCompare(b));
-  const shown = examples.filter(
-    (example) => (!category || example.category === category) && matchesQuery(example, query),
-  );
+  // A search lists its matches best first; without one, the tab keeps its order
+  const matching = searching
+    ? result.examples.filter(({ example }) => example.platform === platform).map(({ example }) => example)
+    : examples;
+  const shown = matching.filter((example) => !category || example.category === category);
+  const elsewhere = PLATFORMS.filter((tab) => tab.platform !== platform && (counts.get(tab.platform) ?? 0) > 0);
   const elementCount = shown.reduce((sum, example) => sum + example.specs.length, 0);
   const searchRef = useRef<HTMLInputElement>(null);
   const allRef = useRef<HTMLButtonElement>(null);
@@ -71,12 +102,16 @@ export function Library({ platform }: { platform: Platform }) {
           {PLATFORMS.map((tab) => (
             <Link
               key={tab.platform}
-              href={`/app/${tab.platform}`}
+              href={tabHref(tab.platform, query)}
               className={styles.tab}
               aria-current={tab.platform === platform ? 'page' : undefined}
             >
               {tab.label}
-              <span className={styles.tabCount}>{examplesFor(tab.platform).length}</span>
+              {/* While searching, each tab counts its matches: where else to look */}
+              <span className={styles.tabCount}>
+                {searching ? (counts.get(tab.platform) ?? 0) : examplesFor(tab.platform).length}
+                {searching && <span className="sr-only"> matching</span>}
+              </span>
             </Link>
           ))}
         </nav>
@@ -95,6 +130,13 @@ export function Library({ platform }: { platform: Platform }) {
           />
         </label>
       </div>
+
+      {searching && result.correction && (
+        <p className={styles.correction}>
+          Showing results for <strong>{result.correction}</strong>
+        </p>
+      )}
+      {searching && result.answer && <SearchAnswer answer={result.answer} seenIn={result.seenIn} query={query} />}
 
       <div className={styles.chips} role="group" aria-label="Category">
         <button
@@ -131,6 +173,39 @@ export function Library({ platform }: { platform: Platform }) {
             No {platform === 'elements' ? 'elements' : `${label.toLowerCase()} examples`}
             {category && ` in ${category}`} match “{query}”.
           </p>
+          {elsewhere.length > 0 && (
+            <p className={styles.elsewhere}>
+              Found on{' '}
+              {elsewhere.map((tab, index) => (
+                <span key={tab.platform}>
+                  {index > 0 && ', '}
+                  <Link href={tabHref(tab.platform, query)}>
+                    {tab.label} ({counts.get(tab.platform)})
+                  </Link>
+                </span>
+              ))}
+            </p>
+          )}
+          {result.closest.length > 0 && (
+            <div className={styles.closest}>
+              <p>Closest matches</p>
+              <div className={styles.emptyActions}>
+                {result.closest.map((hit) => (
+                  <button
+                    key={`${hit.item.example.platform}/${hit.item.example.id}/${hit.item.spec.id}`}
+                    type="button"
+                    className={styles.chip}
+                    onClick={() => {
+                      setQuery(hit.item.spec.name);
+                      setCategory(null);
+                    }}
+                  >
+                    {hit.item.spec.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className={styles.emptyActions}>
             {category && (
               <button type="button" className={styles.chip} onClick={searchAllCategories}>

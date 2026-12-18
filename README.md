@@ -96,10 +96,15 @@ Sign-in (`/sign-in`) and sign-up (`/sign-up`) pages lead to the library (`/app/m
 patterns of well-known ones (“inspired by” Spotify, Airbnb, Stripe, Notion, Figma, VS Code and others), and a fourth tab
 of single elements in the gallery's bento grid, filtered by family (forms, overlays, navigation, feedback, data, media,
 commerce, micro-interactions, iOS, productivity, social, travel). Phones, watches and elements can be inspected right in
-the grid; every example also has its own page (`/app/<platform>/<id>`) with all of its elements written out. A search
-finds examples by name or by element (“bottom sheet”, “toast”). There's no auth backend yet: email and password sign-in
-only works with the development account below, and Google sign-in and sign-ups show a “not connected yet” message. A
-library link opened while signed out leads to sign-in and back to that page afterwards
+the grid; every example also has its own page (`/app/<platform>/<id>`) with all of its elements written out. The search
+(`src/search/`) covers all four tabs at once and runs in the browser, so it costs nothing: it finds words from their
+first letters, forgives typos (“botom shet” searches for “bottom sheet”) and knows the names people use instead (“popup”
+is a modal), what each platform calls an element (iOS's “Sheet”) and the code names developers build it with
+(“ModalBottomSheet”). Above the results it shows the best match: its name, said in a sentence when the search used
+another word, what each platform calls it, the elements that suit some situations better and where else it appears; each
+tab counts its matches, and the search stays in the address (`/app/elements?q=popup`). There's no auth backend yet:
+email and password sign-in only works with the development account below, and Google sign-in and sign-ups show a “not
+connected yet” message. A library link opened while signed out leads to sign-in and back to that page afterwards
 (`/sign-in?next=/app/web/ledger`).
 
 Any other address shows a not-found page, and an example id the library doesn't have says so inside the workspace. A
@@ -167,7 +172,8 @@ has a “Fill in” shortcut). It only works with `npm run dev` and must be remo
   Esc. On the brief page they check where focus goes when an element is removed or the brief is cleared, that each
   note is named after its element, that a saved element no longer in the library is reported, skipped when reordering
   and removed on request, that the goal and notes stop at their limits, and that a change the browser won't save shows
-  a message until one is saved. In the library they search a category that has no match, then every category. On a
+  a message until one is saved. In the library they search a category that has no match, then every category, and
+  search with another name and with a typo for the best match. On a
   touch-only phone (Playwright's mobile emulation) the ways to explore list only the touch instructions, and a pinned
   explanation says to tap outside to close it. Others Tab through a pinned balloon in a library grid, the gallery and
   an example's page, send the sign-in and sign-up forms with errors in them, fail the workspace's and a demo's
@@ -201,6 +207,7 @@ src/
   auth/        Sign-in and sign-up pages, the session store (no backend yet), the `next` page after sign-in and the
                dev account
   workspace/   The signed-in area: the library's tabs, search and grids, and each example's page with its glossary
+  search/      The library's search: word matching (text.ts), the engine (engine.ts) and what it reads from the library
   errors/      Error boundaries, the reload after a deploy (loadErrors.ts), and the error and not-found pages
   brief/       The brief: its store (in localStorage), the Markdown writer, the Add to brief button and the brief page
   library/     The library: types, the registry, and one folder per example (mobile/<id>, web/<id>, watch/<id>,

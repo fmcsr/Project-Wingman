@@ -110,3 +110,26 @@ test('names the category when nothing in it matches, and searches every category
   await expect(search).toHaveValue('');
   await expect(search).toBeFocused();
 });
+
+test('answers a search with its best match: the name for another word, and what a typo meant', async ({ page }) => {
+  await page.goto('/app/elements');
+  const search = page.getByRole('searchbox', { name: 'Search the library' });
+
+  await search.fill('popup');
+  const modal = page.getByRole('region', { name: 'Modal' });
+  await expect(modal).toContainText('You searched for “popup”: its name is Modal.');
+  await expect(modal.getByRole('heading', { name: 'Not quite it?' })).toBeVisible();
+  // The search stays in the address and in the other tabs' links, which count their matches
+  await expect(page).toHaveURL(/\/app\/elements\?q=popup$/);
+  await expect(page.getByRole('link', { name: /^Mobile/ })).toHaveAttribute('href', '/app/mobile?q=popup');
+
+  await search.fill('botom shet');
+  await expect(page.getByText('Showing results for')).toHaveText('Showing results for bottom sheet');
+  await expect(page.getByRole('region', { name: 'Bottom sheet' })).toBeVisible();
+
+  // A part inside an app opens at its entry in the app's list
+  await search.fill('story ring');
+  await page.getByRole('link', { name: 'Open in Loop' }).click();
+  await expect(page).toHaveURL(/\/app\/mobile\/loop#part-story-ring$/);
+  await expect(page.locator('#part-story-ring')).toBeInViewport();
+});

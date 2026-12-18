@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { AddToBrief } from '../brief/AddToBrief';
 import { platformNamesOf, valueFor } from '../catalog';
 import type { UiElementSpec } from '../catalog';
@@ -19,6 +19,7 @@ export function ElementGlossary({ example }: { example: LibraryExample }) {
   const theme = useTheme();
   const { name, specs } = example;
   const parts = example.platform === 'elements';
+  const target = useLinkedPart();
 
   return (
     <section className={styles.section} aria-labelledby="glossary-title">
@@ -28,7 +29,12 @@ export function ElementGlossary({ example }: { example: LibraryExample }) {
       </h2>
       <ol className={styles.list}>
         {specs.map((spec) => (
-          <li key={spec.id} className={styles.entry}>
+          <li
+            key={spec.id}
+            id={`part-${spec.id}`}
+            className={styles.entry}
+            data-linked={target === spec.id || undefined}
+          >
             <div className={styles.head}>
               <div>
                 <h3 id={`${id}${spec.id}`} className={styles.name}>
@@ -69,6 +75,23 @@ export function ElementGlossary({ example }: { example: LibraryExample }) {
       </ol>
     </section>
   );
+}
+
+/**
+ * The part a link points at (`#part-<id>`, as search results link to parts inside an example): brought into view and
+ * marked for a moment once the list is there, which for a site is after its window has loaded.
+ */
+function useLinkedPart() {
+  const [target, setTarget] = useState(() =>
+    window.location.hash.startsWith('#part-') ? window.location.hash.slice('#part-'.length) : null,
+  );
+  useEffect(() => {
+    if (!target) return;
+    document.getElementById(`part-${target}`)?.scrollIntoView({ block: 'start' });
+    const timer = window.setTimeout(() => setTarget(null), 2400);
+    return () => window.clearTimeout(timer);
+  }, [target]);
+  return target;
 }
 
 /** What iOS, Android and the web call the element, each with what a developer builds it with there. */

@@ -377,3 +377,33 @@ a.name:hover {
   letter-spacing: 0;
   color: var(--color-text-faint);
 }
+
+/* A search with a typo says what it searched for instead, just under the search field */
+.correction {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.correction strong {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* Nothing on this tab: the other tabs that have matches, and the parts that come closest */
+.elsewhere a {
+  font-weight: 500;
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 3px;
+}
+
+.elsewhere a:hover {
+  text-decoration-color: currentColor;
+}
+
+.closest {
+  display: grid;
+  gap: 8px;
+}

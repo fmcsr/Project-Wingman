@@ -40,19 +40,5 @@ export function findExample(platform: Platform, id: string) {
   return LIBRARY.find((example) => example.platform === platform && example.id === id);
 }
 
-/** A search matches the example's name, kind, category or inspirations, or any element's name, aliases or terms. */
-export function matchesQuery(example: LibraryExample, query: string) {
-  const needle = query.trim().toLowerCase();
-  if (!needle) return true;
-  const haystack = [
-    example.name,
-    example.kind,
-    example.category,
-    ...example.inspiredBy,
-    ...example.specs.flatMap((spec) => [spec.name, spec.variant ?? '', ...spec.aliases, ...spec.concepts.map((c) => c.term)]),
-  ];
-  return haystack.some((text) => text.toLowerCase().includes(needle));
-}
-
 export { ExampleDemo } from './ExampleDemo';
 export type { Category, LibraryExample, Platform, TileSize } from './types';
