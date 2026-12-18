@@ -12,7 +12,16 @@ export const rangeSliderSpecs: UiElementSpec[] = [
     variant: 'Two thumbs · $20 to $240+',
     summary:
       'A slider with two handles that picks a range instead of one value: everything between the thumbs is in. Dragging is quick for a rough choice; the fields below take exact numbers.',
-    aliases: ['dual slider', 'price slider', 'min-max slider', 'double-ended slider', 'the slider with two dots'],
+    aliases: [
+      'dual slider',
+      'price slider',
+      'min-max slider',
+      'double-ended slider',
+      'the slider with two dots',
+      'price range filter',
+      'two-handle slider',
+      'range selector',
+    ],
     concepts: [
       {
         kind: 'behavior',
@@ -40,6 +49,19 @@ export const rangeSliderSpecs: UiElementSpec[] = [
         value: '← → change it by $1',
         plain: 'With a thumb focused, the arrow keys nudge it, for anyone who can’t or won’t drag.',
       },
+    ],
+    platforms: {
+      ios: { name: 'Range slider', api: 'Custom view; no built-in component (SwiftUI Slider has one thumb)' },
+      android: { name: 'Range slider', api: 'Jetpack Compose Material 3 RangeSlider' },
+      web: { name: 'Range slider', api: 'shadcn/ui Slider with two values; HTML <input type="range"> has one thumb' },
+    },
+    useInstead: [
+      {
+        element: 'date-picker',
+        when: 'For a range of dates, like the nights of a stay: the first and last day picked on a calendar.',
+      },
+      { element: 'quantity-stepper', when: 'For a small whole number, like guests, changed one at a time.' },
+      { element: 'scrubbable-input', when: 'For one exact number in a dense panel, like a width in a design tool.' },
     ],
   },
   {

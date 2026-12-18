@@ -11,7 +11,16 @@ export const quantityStepperSpecs: UiElementSpec[] = [
     variant: 'Round − and + around the count',
     summary:
       'A number you change one step at a time with a minus and a plus button. Made for small counts, where tapping is quicker than typing.',
-    aliases: ['quantity picker', 'counter', 'plus minus buttons', 'number spinner', 'increment control'],
+    aliases: [
+      'quantity picker',
+      'counter',
+      'plus minus buttons',
+      'number spinner',
+      'increment control',
+      'quantity selector',
+      'number stepper',
+      'cart quantity',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -32,6 +41,29 @@ export const quantityStepperSpecs: UiElementSpec[] = [
         value: 'adults + children · infants not counted',
         plain: 'The popover’s head adds the rows up as you go: 2 adults and 1 child make 3 guests.',
       },
+    ],
+    platforms: {
+      ios: { name: 'Stepper', api: 'SwiftUI Stepper · UIKit UIStepper' },
+      android: { name: 'Quantity selector', api: 'Custom view; no built-in component' },
+      web: {
+        name: 'Number input',
+        api: 'HTML <input type="number"> with min, max and step; the round − and + buttons are custom',
+      },
+    },
+    useInstead: [
+      {
+        element: 'progress-stepper',
+        when: 'To show the steps of a long form and which one you’re on: the web often calls that a stepper.',
+      },
+      {
+        element: 'wheel-picker',
+        when: 'On a phone, for a value from a long range, like an age or a time, spun rather than tapped.',
+      },
+      {
+        element: 'scrubbable-input',
+        when: 'For a wide range of numbers in a dense panel, dragged sideways rather than tapped one by one.',
+      },
+      { element: 'segmented-control', when: 'For a few fixed choices, like 1, 2, 3 or 4+ bedrooms.' },
     ],
   },
   {

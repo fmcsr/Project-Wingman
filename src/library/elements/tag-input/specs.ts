@@ -11,7 +11,16 @@ export const tagInputSpecs: UiElementSpec[] = [
     variant: 'Labels · chips + suggestions',
     summary:
       'A text field that turns what you type into chips. Each value becomes its own removable piece, so a field can hold several labels, topics or email addresses at once.',
-    aliases: ['token field', 'chips input', 'multi-select field', 'tags box', 'the box with the pills in it'],
+    aliases: [
+      'token field',
+      'chips input',
+      'multi-select field',
+      'tags box',
+      'the box with the pills in it',
+      'pill input',
+      'tag picker',
+      'multi-value input',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -43,6 +52,21 @@ export const tagInputSpecs: UiElementSpec[] = [
         },
         plain: 'A blue border and a pale blue halo while you type in it.',
       },
+    ],
+    platforms: {
+      ios: {
+        name: 'Token field',
+        api: 'Custom view; no built-in component (SwiftUI .searchable(text:tokens:) for search tokens)',
+      },
+      android: { name: 'Input chips', api: 'Jetpack Compose Material 3 InputChip, in a custom field' },
+      web: {
+        name: 'Tag input',
+        api: 'Custom component; no built-in one (role="combobox" with a role="listbox" of suggestions)',
+      },
+    },
+    useInstead: [
+      { element: 'combobox', when: 'When only one value can be chosen, like an assignee.' },
+      { element: 'mention-menu', when: 'To tag people in the middle of a message, by typing @.' },
     ],
   },
   {

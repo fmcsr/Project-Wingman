@@ -12,7 +12,16 @@ export const selectableCardsSpecs: UiElementSpec[] = [
     variant: 'Plan picker · 3 cards, one choice',
     summary:
       'A set of cards where exactly one can be chosen, like radio buttons blown up to hold a price and a description. Choosing one unchooses the others.',
-    aliases: ['radio cards', 'card picker', 'plan selector', 'option cards', 'the pricing boxes you click'],
+    aliases: [
+      'radio cards',
+      'card picker',
+      'plan selector',
+      'option cards',
+      'the pricing boxes you click',
+      'choice cards',
+      'plan picker',
+      'clickable cards',
+    ],
     concepts: [
       {
         kind: 'behavior',
@@ -34,6 +43,25 @@ export const selectableCardsSpecs: UiElementSpec[] = [
         value: 'stacked rows under 460px · 3 columns, gap: 8px',
         plain:
           'Side by side where there’s room, so the plans can be compared at a glance; stacked as compact rows on a narrow screen, with the price on the right.',
+      },
+    ],
+    platforms: {
+      ios: { name: 'Selectable cards', api: 'Custom view; no built-in component' },
+      android: {
+        name: 'Selectable cards',
+        api: 'Custom view; no built-in component (Jetpack Compose Modifier.selectableGroup() with Modifier.selectable on each card)',
+      },
+      web: { name: 'Radio cards', api: 'HTML radio inputs in a <fieldset>, or shadcn/ui Radio Group, styled as cards' },
+    },
+    useInstead: [
+      { element: 'pricing-table', when: 'On a website, to compare plans and all their features before signing up.' },
+      {
+        element: 'combobox',
+        when: 'For a long list of options, like countries, where cards would take too much room.',
+      },
+      {
+        element: 'segmented-control',
+        when: 'For two to five short options with nothing to explain, like monthly or yearly billing.',
       },
     ],
   },

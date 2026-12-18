@@ -12,7 +12,16 @@ export const oneTimeCodeSpecs: UiElementSpec[] = [
     variant: '6 digits · fills itself from the text message',
     summary:
       'Six boxes for the code a site texts you when you sign in. Each box takes one digit, and the code sends itself as soon as the last one is in.',
-    aliases: ['OTP input', 'verification code boxes', 'PIN input', '2FA code field', 'the six little boxes'],
+    aliases: [
+      'OTP input',
+      'verification code boxes',
+      'PIN input',
+      '2FA code field',
+      'the six little boxes',
+      'one-time password',
+      'security code field',
+      'SMS code input',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -41,6 +50,23 @@ export const oneTimeCodeSpecs: UiElementSpec[] = [
         value: 'on the 6th digit · verifying 1.1s',
         plain:
           'There is no Verify button: the last digit sends the code. The digits dim while it’s checked, then the boxes turn green and it says Verified.',
+      },
+    ],
+    platforms: {
+      ios: {
+        name: 'One-time code field',
+        api: 'SwiftUI TextField with .textContentType(.oneTimeCode); the separate boxes are custom',
+      },
+      android: {
+        name: 'One-time code field',
+        api: 'Custom view; no built-in component (Jetpack Compose ContentType.SmsOtpCode for autofill)',
+      },
+      web: { name: 'One-time code input', api: 'HTML <input autocomplete="one-time-code"> · shadcn/ui Input OTP' },
+    },
+    useInstead: [
+      {
+        element: 'input-mask',
+        when: 'For a longer code people type themselves, like a gift card or a license key: one field that adds the dashes.',
       },
     ],
   },

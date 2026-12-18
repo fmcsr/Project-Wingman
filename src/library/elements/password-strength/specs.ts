@@ -12,7 +12,15 @@ export const passwordStrengthSpecs: UiElementSpec[] = [
     variant: '4 segments · Good',
     summary:
       'A bar under a new password that fills and changes color as the password gets harder to guess, so people see the effect of every character they add.',
-    aliases: ['strength bar', 'password meter', 'security indicator', 'the colored bars', 'password checker'],
+    aliases: [
+      'strength bar',
+      'password meter',
+      'security indicator',
+      'the colored bars',
+      'password checker',
+      'password strength indicator',
+      'password validator',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -44,6 +52,25 @@ export const passwordStrengthSpecs: UiElementSpec[] = [
         value: 'scaleX 0 → 1 · 260ms from the left',
         plain: 'A newly lit segment fills from the left, and the others shift to the new color at the same time.',
       },
+    ],
+    platforms: {
+      ios: {
+        name: 'Password strength meter',
+        api: 'Custom view; no built-in component (SwiftUI SecureField for the password)',
+      },
+      android: { name: 'Password strength meter', api: 'Custom view; no built-in component' },
+      web: { name: 'Password strength meter', api: 'HTML <meter>, or role="meter" on a custom bar' },
+    },
+    useInstead: [
+      {
+        element: 'shake-on-error',
+        when: 'On a sign-in form, where the password already exists: say it’s wrong rather than rate it.',
+      },
+      {
+        element: 'character-counter',
+        when: 'When the only rule is length, like a post’s 280 characters: a counter that fills as you type.',
+      },
+      { element: 'gauge', when: 'For a score that isn’t about a password, like a credit score, shown on a dial.' },
     ],
   },
   {
