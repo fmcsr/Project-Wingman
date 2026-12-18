@@ -1,0 +1,150 @@
+/*
+ * A short chat in the style of Messages on iOS: a plain page, a timestamp, your message in a teal bubble on the right
+ * and the friend's reply in a gray bubble on the left, each with its tail, in the system font and the page's light or
+ * dark theme. The conversation keeps to a column in the middle of a wide picture.
+ */
+.tile {
+  --page: light-dark(#fff, #000);
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  /* The friend's bubble; the ink draws its specks in the text's color over this */
+  --bubble: light-dark(#e9e9eb, #262628);
+  /* Your bubble: our teal, a little lighter in dark mode, with white text in both at 4.5:1 or more */
+  --accent: light-dark(#0b7a75, #10837d);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  background: var(--page);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The conversation: a column up to 440px wide in the middle of the picture, its messages centered top to bottom */
+.thread {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: min(100%, 440px);
+  height: 100%;
+  margin-inline: auto;
+  padding: 0 18px;
+}
+
+.stamp {
+  align-self: center;
+  margin-bottom: 10px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--secondary);
+}
+
+.stamp b {
+  font-weight: 600;
+}
+
+/*
+ * A bubble: 18px corners, and a tail at its bottom corner drawn from two pieces, one in the bubble's color and one in
+ * the page's that cuts its curve. Both sit under the text.
+ */
+.bubble {
+  position: relative;
+  z-index: 0;
+  max-width: 76%;
+  padding: 7px 12px;
+  border-radius: 18px;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.bubble::before,
+.bubble::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  z-index: -1;
+  height: 20px;
+}
+
+.sent {
+  align-self: flex-end;
+  color: #fff;
+  background: var(--accent);
+}
+
+.sent::before {
+  right: -7px;
+  width: 20px;
+  background: var(--accent);
+  border-bottom-left-radius: 16px 14px;
+}
+
+.sent::after {
+  right: -26px;
+  width: 26px;
+  background: var(--page);
+  border-bottom-left-radius: 10px;
+}
+
+.received {
+  align-self: flex-start;
+  margin-top: 10px;
+  background: var(--bubble);
+}
+
+.received::before {
+  left: -7px;
+  width: 20px;
+  background: var(--bubble);
+  border-bottom-right-radius: 16px 14px;
+}
+
+.received::after {
+  left: -26px;
+  width: 26px;
+  background: var(--page);
+  border-bottom-right-radius: 10px;
+}
+
+/* The hidden text, with the ink's canvas laid exactly over it */
+.inked {
+  position: relative;
+  display: block;
+}
+
+.ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Which effect the message was sent with, small and gray under it */
+.effect {
+  align-self: flex-start;
+  margin: 4px 0 0 12px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--secondary);
+}
+
+/*
+ * The finger: a gray touch with a light rim, as a screen recording shows it. The ink's clock moves it along the swipe
+ * and fades it in and out, by its translate and opacity.
+ */
+.finger {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  pointer-events: none;
+}
