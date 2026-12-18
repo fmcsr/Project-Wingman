@@ -5,7 +5,7 @@ export type Platform = 'mobile' | 'web' | 'watch' | 'elements';
 
 /**
  * The library's filter chips. Elements use their own families: Commerce, Data, Feedback, Forms, iOS, Media,
- * Micro-interactions, Navigation, Overlays and Productivity.
+ * Micro-interactions, Navigation, Overlays, Productivity, Social and Travel.
  */
 export type Category =
   | 'AI'

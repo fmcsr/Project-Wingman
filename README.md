@@ -35,9 +35,9 @@ theme you're in.
 
 Behind sign-in, the library holds more than thirty apps, sites and watch apps, each modeled on a product people use
 every day: the same layout and component shapes, with its own name, colors, copy and real photos. An Elements tab adds
-single elements: the gallery's fifteen and sixty-nine more, from forms, overlays, navigation, media, commerce, charts
-and micro-interactions. Every element can be inspected the same way and added to a brief. Here Lanes, a board in the
-style of Jira, explains its WIP limit:
+single elements: the gallery's fifteen and ninety-nine more, from forms, overlays, navigation, media, commerce, charts,
+travel, social apps and micro-interactions. Every element can be inspected the same way and added to a brief. Here
+Lanes, a board in the style of Jira, explains its WIP limit:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/inspect-dark.png">
@@ -66,9 +66,9 @@ Playing:
   <img alt="Six Apple Watch examples: Almanac (an analog face with complications, like Infograph), Glance (the Smart Stack of widgets), Kinetic (activity rings), Nudge (a notification's Long Look with its actions), Encore (Now Playing) and Pace (a running workout)" src="docs/screenshots/library-watch-light.png">
 </picture>
 
-And single elements: the Elements tab holds eighty-four, filtered by family (commerce, data, feedback, forms, iOS,
-media, micro-interactions, navigation, overlays, productivity), each live in the gallery's bento grid and with its own
-page listing its parts:
+And single elements: the Elements tab holds a hundred and fourteen, filtered by family (commerce, data, feedback, forms,
+iOS, media, micro-interactions, navigation, overlays, productivity, social, travel), each live in the gallery's bento
+grid and with its own page listing its parts:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/library-elements-dark.png">
@@ -95,11 +95,12 @@ Sign-in (`/sign-in`) and sign-up (`/sign-up`) pages lead to the library (`/app/m
 `/app/elements`): mobile apps, websites and Apple Watch apps in three tabs, each a fictional product built from the
 patterns of well-known ones (“inspired by” Spotify, Airbnb, Stripe, Notion, Figma, VS Code and others), and a fourth tab
 of single elements in the gallery's bento grid, filtered by family (forms, overlays, navigation, feedback, data, media,
-commerce, micro-interactions, iOS, productivity). Phones, watches and elements can be inspected right in the grid; every
-example also has its own page (`/app/<platform>/<id>`) with all of its elements written out. A search finds examples by
-name or by element (“bottom sheet”, “toast”). There's no auth backend yet: email and password sign-in only works with
-the development account below, and Google sign-in and sign-ups show a “not connected yet” message. A library link opened
-while signed out leads to sign-in and back to that page afterwards (`/sign-in?next=/app/web/ledger`).
+commerce, micro-interactions, iOS, productivity, social, travel). Phones, watches and elements can be inspected right in
+the grid; every example also has its own page (`/app/<platform>/<id>`) with all of its elements written out. A search
+finds examples by name or by element (“bottom sheet”, “toast”). There's no auth backend yet: email and password sign-in
+only works with the development account below, and Google sign-in and sign-ups show a “not connected yet” message. A
+library link opened while signed out leads to sign-in and back to that page afterwards
+(`/sign-in?next=/app/web/ledger`).
 
 Any other address shows a not-found page, and an example id the library doesn't have says so inside the workspace. A
 page or a demo that fails to load says what happened and offers Reload rather than leaving the page blank; after a
@@ -256,9 +257,9 @@ src/library/<mobile|web|watch|elements>/<id>/
 ### Adding an element
 
 An element is a library example with `platform: 'elements'`, its family as the `category` (Commerce, Data, Feedback,
-Forms, iOS, Media, Micro-interactions, Navigation, Overlays, Productivity) and a `size` that says how much of the bento
-grid its tile takes. The grid is the same on the landing page and in the library, so a tile must look right across these
-picture sizes (CSS px); its own page shows it at the desktop size, or full width on a phone:
+Forms, iOS, Media, Micro-interactions, Navigation, Overlays, Productivity, Social, Travel) and a `size` that says how
+much of the bento grid its tile takes. The grid is the same on the landing page and in the library, so a tile must look
+right across these picture sizes (CSS px); its own page shows it at the desktop size, or full width on a phone:
 
 | `size` | Width | Height | Desktop (4 columns) | Tablet (2 columns) | Phone (1 column) |
 | --- | --- | --- | --- | --- | --- |
