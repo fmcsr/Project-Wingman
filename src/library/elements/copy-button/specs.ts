@@ -50,7 +50,16 @@ export const copyButtonSpecs: UiElementSpec[] = [
     variant: 'Icon button · ghost',
     summary:
       'The small button at the end of the field that puts the command on your clipboard in one click, so nobody has to select it by hand.',
-    aliases: ['copy to clipboard', 'copy icon', 'clipboard button', 'the two squares'],
+    aliases: [
+      'copy to clipboard',
+      'copy icon',
+      'clipboard button',
+      'the two squares',
+      'click to copy',
+      'copy link button',
+      'copy code button',
+      'copy-paste button',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -72,6 +81,18 @@ export const copyButtonSpecs: UiElementSpec[] = [
         plain:
           'The browser’s copy function puts the text on the clipboard. The button dips a little as it’s pressed, so the click is felt.',
       },
+    ],
+    platforms: {
+      ios: { name: 'Copy button', api: 'Custom view; no built-in component (UIPasteboard.general)' },
+      android: { name: 'Copy button', api: 'Custom view; no built-in component (ClipboardManager.setPrimaryClip)' },
+      web: { name: 'Copy button', api: 'Custom component; no built-in one (navigator.clipboard.writeText())' },
+    },
+    useInstead: [
+      {
+        element: 'share-sheet',
+        when: 'On a phone, to send the link straight to a person or an app rather than to the clipboard.',
+      },
+      { element: 'context-menu', when: 'When copying is one of several actions on an item, like Rename and Delete.' },
     ],
   },
   {

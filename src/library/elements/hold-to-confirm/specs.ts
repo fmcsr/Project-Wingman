@@ -12,7 +12,15 @@ export const holdToConfirmSpecs: UiElementSpec[] = [
     variant: 'Destructive · 1.5 s hold',
     summary:
       'A button you have to press and keep holding before it acts. It guards things you can’t take back, like deleting a project, without an extra “Are you sure?” step.',
-    aliases: ['press and hold button', 'long-press button', 'hold to delete', 'the button that fills up'],
+    aliases: [
+      'press and hold button',
+      'long-press button',
+      'hold to delete',
+      'the button that fills up',
+      'hold button',
+      'long press to confirm',
+      'charge-up button',
+    ],
     concepts: [
       {
         kind: 'behavior',
@@ -36,6 +44,29 @@ export const holdToConfirmSpecs: UiElementSpec[] = [
         },
         plain: 'A pale red button with red text: clearly the dangerous choice, but quiet until it’s used.',
       },
+    ],
+    platforms: {
+      ios: {
+        name: 'Hold to confirm',
+        api: 'Custom view; no built-in component (SwiftUI .onLongPressGesture(minimumDuration:))',
+      },
+      android: {
+        name: 'Hold to confirm',
+        api: 'Custom view; no built-in component (Jetpack Compose detectTapGestures with onPress)',
+      },
+      web: { name: 'Hold to confirm', api: 'Custom component; no built-in one (pointerdown and pointerup events)' },
+    },
+    useInstead: [
+      { element: 'toast-stack', when: 'When the action can be undone: do it at once and offer Undo in a toast.' },
+      {
+        element: 'alert-dialog',
+        when: 'For a rare action, when people should read what they’re about to lose before saying yes.',
+      },
+      {
+        element: 'slide-to-confirm',
+        when: 'On a phone, for sending money, where a slide across the track is the familiar way to confirm.',
+      },
+      { element: 'hold-to-record', when: 'To record a voice message for as long as the button is held.' },
     ],
   },
   {

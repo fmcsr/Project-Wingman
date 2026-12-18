@@ -43,7 +43,16 @@ export const characterCounterSpecs: UiElementSpec[] = [
     variant: 'Amber · 12 left',
     summary:
       'A small ring by the Post button that fills as you write, so you can feel how long the post is getting without reading a number.',
-    aliases: ['progress ring', 'character count circle', 'the little circle', 'length meter'],
+    aliases: [
+      'progress ring',
+      'character count circle',
+      'the little circle',
+      'length meter',
+      'character limit',
+      'word count',
+      'tweet counter',
+      'text length indicator',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -67,6 +76,30 @@ export const characterCounterSpecs: UiElementSpec[] = [
           dark: '#3b97f5 → #ffc233 at 20 left → #ff4d5e past 0',
         },
         plain: 'Blue while there’s room, amber close to the limit, red once you’re over it.',
+      },
+    ],
+    platforms: {
+      ios: {
+        name: 'Character counter',
+        api: 'Custom view; no built-in component (SwiftUI Circle().trim(from:to:) for the ring)',
+      },
+      android: {
+        name: 'Character counter',
+        api: 'Jetpack Compose Material 3 TextField with supportingText · TextInputLayout with counterEnabled (Android Views)',
+      },
+      web: {
+        name: 'Character counter',
+        api: 'Custom component; no built-in one (an SVG <circle> with stroke-dashoffset)',
+      },
+    },
+    useInstead: [
+      {
+        element: 'password-strength',
+        when: 'To rate what’s typed, like a new password, rather than count its length.',
+      },
+      {
+        element: 'input-mask',
+        when: 'When the text has a set format and length, like a phone number: the field shapes it as people type.',
       },
     ],
   },

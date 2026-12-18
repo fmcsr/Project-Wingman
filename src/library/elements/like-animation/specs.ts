@@ -12,7 +12,16 @@ export const likeAnimationSpecs: UiElementSpec[] = [
     variant: 'Heart + count · liked',
     summary:
       'The heart under a post and the number beside it. One tap likes the post and a second takes it back; the little celebration in between is what makes it feel good to tap.',
-    aliases: ['heart button', 'favorite button', 'the little heart', 'like icon', 'heart and number'],
+    aliases: [
+      'heart button',
+      'favorite button',
+      'the little heart',
+      'like icon',
+      'heart and number',
+      'heart animation',
+      'love button',
+      'Instagram heart',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -34,6 +43,24 @@ export const likeAnimationSpecs: UiElementSpec[] = [
         value: 'count +1 at once',
         plain:
           'The heart fills and the number goes up the moment you tap, before the server has answered. If saving fails, it quietly goes back.',
+      },
+    ],
+    platforms: {
+      ios: {
+        name: 'Like button',
+        api: 'Custom view; no built-in component (an SF Symbols heart with .symbolEffect(.bounce))',
+      },
+      android: { name: 'Like button', api: 'Custom view; no built-in component (Jetpack Compose IconToggleButton)' },
+      web: { name: 'Like button', api: 'shadcn/ui Toggle (Radix), or a <button> with aria-pressed' },
+    },
+    useInstead: [
+      {
+        element: 'star-rating',
+        when: 'To rate something on a scale, like one to five stars, rather than just like it.',
+      },
+      {
+        element: 'floating-reactions',
+        when: 'On a live video or stream, where everyone’s reactions float up over it.',
       },
     ],
   },
