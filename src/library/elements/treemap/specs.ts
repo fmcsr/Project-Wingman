@@ -9,7 +9,16 @@ export const treemapSpecs: UiElementSpec[] = [
     variant: 'Market map · 7 sectors, 39 companies',
     summary:
       'A box cut into rectangles whose areas match their values: here every company in the market, sized by what it’s worth and colored by today’s move. Big moves in big companies jump out at a glance.',
-    aliases: ['heat map', 'market map', 'stock heatmap', 'mosaic chart', 'the boxes'],
+    aliases: [
+      'heat map',
+      'market map',
+      'stock heatmap',
+      'mosaic chart',
+      'the boxes',
+      'tree map',
+      'nested rectangles chart',
+      'block chart',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -32,6 +41,25 @@ export const treemapSpecs: UiElementSpec[] = [
         plain:
           'Market maps stay dark in both themes: thin dark gaps outline every tile, and the colors stand out against them.',
       },
+    ],
+    platforms: {
+      ios: {
+        name: 'Treemap',
+        api: 'Custom view; Swift Charts has no treemap (RectangleMark can draw tiles you lay out)',
+      },
+      android: { name: 'Treemap', api: 'Custom view; no built-in chart (draw it on a Jetpack Compose Canvas)' },
+      web: { name: 'Treemap', api: 'Recharts Treemap, or d3-hierarchy treemap() to lay out a custom SVG' },
+    },
+    useInstead: [
+      {
+        element: 'calendar-heatmap',
+        when: 'For values over days, like activity across a year, colored on a calendar.',
+      },
+      {
+        element: 'cohort-table',
+        when: 'For a grid of numbers by row and column, colored by value, like retention by week.',
+      },
+      { element: 'sankey', when: 'To show where an amount flows from and to, not only how it splits.' },
     ],
   },
   {

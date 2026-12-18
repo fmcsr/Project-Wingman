@@ -12,7 +12,16 @@ export const waterfallChartSpecs: UiElementSpec[] = [
     variant: 'MRR bridge · Q3 2026',
     summary:
       'How a number got from where it started to where it ended: the two totals stand on the baseline, and every change in between floats from where the last one left off, up for gains and down for losses.',
-    aliases: ['bridge chart', 'MRR bridge', 'walk chart', 'cascade chart', 'the floating bars chart'],
+    aliases: [
+      'bridge chart',
+      'MRR bridge',
+      'walk chart',
+      'cascade chart',
+      'the floating bars chart',
+      'revenue bridge',
+      'flying bricks chart',
+      'variance chart',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -34,6 +43,28 @@ export const waterfallChartSpecs: UiElementSpec[] = [
         value: '420ms a bar · 240ms apart',
         plain:
           'The bars appear in reading order, each from the level the one before it reached, telling the quarter in the order it happened.',
+      },
+    ],
+    platforms: {
+      ios: {
+        name: 'Waterfall chart',
+        api: 'Swift Charts BarMark(x:yStart:yEnd:) for the floating bars, RuleMark for the connectors',
+      },
+      android: { name: 'Waterfall chart', api: 'Custom view; no built-in chart (draw it on a Jetpack Compose Canvas)' },
+      web: {
+        name: 'Waterfall chart',
+        api: 'Custom; no built-in component (a Recharts Bar with a [low, high] range for each bar)',
+      },
+    },
+    useInstead: [
+      {
+        element: 'sankey',
+        when: 'To show where an amount goes across several stages at once, rather than one running total.',
+      },
+      { element: 'funnel', when: 'For people dropping out step by step, like visit to sign-up to purchase.' },
+      {
+        element: 'candlestick',
+        when: 'For a price’s open, high, low and close over time, also drawn as green and red floating bars.',
       },
     ],
   },

@@ -9,7 +9,16 @@ export const sankeySpecs: UiElementSpec[] = [
     variant: 'Income statement · 12 nodes, 11 flows',
     summary:
       'A flow chart where every band is as thick as the amount it carries, so you can follow money from where it comes in to where it ends up and see at a glance where most of it goes.',
-    aliases: ['flow diagram', 'money flow chart', 'income statement chart', 'alluvial diagram', 'river chart'],
+    aliases: [
+      'flow diagram',
+      'money flow chart',
+      'income statement chart',
+      'alluvial diagram',
+      'river chart',
+      'sankey chart',
+      'cash flow chart',
+      'the bands that split and merge',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -34,6 +43,19 @@ export const sankeySpecs: UiElementSpec[] = [
         plain:
           'What flows into a node equals what flows out: $3.8B of gross profit becomes $1.4B of operating profit and $2.4B of expenses.',
       },
+    ],
+    platforms: {
+      ios: { name: 'Sankey diagram', api: 'Custom view; no Swift Charts mark (draw the bands with a SwiftUI Path)' },
+      android: { name: 'Sankey diagram', api: 'Custom view; no built-in chart (draw it on a Jetpack Compose Canvas)' },
+      web: { name: 'Sankey diagram', api: 'Recharts Sankey, or d3-sankey to lay out a custom SVG' },
+    },
+    useInstead: [
+      { element: 'funnel', when: 'For one path that loses people at every step, like sign-up to purchase.' },
+      {
+        element: 'waterfall-chart',
+        when: 'To show how one total got from start to end through gains and losses, like MRR over a quarter.',
+      },
+      { element: 'treemap', when: 'To show how a total splits into parts, when where it flows doesn’t matter.' },
     ],
   },
   {

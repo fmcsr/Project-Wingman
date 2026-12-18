@@ -12,7 +12,16 @@ export const markerClustersSpecs: UiElementSpec[] = [
     variant: 'Count · sized by count · soft halo',
     summary:
       'A circle with a number that stands in for that many markers, where they are too close together to show one by one. Click it or zoom in, and it splits into smaller clusters and single markers.',
-    aliases: ['cluster', 'grouped pins', 'the circles with numbers', 'pin cluster', 'bubble with a count'],
+    aliases: [
+      'cluster',
+      'grouped pins',
+      'the circles with numbers',
+      'pin cluster',
+      'bubble with a count',
+      'map clusters',
+      'clustered markers',
+      'map bubbles',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -38,6 +47,30 @@ export const markerClustersSpecs: UiElementSpec[] = [
         term: 'Click to zoom',
         value: '2× · 600ms cubic-bezier(0.45, 0, 0.2, 1)',
         plain: 'Clicking a cluster zooms the map in on it, far enough that its markers can be told apart.',
+      },
+    ],
+    platforms: {
+      ios: {
+        name: 'Cluster annotation',
+        api: 'MapKit MKClusterAnnotation with clusteringIdentifier (UIKit MKMapView; SwiftUI Map has no clustering)',
+      },
+      android: {
+        name: 'Marker clustering',
+        api: 'Maps Compose Clustering (maps-compose-utils) · ClusterManager (Maps SDK for Android Utility Library)',
+      },
+      web: {
+        name: 'Marker clustering',
+        api: 'MarkerClusterer (@googlemaps/markerclusterer) with the Maps JavaScript API',
+      },
+    },
+    useInstead: [
+      {
+        element: 'bubble-chart',
+        when: 'To compare items by two measures and a size, like effort, impact and demand, rather than by where they are.',
+      },
+      {
+        element: 'infinite-scroll',
+        when: 'When people care more about the listings than where they are: a list that loads more as they scroll.',
       },
     ],
   },

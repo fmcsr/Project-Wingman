@@ -9,7 +9,16 @@ export const radarChartSpecs: UiElementSpec[] = [
     variant: 'Two products · six axes · 0–100',
     summary:
       'Several scores drawn on spokes from a center and joined into a shape: each product becomes a polygon, so strengths and weak spots read as bulges and dents, and two shapes compare at a glance.',
-    aliases: ['spider chart', 'spider web', 'star chart', 'web chart', 'the stats hexagon'],
+    aliases: [
+      'spider chart',
+      'spider web',
+      'star chart',
+      'web chart',
+      'the stats hexagon',
+      'radar graph',
+      'spider graph',
+      'polar chart',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -29,6 +38,22 @@ export const radarChartSpecs: UiElementSpec[] = [
         term: 'Grows from the center',
         value: '750ms · Harbor 160ms after Kite',
         plain: 'Each polygon grows out of the middle to its scores, one product after the other.',
+      },
+    ],
+    platforms: {
+      ios: { name: 'Radar chart', api: 'Custom view; no Swift Charts mark (draw it with a SwiftUI Path)' },
+      android: { name: 'Radar chart', api: 'Custom view; no built-in chart (draw it on a Jetpack Compose Canvas)' },
+      web: { name: 'Radar chart', api: 'shadcn/ui Chart with Recharts RadarChart' },
+    },
+    useInstead: [
+      {
+        element: 'pricing-table',
+        when: 'To compare products feature by feature, with ticks and prices rather than scores.',
+      },
+      { element: 'gauge', when: 'For one score on its own, like a health score out of 100.' },
+      {
+        element: 'bubble-chart',
+        when: 'To compare many items on two measures and a size at once, rather than a few items on six.',
       },
     ],
   },
