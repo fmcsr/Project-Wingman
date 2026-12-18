@@ -1,0 +1,666 @@
+/*
+ * A news app's Today feed on an iPhone screen, in iOS 26's look: white story cards (#1c1c1e in dark mode) on the
+ * grouped gray, and floating Liquid Glass for the tab bar, the search button and the accessory above them, an audio
+ * story playing. One accent, cobalt, is the app's own: the date, the section titles and the open tab.
+ *
+ * The screen fills a picture shaped like a phone; a squarer picture shows the lower part of a phone up to 360px wide
+ * instead, with its black border and band.
+ *
+ * Minimized, the glass keeps its size and is clipped to the new shape (clip-path), so the pill and the accessory's
+ * row are drawn by the clip, not by animating their width. Their shadows sit outside the glass, which the clip would
+ * cut off, and follow it with transforms.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --page: light-dark(#f2f2f7, #000);
+  --card: light-dark(#fff, #1c1c1e);
+  --fill: light-dark(rgb(118 118 128 / 0.12), rgb(118 118 128 / 0.24));
+  --accent: light-dark(#1d4ed8, #7aa2ff);
+  --band: light-dark(#c7c7cc, #48484a);
+  --glass: light-dark(rgb(255 255 255 / 0.66), rgb(40 40 42 / 0.62));
+  --hairline: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.14));
+  --catch: light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.12));
+  --shade: light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.4));
+  /* A finger dragging the feed: it speeds up and slows down as a hand does */
+  --hand: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: liquid-glass-tab-bar / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * The screen. It isn't a container itself, so sizes inside are worked out from the picture: the screen's width
+ * (`--sw`) and height (`--sh`), how much of it is in view (`--visible`) and how much is cut off at the top
+ * (`--hidden`).
+ */
+.screen {
+  --sw: 100cqw;
+  --sh: 100cqh;
+  --visible: 100cqh;
+  --hidden: 0px;
+  /* The screen's size against a 402pt-wide iPhone (tan(atan2(a, b)) is a ÷ b as a number) */
+  --s: tan(atan2(var(--sw), 402px));
+  /* The bar's row floats a little above the home indicator; the accessory 8px above it */
+  --row-bottom: calc(24px * var(--s));
+  --accessory-bottom: calc(var(--row-bottom) + 62px);
+  /* The tab bar: the row less the 12px margins, the search button and the 6px gap */
+  --tab-w: calc(var(--sw) - 84px);
+  /* How far the finger drags the feed: half the part in view */
+  --drag: calc(var(--visible) * 0.5);
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--page);
+}
+
+/* A squarer picture: a phone 402 × 874pt in shape, its bottom 14px above the picture's edge and its top cut off */
+@container liquid-glass-tab-bar (aspect-ratio > 0.75) {
+  .screen {
+    --phone: min(360px, 100cqw - 48px);
+    --sw: var(--phone);
+    --sh: calc(var(--phone) * 874 / 402);
+    --visible: calc(100cqh - 14px);
+    --hidden: calc(var(--sh) - var(--visible));
+
+    top: auto;
+    right: auto;
+    bottom: 14px;
+    left: calc(50% - var(--phone) / 2);
+    width: var(--phone);
+    height: var(--sh);
+    border-radius: 0 0 44px 44px;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+}
+
+/* The feed, starting at the top of the part in view; dragged up, it scrolls by --drag */
+.feed {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: calc(54px * var(--s) + 4px) 14px 0;
+  translate: 0 calc(-1 * var(--hidden));
+  transition: translate 700ms var(--hand);
+}
+
+.tile[data-scroll='down'] .feed {
+  translate: 0 calc(-1 * var(--hidden) - var(--drag));
+}
+
+.date {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 16px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.title {
+  margin: -8px 0 2px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 41px;
+  letter-spacing: -0.01em;
+}
+
+.lead,
+.story {
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.lead {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.leadPhoto {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.leadText,
+.storyText {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.leadText {
+  padding: 10px 12px 12px;
+}
+
+.source {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.leadHeadline {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 21px;
+  letter-spacing: -0.01em;
+}
+
+.meta {
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--secondary);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sectionTitle {
+  margin-top: 6px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 25px;
+  color: var(--accent);
+}
+
+.story {
+  display: grid;
+  grid-template-columns: 1fr 64px;
+  align-items: start;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.headline {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 19px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.thumb {
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+/* The feed fades out under the status bar, and softly under the floating bars, so the tabs stay easy to read */
+.topEdge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(54px * var(--s) + 18px);
+  background: linear-gradient(var(--page) 55%, transparent);
+}
+
+.bottomEdge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(var(--row-bottom) + 120px);
+  background: linear-gradient(
+    transparent,
+    light-dark(rgb(242 242 247 / 0.8), rgb(0 0 0 / 0.8)) 50%,
+    light-dark(rgb(242 242 247 / 0.92), rgb(0 0 0 / 0.92))
+  );
+}
+
+/* Liquid Glass: a translucent fill that blurs and deepens what's under it */
+.tabBar,
+.search,
+.accessory {
+  background: var(--glass);
+  backdrop-filter: blur(14px) saturate(180%);
+}
+
+/* The hairline round the glass, with a catch of light along its top: one ring for each shape the glass takes */
+.rim {
+  position: absolute;
+  border-radius: 24px;
+  box-shadow:
+    inset 0 0 0 0.5px var(--hairline),
+    inset 0 1px 0 var(--catch);
+  pointer-events: none;
+  transition: opacity var(--fade-ms) var(--fade);
+}
+
+.rim:is([data-for='bar'], [data-for='full']) {
+  inset: 0;
+}
+
+.rim[data-for='bar'] {
+  border-radius: 27px;
+}
+
+.rim[data-for='pill'] {
+  top: 3px;
+  left: 3px;
+  width: 48px;
+  height: 48px;
+}
+
+.rim[data-for='inline'] {
+  top: 0;
+  right: 57px;
+  bottom: 0;
+  left: 57px;
+}
+
+.rim:is([data-for='pill'], [data-for='inline']),
+.tile[data-small] .rim:is([data-for='bar'], [data-for='full']) {
+  opacity: 0;
+}
+
+.tile[data-small] .rim:is([data-for='pill'], [data-for='inline']) {
+  opacity: 1;
+}
+
+/* The shadows: soft, under each piece of glass, squeezed with it to the pill and to the accessory's row */
+.shadow {
+  position: absolute;
+  box-shadow: 0 4px 16px var(--shade);
+  pointer-events: none;
+  transition:
+    translate var(--morph-ms) var(--morph),
+    scale var(--morph-ms) var(--morph);
+}
+
+.shadow[data-of='tabs'] {
+  bottom: var(--row-bottom);
+  left: 12px;
+  width: var(--tab-w);
+  height: 54px;
+  border-radius: 27px;
+  transform-origin: left center;
+}
+
+.tile[data-small] .shadow[data-of='tabs'] {
+  translate: 3px 0;
+  scale: tan(atan2(48px, var(--tab-w))) 0.889;
+}
+
+.shadow[data-of='accessory'] {
+  right: 12px;
+  bottom: var(--accessory-bottom);
+  left: 12px;
+  height: 48px;
+  border-radius: 24px;
+}
+
+.tile[data-small] .shadow[data-of='accessory'] {
+  translate: 0 59px;
+  scale: tan(atan2(var(--sw) - 138px, var(--sw) - 24px)) 1;
+}
+
+/*
+ * The tab bar: four tabs in a glass capsule, the open one on a gray lozenge in the accent. Minimized, it's clipped
+ * to a 48px pill at its left end, where the open tab's icon moves; the others fade as the clip passes over them.
+ */
+.tabBar {
+  position: absolute;
+  bottom: var(--row-bottom);
+  left: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  box-sizing: border-box;
+  width: var(--tab-w);
+  height: 54px;
+  padding: 3px;
+  border-radius: 27px;
+  clip-path: inset(0 0 0 0 round 27px);
+  transition: clip-path var(--morph-ms) var(--morph);
+}
+
+.tile[data-small] .tabBar {
+  clip-path: inset(3px calc(100% - 51px) 3px 3px round 24px);
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  transition:
+    translate var(--morph-ms) var(--morph),
+    opacity var(--fade-ms) var(--fade);
+}
+
+.tab[data-active] {
+  color: var(--accent);
+}
+
+.tab[data-active]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  background: var(--fill);
+  transition: opacity var(--fade-ms) var(--fade);
+}
+
+/* The open tab's middle goes to the pill's: 24px in from the cell's left edge */
+.tile[data-small] .tab[data-active] {
+  translate: calc(24px - 50%) 0;
+}
+
+.tile[data-small] .tab:not([data-active]),
+.tile[data-small] .tab[data-active]::before,
+.tile[data-small] .tabLabel {
+  opacity: 0;
+}
+
+.tabIcon {
+  position: relative;
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  transition: translate var(--morph-ms) var(--morph);
+}
+
+/* In the pill, the icon drops to the middle where its label was */
+.tile[data-small] .tabIcon {
+  translate: 0 6.5px;
+}
+
+.tabLabel {
+  position: relative;
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 12px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: opacity var(--fade-ms) var(--fade);
+}
+
+/* Search, a glass circle of its own; it shrinks a little to the pill's size */
+.search {
+  position: absolute;
+  right: 12px;
+  bottom: var(--row-bottom);
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  box-shadow:
+    0 4px 16px var(--shade),
+    inset 0 0 0 0.5px var(--hairline),
+    inset 0 1px 0 var(--catch);
+  transition: scale var(--morph-ms) var(--morph);
+}
+
+.tile[data-small] .search {
+  scale: 0.889;
+}
+
+.searchIcon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/*
+ * The accessory: a glass capsule 48px tall, 8px above the row. Minimized, it moves down into the row and is clipped
+ * to the room between the pill and search, 57px in from each end, while its full layout gives way to the compact one.
+ */
+.accessory {
+  position: absolute;
+  right: 12px;
+  bottom: var(--accessory-bottom);
+  left: 12px;
+  height: 48px;
+  border-radius: 24px;
+  clip-path: inset(0 0 0 0 round 24px);
+  transition:
+    clip-path var(--morph-ms) var(--morph),
+    translate var(--morph-ms) var(--morph);
+}
+
+.tile[data-small] .accessory {
+  translate: 0 59px;
+  clip-path: inset(0 57px 0 57px round 24px);
+}
+
+/*
+ * The layout that's going fades fast, in 120ms, and the one that's coming fades in on the smooth spring from 100ms,
+ * so the two titles are never both in view over the tabs
+ */
+.full,
+.inline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  transition: opacity 120ms ease;
+}
+
+.full {
+  right: 0;
+  left: 0;
+  gap: 8px;
+  padding: 0 6px 0 8px;
+}
+
+.inline {
+  right: 57px;
+  left: 57px;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 0 7px 0 8px;
+  opacity: 0;
+}
+
+.tile[data-small] .full {
+  opacity: 0;
+}
+
+.tile[data-small] .inline,
+.tile:not([data-small]) .full {
+  transition: opacity var(--fade-ms) var(--fade) 100ms;
+}
+
+.tile[data-small] .inline {
+  opacity: 1;
+}
+
+.art {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  object-fit: cover;
+}
+
+.inline .art {
+  width: 30px;
+  height: 30px;
+}
+
+.playingText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.playingTitle,
+.playingShow {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.playingTitle {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.inline .playingTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.playingShow {
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--secondary);
+}
+
+.control {
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 6px;
+  fill: currentColor;
+}
+
+/* A narrow screen has room for the cover and the button in the bar's row, not the title */
+@container liquid-glass-tab-bar (width < 300px) {
+  .inline .playingTitle {
+    display: none;
+  }
+}
+
+/* Status bar and Dynamic Island, drawn at an iPhone's 402pt width and scaled to the screen */
+.statusBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 402px;
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+}
+
+/* The time and the icons, each centered in the 132pt nearest its edge, level with the island's middle */
+.clock,
+.indicators {
+  position: absolute;
+  width: 132px;
+}
+
+.clock {
+  top: 19px;
+  left: 0;
+  line-height: 21px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicators {
+  top: 23.5px;
+  right: 0;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 138px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+.homeIndicator {
+  position: absolute;
+  bottom: calc(8px * var(--s));
+  left: 50%;
+  width: calc(134px * var(--s));
+  height: calc(5px * var(--s));
+  border-radius: 3px;
+  background: currentColor;
+  translate: -50% 0;
+}
+
+/*
+ * The finger: a gray touch with a light rim, as a screen recording shows it, three quarters down the part in view.
+ * It appears where it presses and fades as it lifts; it moves only while dragging (as far as the feed scrolls) and
+ * jumps while it's out of sight.
+ */
+.finger {
+  position: absolute;
+  top: calc(var(--hidden) + var(--visible) * 0.72);
+  left: 64%;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 240ms ease,
+    visibility 0s linear 240ms;
+}
+
+.tile[data-finger='high'] .finger {
+  translate: 0 calc(-1 * var(--drag));
+}
+
+.tile[data-down] .finger {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms ease,
+    visibility 0s;
+}
+
+.tile[data-down][data-drag] .finger {
+  transition: translate 700ms var(--hand);
+}
+
+/* Reduced motion: the still picture (see useDemoMotion), with nothing animating into it */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
