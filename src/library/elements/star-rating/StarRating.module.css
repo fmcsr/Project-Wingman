@@ -1,0 +1,371 @@
+/*
+ * A ratings panel in the idiom of the app stores' and shops' review sections, on a white page (near-black in dark
+ * mode): the average large and bold over small stars, gray bars for how the ratings spread, and under a hairline the
+ * row of stars to give your own. The one color is the stars' amber; the bars stay gray so the stars stand out.
+ */
+.tile {
+  --page: light-dark(#ffffff, #161618);
+  --text: light-dark(#1b1b1f, #f1f1f3);
+  --muted: light-dark(#6b6b76, #9a9aa5);
+  --line: light-dark(#e6e6eb, #2c2c31);
+  --track: light-dark(#ececf0, #2c2c31);
+  --bar: light-dark(#5d5d68, #b4b4bd);
+  --gold: light-dark(#f2a20c, #f7b32b);
+  --outline: light-dark(#c4c4cc, #5a5a63);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* The input's stars: their size and the room between them */
+  --star: 30px;
+  --star-gap: 4px;
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--text);
+  background: var(--page);
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px 18px;
+}
+
+.heading {
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+/* The summary: the average with its stars and count, and beside it the spread */
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.average {
+  display: grid;
+  flex: none;
+  justify-items: start;
+}
+
+.number {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 44px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.small {
+  display: flex;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.small svg,
+.partial {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.full {
+  fill: var(--gold);
+}
+
+/* The last star: an empty star with a filled one over it, cut off where the decimal ends */
+.partial {
+  position: relative;
+}
+
+.partial svg {
+  position: absolute;
+  inset: 0;
+}
+
+.empty {
+  fill: var(--track);
+}
+
+.part {
+  fill: var(--gold);
+  clip-path: inset(0 calc(100% - var(--fill)) 0 0);
+}
+
+.count {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+/* A bar for each score, five stars down to one, as long as its share of the ratings */
+.bars {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 8px;
+  height: 12px;
+  font-size: 11px;
+  line-height: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  overflow: hidden;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--bar);
+}
+
+.percent {
+  text-align: right;
+}
+
+/* Your own rating, under a hairline: the stars, then the word for the score */
+.rate {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.label {
+  font-size: 14px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.stars {
+  display: flex;
+  align-items: center;
+  gap: var(--star-gap);
+}
+
+.star {
+  display: grid;
+  place-items: center;
+  width: var(--star);
+  height: var(--star);
+}
+
+/* Empty, a gray outline; filled up to the one under the pointer, or to the score set. Quick to fill, slow to empty */
+.star svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: transparent;
+  stroke: var(--outline);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  transition:
+    fill 300ms ease,
+    stroke 300ms ease;
+}
+
+.star[data-on] svg {
+  fill: var(--gold);
+  stroke: var(--gold);
+  transition-duration: 80ms;
+}
+
+/* Set: the filled stars pop one after another */
+.stars[data-pop] .star[data-on] svg {
+  animation: pop 380ms var(--spring) both;
+  animation-delay: calc(var(--i) * 45ms);
+}
+
+@keyframes pop {
+  45% {
+    scale: 1.3;
+  }
+}
+
+.word {
+  min-width: 76px;
+  margin-left: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.word[data-shown] {
+  opacity: 1;
+}
+
+.word[data-rated] {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/*
+ * The pointer: an arrow while it rests, a pointing hand over the stars. It moves the way a hand moves a mouse: slow
+ * out, quick through the middle, gentle landing, and quicker while it sweeps across the stars. It dips when it clicks.
+ */
+.pointer {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  translate: var(--px, 85%) var(--py, 85%);
+}
+
+.page[data-ready] .pointer {
+  transition: translate 520ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.tile[data-sweep] .page[data-ready] .pointer {
+  transition-duration: 200ms;
+  transition-timing-function: ease-out;
+}
+
+.cursor,
+.hand {
+  position: absolute;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  stroke-linejoin: round;
+  transition:
+    opacity 100ms,
+    scale 120ms var(--ease);
+}
+
+.cursor {
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 20px;
+  fill: #1d1d1f;
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.hand {
+  top: -2px;
+  left: -10px;
+  width: 24px;
+  height: 24px;
+  fill: #fff;
+  stroke: #1d1d1f;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-origin: 10px 2px;
+}
+
+.hand path + path {
+  fill: none;
+}
+
+.tile:not([data-at='rest']) .cursor {
+  opacity: 0;
+}
+
+.tile:not([data-at='rest']) .hand {
+  opacity: 1;
+}
+
+.tile[data-press] .hand {
+  scale: 0.9;
+}
+
+/* A phone-width tile: no label before the stars and no percentages, so the stars and the word fit */
+@container (width < 400px) {
+  .page {
+    padding: 14px 16px 16px;
+  }
+
+  .label,
+  .percent {
+    display: none;
+  }
+
+  .bar {
+    grid-template-columns: 10px minmax(0, 1fr);
+  }
+
+  .summary {
+    gap: 18px;
+  }
+}
+
+/*
+ * A wide tile: the summary on the left and your rating beside it, set apart by a hairline, with its label over the
+ * stars and the word under them.
+ */
+@container (width >= 680px) {
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    column-gap: 32px;
+    padding: 18px 24px;
+  }
+
+  .heading {
+    grid-column: 1 / -1;
+  }
+
+  .summary {
+    gap: 28px;
+  }
+
+  .rate {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 0;
+    padding: 0 0 0 32px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+
+  .stars {
+    --star: 34px;
+
+    flex-wrap: wrap;
+    width: calc(5 * var(--star) + 4 * var(--star-gap));
+  }
+
+  .word {
+    flex-basis: 100%;
+    height: 22px;
+    margin: 6px 0 0;
+  }
+}
+
+/* Reduced motion: just rated (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
