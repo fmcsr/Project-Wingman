@@ -1,0 +1,572 @@
+/*
+ * A to-do list in the idiom of Things 3 on an iPhone screen, in iOS's light and dark colors with one coral accent of
+ * its own: a white or near-black page, 17pt to-dos with small rounded-square boxes, project names in gray under
+ * them, a bold section heading over a hairline, and a 56pt round + in the lower right. Everything is drawn at an
+ * iPhone's 402pt width and scaled to the screen (--pt is one point). The screen fills a picture shaped like a phone;
+ * a squarer picture shows the lower part of a phone up to 360px wide instead, where the + and the list's end are.
+ */
+.tile {
+  --label: light-dark(#1c1c1e, #f2f2f7);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --tertiary: light-dark(rgb(60 60 67 / 0.3), rgb(235 235 245 / 0.3));
+  --box: light-dark(rgb(60 60 67 / 0.32), rgb(235 235 245 / 0.32));
+  --hairline: light-dark(rgb(60 60 67 / 0.16), rgb(84 84 88 / 0.6));
+  --page: light-dark(#fff, #1c1c1e);
+  --card: light-dark(#fff, #2c2c2e);
+  --accent: light-dark(#f2643c, #ff7a52);
+  --band: light-dark(#c7c7cc, #48484a);
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: drag-to-add-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  -webkit-font-smoothing: antialiased;
+}
+
+.screen {
+  /* The screen's size against a 402pt-wide iPhone (tan(atan2(a, b)) is a ÷ b as a number), and one point in pixels */
+  --s: tan(atan2(100cqw, 402px));
+  --pt: calc(1px * var(--s));
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: drag-to-add-screen / size;
+  background: var(--page);
+}
+
+/*
+ * The list's top: 150pt down, under the navigation row and the title, unless the screen is too short for the list,
+ * the gap and the + under it; then the list sits higher, its top scrolled under the status bar.
+ */
+.app {
+  --list-top: min(150 * var(--pt), 100cqh - 558 * var(--pt));
+
+  position: absolute;
+  inset: 0;
+}
+
+/* A squarer picture: a phone 402 × 874pt in shape, its bottom 14px above the picture's edge and its top cut off */
+@container drag-to-add-tile (aspect-ratio > 0.75) {
+  .screen {
+    --phone: min(360px, 100cqw - 48px);
+
+    top: auto;
+    right: auto;
+    bottom: 14px;
+    left: calc(50% - var(--phone) / 2);
+    width: var(--phone);
+    height: calc(var(--phone) * 874 / 402);
+    border-radius: 0 0 44px 44px;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+
+  /* Scrolled so the list's end, the gap and the + all fall in the part of the phone that shows */
+  .app {
+    --list-top: calc(260 * var(--pt));
+  }
+}
+
+.icon {
+  display: block;
+  flex: none;
+  width: calc(24 * var(--pt));
+  height: calc(24 * var(--pt));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.list {
+  position: absolute;
+  top: var(--list-top);
+  right: 0;
+  left: 0;
+}
+
+/* Back and the list's options, then the big title with its sun, above the to-dos */
+.nav {
+  position: absolute;
+  top: calc(-96 * var(--pt));
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(44 * var(--pt));
+  padding: 0 calc(14 * var(--pt)) 0 calc(10 * var(--pt));
+  color: var(--secondary);
+  transition: opacity 250ms ease;
+}
+
+.back {
+  width: calc(28 * var(--pt));
+  height: calc(28 * var(--pt));
+  stroke-width: 2.2;
+}
+
+.options {
+  width: calc(28 * var(--pt));
+  height: calc(28 * var(--pt));
+  stroke-width: 1.5;
+}
+
+.heading1 {
+  position: absolute;
+  top: calc(-54 * var(--pt));
+  left: calc(20 * var(--pt));
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--pt));
+  height: calc(52 * var(--pt));
+  font-size: calc(28 * var(--pt));
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  transition: opacity 250ms ease;
+}
+
+.sun {
+  width: calc(28 * var(--pt));
+  height: calc(28 * var(--pt));
+  color: var(--accent);
+  stroke-width: 2.2;
+}
+
+/* A to-do: its box, then its title, with its project's name under it when it has one */
+.row {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--pt));
+  height: calc(44 * var(--pt));
+  padding: 0 calc(20 * var(--pt));
+  transition:
+    translate 320ms var(--ios),
+    opacity 250ms ease;
+}
+
+.row[data-lines='2'] {
+  height: calc(54 * var(--pt));
+}
+
+/* Under the gap: moved down by its height */
+.row[data-below] {
+  translate: 0 calc(var(--gap) * var(--pt));
+}
+
+.checkbox {
+  flex: none;
+  width: calc(18 * var(--pt));
+  height: calc(18 * var(--pt));
+  border: calc(1.5 * var(--pt)) solid var(--box);
+  border-radius: calc(5 * var(--pt));
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--pt));
+  overflow: hidden;
+  font-size: calc(17 * var(--pt));
+  line-height: calc(22 * var(--pt));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.notes {
+  width: calc(14 * var(--pt));
+  height: calc(14 * var(--pt));
+  color: var(--tertiary);
+  stroke-width: 2;
+}
+
+.project {
+  font-size: calc(13 * var(--pt));
+  line-height: calc(16 * var(--pt));
+  color: var(--secondary);
+}
+
+/* This Evening: a bold heading with its moon, over a hairline */
+.section {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--pt));
+  height: calc(52 * var(--pt));
+  margin: 0 calc(20 * var(--pt));
+  padding-top: calc(14 * var(--pt));
+  border-bottom: 1px solid var(--hairline);
+  font-size: calc(17 * var(--pt));
+  font-weight: 700;
+  transition: opacity 250ms ease;
+}
+
+.moon {
+  width: calc(18 * var(--pt));
+  height: calc(18 * var(--pt));
+  color: var(--secondary);
+  stroke-width: 2;
+}
+
+/* The gap's room, empty: for pointing at while the rows are parted */
+.gap {
+  position: absolute;
+  top: calc(var(--gap-at) * var(--pt));
+  right: 0;
+  left: 0;
+  height: calc(var(--gap) * var(--pt));
+  visibility: hidden;
+}
+
+.gap[data-shown] {
+  visibility: visible;
+}
+
+/*
+ * The new to-do. Open, it's a white card standing out from the dimmed list, with its title, Notes, when it's for and
+ * its other fields' icons; closed, it's a row like the rest; then it fades and the rows close up again.
+ */
+.todo {
+  position: absolute;
+  top: calc((var(--drop) + 4) * var(--pt));
+  right: calc(8 * var(--pt));
+  left: calc(8 * var(--pt));
+  height: calc(112 * var(--pt));
+  overflow: hidden;
+  padding: calc(12 * var(--pt)) calc(12 * var(--pt)) calc(10 * var(--pt));
+  border-radius: calc(12 * var(--pt));
+  background: var(--card);
+  box-shadow:
+    0 calc(6 * var(--pt)) calc(22 * var(--pt)) light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.5)),
+    0 0 0 0.5px light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.08));
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.96;
+  transition:
+    opacity 220ms ease,
+    scale 320ms var(--ios),
+    top 320ms var(--ios),
+    height 320ms var(--ios),
+    padding 320ms var(--ios),
+    background-color 320ms ease,
+    box-shadow 320ms ease,
+    visibility 0s linear 320ms;
+}
+
+.todo[data-state='open'] {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 220ms ease,
+    scale 320ms var(--ios),
+    top 320ms var(--ios),
+    height 320ms var(--ios),
+    padding 320ms var(--ios),
+    background-color 320ms ease,
+    box-shadow 320ms ease,
+    visibility 0s;
+}
+
+.todo:is([data-state='row'], [data-state='gone']) {
+  top: calc(var(--drop) * var(--pt));
+  height: calc(44 * var(--pt));
+  padding-top: calc(11 * var(--pt));
+  background: transparent;
+  box-shadow: none;
+  scale: 1;
+}
+
+.todo[data-state='row'] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 220ms ease,
+    top 320ms var(--ios),
+    height 320ms var(--ios),
+    padding 320ms var(--ios),
+    background-color 320ms ease,
+    box-shadow 320ms ease,
+    visibility 0s;
+}
+
+.todoLine {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--pt));
+  height: calc(22 * var(--pt));
+}
+
+.todoTitle {
+  overflow: hidden;
+  font-size: calc(17 * var(--pt));
+  line-height: calc(22 * var(--pt));
+  white-space: nowrap;
+}
+
+.placeholder {
+  color: var(--tertiary);
+}
+
+.caret {
+  display: inline-block;
+  width: calc(2 * var(--pt));
+  height: calc(21 * var(--pt));
+  margin: 0 calc(-2 * var(--pt)) 0 calc(1 * var(--pt));
+  border-radius: 1px;
+  vertical-align: calc(-5 * var(--pt));
+  background: var(--accent);
+  animation: blink 1060ms steps(1) infinite;
+}
+
+/* Solid while keys go in, as a real caret is, and while the loop holds; gone once the to-do closes */
+.tile:is([data-typing], [data-paused], [data-still]) .caret {
+  animation: none;
+}
+
+.todo:not([data-state='open']) .caret {
+  display: none;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.todoNotes {
+  margin: calc(4 * var(--pt)) 0 0 calc(30 * var(--pt));
+  font-size: calc(15 * var(--pt));
+  line-height: calc(20 * var(--pt));
+  color: var(--tertiary);
+}
+
+.todoBar {
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--pt));
+  height: calc(26 * var(--pt));
+  margin-top: calc(18 * var(--pt));
+  color: var(--tertiary);
+}
+
+.todoBar .icon {
+  width: calc(20 * var(--pt));
+  height: calc(20 * var(--pt));
+}
+
+.when {
+  display: flex;
+  align-items: center;
+  gap: calc(5 * var(--pt));
+  margin-right: auto;
+  font-size: calc(13 * var(--pt));
+  color: var(--secondary);
+}
+
+.when .icon {
+  width: calc(15 * var(--pt));
+  height: calc(15 * var(--pt));
+}
+
+.todoNotes,
+.todoBar {
+  transition: opacity 200ms ease;
+}
+
+.todo:not([data-state='open']) :is(.todoNotes, .todoBar) {
+  opacity: 0;
+}
+
+/* While the new to-do is open, the rest of the list recedes */
+.tile[data-todo='open'] :is(.row, .section, .heading1, .nav) {
+  opacity: 0.35;
+}
+
+/*
+ * The + button: 56pt, in the lower right above the home indicator. Pressed, it lifts (bigger, with a deeper shadow)
+ * and follows the finger into the list; let go, it's gone while the new to-do is open, back in its corner, and
+ * returns when the to-do closes.
+ */
+.plus {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% - 78 * var(--pt));
+  left: calc(100% - 44 * var(--pt));
+  display: grid;
+  place-items: center;
+  width: calc(56 * var(--pt));
+  height: calc(56 * var(--pt));
+  margin: calc(-28 * var(--pt)) 0 0 calc(-28 * var(--pt));
+  border-radius: 50%;
+  color: #fff;
+  background: var(--accent);
+  box-shadow: 0 calc(3 * var(--pt)) calc(10 * var(--pt)) rgb(0 0 0 / 0.2);
+  transition:
+    top 420ms var(--ios),
+    left 420ms var(--ios),
+    scale 220ms var(--ios),
+    box-shadow 220ms ease,
+    opacity 200ms ease,
+    visibility 0s;
+}
+
+.plus .icon {
+  width: calc(26 * var(--pt));
+  height: calc(26 * var(--pt));
+  stroke-width: 2.6;
+}
+
+.tile[data-drag] .plus {
+  box-shadow: 0 calc(12 * var(--pt)) calc(26 * var(--pt)) rgb(0 0 0 / 0.28);
+  scale: 1.1;
+}
+
+.tile[data-todo='open'] .plus {
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.6;
+  transition:
+    opacity 150ms ease,
+    scale 150ms ease,
+    top 0s linear 150ms,
+    left 0s linear 150ms,
+    visibility 0s linear 150ms;
+}
+
+/* Where the finger is, and the + with it while it's dragged: over a gap, or on the list above the open to-do */
+.tile[data-at='drop'] :is(.finger, .plus) {
+  top: calc(var(--list-top) + (var(--drop) + 22) * var(--pt));
+  left: 64%;
+}
+
+.tile[data-at='heading'] :is(.finger, .plus) {
+  top: calc(var(--list-top) + (var(--under-heading) + 22) * var(--pt));
+  left: 64%;
+}
+
+.tile[data-at='outside'] .finger {
+  top: calc(var(--list-top) + (var(--under-heading) - 70) * var(--pt));
+  left: 30%;
+}
+
+/* Only a dragged + follows the finger; otherwise it stays in (or goes back to) its corner */
+.tile:not([data-drag]) .plus {
+  top: calc(100% - 78 * var(--pt));
+  left: calc(100% - 44 * var(--pt));
+}
+
+.homeIndicator {
+  position: absolute;
+  bottom: calc(8 * var(--pt));
+  left: 50%;
+  width: calc(134 * var(--pt));
+  height: calc(5 * var(--pt));
+  border-radius: 3px;
+  background: var(--label);
+  translate: -50% 0;
+}
+
+/*
+ * The finger: a gray touch with a light rim, as a screen recording shows it. It shows while it touches: on the +,
+ * dragging it, and tapping the list; it moves out of sight in between.
+ */
+.finger {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% - 78 * var(--pt));
+  left: calc(100% - 44 * var(--pt));
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 240ms ease,
+    visibility 0s linear 240ms,
+    top 420ms var(--ios),
+    left 420ms var(--ios);
+}
+
+.tile[data-down] .finger {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms var(--ios),
+    visibility 0s,
+    top 420ms var(--ios),
+    left 420ms var(--ios);
+}
+
+/* Status bar and Dynamic Island, drawn at an iPhone's 402pt width and scaled to the screen, over the page */
+.statusBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 402px;
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+  background: var(--page);
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+}
+
+/* The time and the icons, each centered in the 132pt nearest its edge, level with the island's middle */
+.clock,
+.indicators {
+  position: absolute;
+  width: 132px;
+}
+
+.clock {
+  top: 19px;
+  left: 0;
+  line-height: 21px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicators {
+  top: 23.5px;
+  right: 0;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 138px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+/* Reduced motion: the + held over the parted list (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
