@@ -11,7 +11,16 @@ export const animatedTabsSpecs: UiElementSpec[] = [
     variant: 'Underline · sliding indicator',
     summary:
       'A row of labels under the page title that switch what the page below shows, one view at a time. The open one is underlined; the others stay a click away.',
-    aliases: ['tab bar', 'sub navigation', 'section switcher', 'the menu under the title', 'nav tabs'],
+    aliases: [
+      'tab bar',
+      'sub navigation',
+      'section switcher',
+      'the menu under the title',
+      'nav tabs',
+      'tab menu',
+      'top tabs',
+      'underlined tabs',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -33,6 +42,29 @@ export const animatedTabsSpecs: UiElementSpec[] = [
         plain:
           'The whole bar is a single stop for the Tab key; the arrow keys then move from tab to tab, as in a menu.',
       },
+    ],
+    platforms: {
+      ios: {
+        name: 'Segmented control',
+        api: 'SwiftUI Picker with .pickerStyle(.segmented) · UIKit UISegmentedControl',
+      },
+      android: { name: 'Tabs', api: 'Jetpack Compose Material 3 PrimaryTabRow with Tab' },
+      web: { name: 'Tabs', api: 'ARIA role="tablist" with role="tab" · shadcn/ui Tabs (Radix)' },
+    },
+    useInstead: [
+      {
+        element: 'segmented-control',
+        when: 'For two to five views of the same content, like List and Board, in one compact control.',
+      },
+      {
+        element: 'accordion',
+        when: 'On a narrow screen, or when people may want more than one section open at a time.',
+      },
+      {
+        element: 'scrollspy',
+        when: 'For one long page read from top to bottom, with links to its sections beside it.',
+      },
+      { element: 'collapsible-sidebar', when: 'For an app’s main sections, when there are more than fit in a row.' },
     ],
   },
   {

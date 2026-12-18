@@ -9,7 +9,16 @@ export const contextMenuSpecs: UiElementSpec[] = [
     variant: 'Right-click on a file',
     summary:
       'The menu a right-click opens right at the pointer, with the actions for whatever was clicked, here a file: open it, rename it, share it, delete it.',
-    aliases: ['right-click menu', 'shortcut menu', 'popup menu', 'the menu you get on right-click', 'secondary menu'],
+    aliases: [
+      'right-click menu',
+      'shortcut menu',
+      'popup menu',
+      'the menu you get on right-click',
+      'secondary menu',
+      'long-press menu',
+      'options menu',
+      'actions menu',
+    ],
     concepts: [
       {
         kind: 'behavior',
@@ -40,6 +49,25 @@ export const contextMenuSpecs: UiElementSpec[] = [
         plain:
           'Near the edge of the window it opens the other way, or moves just far enough to stay fully in view, like the submenu here.',
       },
+    ],
+    platforms: {
+      ios: { name: 'Context menu', api: 'SwiftUI .contextMenu · UIKit UIContextMenuInteraction' },
+      android: {
+        name: 'Context menu',
+        api: 'Jetpack Compose Material 3 DropdownMenu, opened with Modifier.combinedClickable(onLongClick)',
+      },
+      web: { name: 'Context menu', api: 'HTML contextmenu event · shadcn/ui Context Menu (Radix)' },
+    },
+    useInstead: [
+      {
+        element: 'swipe-actions',
+        when: 'On a phone, for one or two common actions on list rows, like Archive or Delete.',
+      },
+      {
+        element: 'action-sheet',
+        when: 'On a phone, from a visible More button: the actions as large buttons from the bottom.',
+      },
+      { element: 'command-palette', when: 'To find any command by typing its name, from anywhere in the app.' },
     ],
   },
   {

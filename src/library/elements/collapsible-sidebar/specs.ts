@@ -12,7 +12,16 @@ export const collapsibleSidebarSpecs: UiElementSpec[] = [
     variant: 'Open · folds to an icon rail',
     summary:
       'The column of navigation down the left of an app: your workspace, where you are and where you can go. It folds down to a rail of icons when the content needs the room.',
-    aliases: ['side nav', 'left menu', 'navigation drawer', 'side panel', 'the menu on the left'],
+    aliases: [
+      'side nav',
+      'left menu',
+      'navigation drawer',
+      'side panel',
+      'the menu on the left',
+      'sidebar menu',
+      'hamburger menu',
+      'vertical nav',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -43,6 +52,16 @@ export const collapsibleSidebarSpecs: UiElementSpec[] = [
         value: 'saved per person',
         plain: 'Folded or open, it stays that way the next time you open the app.',
       },
+    ],
+    platforms: {
+      ios: { name: 'Sidebar', api: 'SwiftUI NavigationSplitView (iPad)' },
+      android: { name: 'Navigation rail, collapsed or expanded', api: 'Jetpack Compose Material 3 WideNavigationRail' },
+      web: { name: 'Sidebar', api: 'shadcn/ui Sidebar with collapsible="icon"' },
+    },
+    useInstead: [
+      { element: 'drawer', when: 'For one item’s details, in a panel that slides in from the side.' },
+      { element: 'animated-tabs', when: 'For a handful of views within one page, in a row under its title.' },
+      { element: 'mega-menu', when: 'On a website, where the sections sit in a menu across the top.' },
     ],
   },
   {

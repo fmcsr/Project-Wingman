@@ -41,7 +41,16 @@ export const hoverCardSpecs: UiElementSpec[] = [
     variant: 'Profile preview · opens under the mention',
     summary:
       'A small card that opens when the pointer rests on a name: who the person is, at a glance, and a button to follow them, without leaving the page.',
-    aliases: ['profile preview', 'popover', 'hover preview', 'person card', 'the little profile that pops up'],
+    aliases: [
+      'profile preview',
+      'popover',
+      'hover preview',
+      'person card',
+      'the little profile that pops up',
+      'hover popup',
+      'user card',
+      'link preview',
+    ],
     concepts: [
       {
         kind: 'behavior',
@@ -71,6 +80,22 @@ export const hoverCardSpecs: UiElementSpec[] = [
         term: 'Arrow',
         value: '10px · on the mention’s middle',
         plain: 'A small point on the card’s top edge aims at the name it opened from.',
+      },
+    ],
+    platforms: {
+      ios: { name: 'Context menu with a preview', api: 'SwiftUI .contextMenu(menuItems:preview:)' },
+      android: { name: 'Rich tooltip', api: 'Jetpack Compose Material 3 TooltipBox with RichTooltip' },
+      web: { name: 'Hover card', api: 'shadcn/ui Hover Card (Radix)' },
+    },
+    useInstead: [
+      { element: 'tooltip', when: 'For a short label of a few words, with nothing to click inside.' },
+      {
+        element: 'popover',
+        when: 'When it holds controls people use, opened with a click, which also works on touch screens.',
+      },
+      {
+        element: 'bottom-sheet',
+        when: 'On a phone, where nothing hovers: a tap on the name opens the profile in a sheet.',
       },
     ],
   },

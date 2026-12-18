@@ -9,7 +9,16 @@ export const breadcrumbsSpecs: UiElementSpec[] = [
     variant: 'Collapsed · Hexworks › … › Design › Q4 roadmap',
     summary:
       'A one-line trail that shows where the page sits, from the top of the workspace down to the page you’re on. Every step but the last is a link back up.',
-    aliases: ['breadcrumb trail', 'path', 'location bar', 'the trail above the title', 'folder path'],
+    aliases: [
+      'breadcrumb trail',
+      'path',
+      'location bar',
+      'the trail above the title',
+      'folder path',
+      'navigation path',
+      'page hierarchy',
+      'the links with arrows between them',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -29,6 +38,19 @@ export const breadcrumbsSpecs: UiElementSpec[] = [
         kind: 'behavior',
         term: 'Navigate up',
         plain: 'Each crumb opens that level, a quicker way back than pressing Back again and again.',
+      },
+    ],
+    platforms: {
+      web: {
+        name: 'Breadcrumb',
+        api: 'HTML <nav aria-label="Breadcrumb"> with an <ol> and aria-current="page" · shadcn/ui Breadcrumb',
+      },
+    },
+    useInstead: [
+      { element: 'progress-stepper', when: 'For the steps of a task, like checkout, rather than where a page sits.' },
+      {
+        element: 'collapsible-sidebar',
+        when: 'To move between an app’s main sections, rather than up the levels above a page.',
       },
     ],
   },
