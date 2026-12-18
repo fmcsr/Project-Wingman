@@ -12,7 +12,16 @@ export const calendarHeatmapSpecs: UiElementSpec[] = [
     variant: 'Contributions · the last 12 months',
     summary:
       'A year at a glance: a small square for every day, a column for every week, each shaded by how much happened that day. Streaks, busy spells and breaks show up without reading a number.',
-    aliases: ['contribution graph', 'activity calendar', 'the green squares', 'year in squares', 'streak calendar'],
+    aliases: [
+      'contribution graph',
+      'activity calendar',
+      'the green squares',
+      'year in squares',
+      'streak calendar',
+      'GitHub contribution chart',
+      'habit tracker',
+      'daily activity grid',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -34,6 +43,19 @@ export const calendarHeatmapSpecs: UiElementSpec[] = [
         value: 'whole weeks only',
         plain:
           'The current week always ends the graph on the right. On a narrower screen the oldest weeks drop off on the left, a whole week at a time.',
+      },
+    ],
+    platforms: {
+      ios: { name: 'Calendar heatmap', api: 'Swift Charts RectangleMark with .foregroundStyle(by:)' },
+      android: { name: 'Calendar heatmap', api: 'Custom view; no built-in component (Jetpack Compose Canvas)' },
+      web: { name: 'Calendar heatmap', api: 'Custom component; no built-in one (an HTML <table> or an SVG grid)' },
+    },
+    useInstead: [
+      { element: 'date-picker', when: 'To pick a day, rather than see how busy each one was.' },
+      { element: 'activity-rings', when: 'For how today is going against a goal, rather than the whole year.' },
+      {
+        element: 'cohort-table',
+        when: 'To follow groups of sign-ups week by week, as in retention, rather than one person’s days.',
       },
     ],
   },

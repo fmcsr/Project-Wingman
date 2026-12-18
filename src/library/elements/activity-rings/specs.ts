@@ -12,7 +12,16 @@ export const activityRingsSpecs: UiElementSpec[] = [
     variant: 'Move · Exercise · Stand',
     summary:
       'Three progress rings, one inside the other, each filling toward a goal for the day. Closing all three is the point, so a glance tells you how the day is going.',
-    aliases: ['the rings', 'fitness rings', 'nested progress circles', 'concentric donut chart', 'close your rings'],
+    aliases: [
+      'the rings',
+      'fitness rings',
+      'nested progress circles',
+      'concentric donut chart',
+      'close your rings',
+      'Apple Watch rings',
+      'goal rings',
+      'radial bar chart',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -34,6 +43,28 @@ export const activityRingsSpecs: UiElementSpec[] = [
         value: 'ease-out · 1.3s, 160ms apart',
         plain:
           "When the card appears, the rings sweep in from 12 o'clock one after another, fast at first and settling softly into place.",
+      },
+    ],
+    platforms: {
+      ios: {
+        name: 'Activity rings',
+        api: 'HealthKitUI HKActivityRingView for Move, Exercise and Stand; SwiftUI Circle().trim(from:to:) for other rings',
+      },
+      android: {
+        name: 'Activity rings',
+        api: 'Custom view; no built-in component (Jetpack Compose Canvas with drawArc)',
+      },
+      web: { name: 'Radial bar chart', api: 'shadcn/ui Chart with a Recharts RadialBarChart' },
+    },
+    useInstead: [
+      { element: 'gauge', when: 'For one score on a fixed scale, like a credit score, rather than goals to close.' },
+      {
+        element: 'calendar-heatmap',
+        when: 'To show a habit over a whole year, day by day, rather than how today is going.',
+      },
+      {
+        element: 'progress-indicator',
+        when: 'For the progress of one task, like an upload, rather than goals for the day.',
       },
     ],
   },

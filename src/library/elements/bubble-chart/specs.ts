@@ -9,7 +9,16 @@ export const bubbleChartSpecs: UiElementSpec[] = [
     variant: 'Effort × impact · sized by requests',
     summary:
       'A scatter plot whose dots are sized by a third number: each feature request sits at its effort and its impact, and its bubble grows with how many customers asked for it.',
-    aliases: ['prioritization matrix', 'impact-effort matrix', '2×2', 'scatter plot with sizes', 'the bubbles chart'],
+    aliases: [
+      'prioritization matrix',
+      'impact-effort matrix',
+      '2×2',
+      'scatter plot with sizes',
+      'the bubbles chart',
+      'scatter plot',
+      'bubble graph',
+      'priority chart',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -31,6 +40,18 @@ export const bubbleChartSpecs: UiElementSpec[] = [
         plain:
           'As customers vote, a bubble grows to its new size while a ring pulses out and the new votes rise from it, so the change catches the eye.',
       },
+    ],
+    platforms: {
+      ios: { name: 'Bubble chart', api: 'Swift Charts PointMark with .symbolSize(by:)' },
+      android: { name: 'Bubble chart', api: 'Custom view; no built-in component (Jetpack Compose Canvas)' },
+      web: { name: 'Bubble chart', api: 'shadcn/ui Chart with a Recharts ScatterChart and ZAxis' },
+    },
+    useInstead: [
+      {
+        element: 'treemap',
+        when: 'When only the sizes matter: boxes that fill a rectangle, each as big as its value.',
+      },
+      { element: 'radar-chart', when: 'To compare a few options on more than two scores at once.' },
     ],
   },
   {

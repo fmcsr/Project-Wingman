@@ -12,7 +12,16 @@ export const candlestickSpecs: UiElementSpec[] = [
     variant: 'One-minute candles · live',
     summary:
       'A price chart where every minute is a candle: its body spans the open and the close, its wicks the high and the low, so each one tells how that minute went.',
-    aliases: ['OHLC chart', 'candle chart', 'price chart', 'stock chart', 'the green and red bars'],
+    aliases: [
+      'OHLC chart',
+      'candle chart',
+      'price chart',
+      'stock chart',
+      'the green and red bars',
+      'trading chart',
+      'crypto chart',
+      'candlestick graph',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -33,6 +42,18 @@ export const candlestickSpecs: UiElementSpec[] = [
         term: 'Autoscaled price axis',
         value: 'fits the candles on screen · 6% padding',
         plain: 'The price axis stretches to the candles in view, so even small moves fill the height.',
+      },
+    ],
+    platforms: {
+      ios: { name: 'Candlestick chart', api: 'Swift Charts RectangleMark for the bodies, RuleMark for the wicks' },
+      android: { name: 'Candlestick chart', api: 'Custom view; no built-in component (Jetpack Compose Canvas)' },
+      web: { name: 'Candlestick chart', api: 'Custom component; no built-in one (drawn on a <canvas>)' },
+    },
+    useInstead: [
+      { element: 'rolling-number', when: 'For one live price on its own, without its history.' },
+      {
+        element: 'waterfall-chart',
+        when: 'To show how a total rose and fell step by step, like revenue to profit, rather than a price over time.',
       },
     ],
   },
