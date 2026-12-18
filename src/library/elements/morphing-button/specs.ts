@@ -73,6 +73,10 @@ export const morphingButtonSpecs: UiElementSpec[] = [
       { element: 'bottom-sheet', when: 'For longer content that people can drag taller, rather than a few fields.' },
       { element: 'popover', when: 'On a larger screen, for a small panel pinned next to what opened it.' },
       { element: 'speed-dial', when: 'When the button offers a few actions to choose from rather than one form.' },
+      {
+        element: 'container-transform',
+        when: 'When a card or a list row opens into a whole screen of its own, rather than a button into a small card.',
+      },
     ],
   },
   {
