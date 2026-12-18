@@ -1,0 +1,465 @@
+/*
+ * Android's Settings on a phone in Material 3, in the light and dark schemes of one olive seed color: a warm white or
+ * near-black surface, the categories' icons in tinted circles, Display's settings with switches and a slider. The
+ * screen fills a picture shaped like a phone; a squarer or wider picture shows a phone up to 360px wide instead,
+ * cropped at the bottom, with its black border and band.
+ *
+ * The move, set by PredictiveBack for each step: --p is the screens' progress (the gesture's, through SystemUI's back
+ * gesture curve), --g whether a gesture is under way and --c whether the back has finished; --ease and --time are how
+ * the screens get to the step's place. Display shrinks to 90% around its middle and moves right, ending 8dp from the
+ * edge, its corners rounding; Settings waits 96dp to the left, dimmed, and shrinks with it. Finishing, Display slides
+ * off by its own left edge plus 96dp and fades within the first fifth of the move, as Settings grows to fill the
+ * screen. Distances in dp are scaled to this screen against a 412dp-wide phone (96dp is 23.3% of its width, 8dp
+ * 1.94%). Only transform, opacity and the corners change.
+ */
+.tile {
+  --surface: light-dark(#f9faef, #12140e);
+  --surface-container-highest: light-dark(#e2e3d8, #33362e);
+  --on-surface: light-dark(#1a1c16, #e2e3d8);
+  --on-surface-variant: light-dark(#44483d, #c5c8ba);
+  --outline: light-dark(#75796c, #8f9285);
+  --primary: light-dark(#4c662b, #b1d18a);
+  --on-primary: light-dark(#fff, #1f3701);
+  --primary-container: light-dark(#cdeda3, #354e16);
+  --on-primary-container: light-dark(#102000, #cdeda3);
+  --secondary-container: light-dark(#dce7c8, #3f4a34);
+  --band: light-dark(#c7c7cc, #48484a);
+  --status: 34px;
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: predictive-back-tile / size;
+  font-family: var(--font-sans);
+  color: var(--on-surface);
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: predictive-back-screen / size;
+  background: var(--surface);
+}
+
+@container predictive-back-tile (aspect-ratio > 0.75) {
+  .screen {
+    top: 14px;
+    width: min(360px, 100cqw - 48px);
+    margin-inline: auto;
+    border-radius: 36px 36px 0 0;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+}
+
+.icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.filled {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* The status bar stays over both screens, as the system draws it */
+.statusBar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--status);
+  padding: 0 20px;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.camera {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #000;
+  translate: -50% 0;
+}
+
+.indicators {
+  display: flex;
+  gap: 3px;
+}
+
+.indicators .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/*
+ * Settings, the screen Back leads to. During a gesture it waits 96dp to the left, shrinking with Display; finishing,
+ * it grows back to fill the screen on the emphasized easing.
+ */
+.previous {
+  position: absolute;
+  inset: 0;
+  padding-top: var(--status);
+  background: var(--surface);
+  translate: calc(var(--g) * (1 - var(--c)) * -23.3cqw) 0;
+  scale: calc(1 - 0.1 * var(--p) * (1 - var(--c)));
+}
+
+.tile[data-motion='drag'] .previous,
+.tile[data-motion='cancel'] .previous {
+  transition: scale var(--time) var(--ease);
+}
+
+.tile[data-motion='commit'] .previous {
+  transition:
+    translate var(--commit-time) var(--commit-easing),
+    scale var(--commit-time) var(--commit-easing);
+}
+
+.largeTitle {
+  display: block;
+  padding: 20px 20px 12px;
+  font-size: 30px;
+  line-height: 36px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  margin: 0 16px 8px;
+  padding: 0 16px;
+  border-radius: 24px;
+  font-size: 15px;
+  color: var(--on-surface-variant);
+  background: var(--surface-container-highest);
+}
+
+.categories {
+  display: grid;
+}
+
+/* A category: its icon in a tinted circle, its name and what's in it */
+.category {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 64px;
+  padding: 0 20px;
+}
+
+/* Pressed: the text color at 10% over the row */
+.category::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--on-surface);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.tile[data-tap] .category[data-display]::before {
+  opacity: 0.1;
+}
+
+.categoryIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--on-primary-container);
+  background: var(--primary-container);
+}
+
+.categoryIcon .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.settingText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.settingTitle,
+.settingDetail {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.settingTitle {
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.settingDetail {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--on-surface-variant);
+}
+
+/* The dim over Settings while it waits: black at 20%, or 80% in the dark; it fades as the back finishes */
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.8));
+  opacity: calc(var(--g) * (1 - var(--c)));
+}
+
+.tile[data-motion='commit'] .scrim {
+  transition: opacity var(--commit-time) linear;
+}
+
+/*
+ * Display, the screen on top. It follows the gesture: 90% of its size at the most, its right edge 8dp from the
+ * screen's, its corners rounding to 28px. Finishing, it slides off and fades on the commit easings; once Settings is
+ * the screen it's hidden until it opens again, fading in.
+ */
+.current {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding-top: var(--status);
+  background: var(--surface);
+  translate: calc(var(--p) * (5cqw - 1.94cqw) + var(--c) * (var(--p) * (10cqw - 1.94cqw) + 23.3cqw)) 0;
+  scale: calc(1 - 0.1 * var(--p));
+  border-radius: calc(var(--p) * 28px);
+  opacity: calc(1 - var(--c));
+}
+
+.tile[data-motion='drag'] .current,
+.tile[data-motion='cancel'] .current {
+  transition:
+    translate var(--time) var(--ease),
+    scale var(--time) var(--ease),
+    border-radius var(--time) var(--ease);
+}
+
+.tile[data-motion='commit'] .current {
+  transition:
+    translate var(--commit-time) var(--commit-easing),
+    opacity var(--commit-time) var(--commit-fade);
+}
+
+.tile[data-closed] .current {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.tile[data-motion='open'] .current {
+  transition: opacity 300ms ease-out;
+}
+
+.appBar {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 16px;
+}
+
+.title {
+  display: block;
+  padding: 0 20px 8px;
+  font-size: 30px;
+  line-height: 36px;
+}
+
+.section {
+  display: block;
+  padding: 14px 20px 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--primary);
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 20px;
+}
+
+/* The switch: on, a primary track with the thumb at the end; off, an outlined track with a smaller thumb */
+.switch {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  border: 2px solid var(--outline);
+  border-radius: 16px;
+  background: var(--surface-container-highest);
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--outline);
+}
+
+.switch[data-on] {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.switch[data-on]::after {
+  top: 2px;
+  left: 22px;
+  width: 24px;
+  height: 24px;
+  background: var(--on-primary);
+}
+
+/* The brightness slider: the level in the primary color, a round handle, the rest in a pale track */
+.slider {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  margin-top: 6px;
+}
+
+.sliderActive,
+.sliderInactive {
+  height: 4px;
+  border-radius: 2px;
+}
+
+.sliderActive {
+  flex: 0 0 62%;
+  background: var(--primary);
+}
+
+.sliderHandle {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0 -2px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.sliderInactive {
+  flex: 1;
+  background: var(--secondary-container);
+}
+
+/*
+ * The back arrow, at the finger's height: it comes in from the edge as the gesture starts and stays while the finger
+ * is down; it fades when the finger lifts.
+ */
+.arrow {
+  position: absolute;
+  top: 54%;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-top: -18px;
+  border-radius: 50%;
+  color: var(--on-surface);
+  background: var(--surface-container-highest);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+  translate: calc(-44px + min(1, var(--p) * 2.5) * 54px) 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    translate var(--time) var(--ease),
+    opacity 150ms linear,
+    visibility 0s linear 150ms;
+}
+
+.tile[data-down] .arrow {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    translate var(--time) var(--ease),
+    opacity 100ms linear,
+    visibility 0s;
+}
+
+.arrow .icon {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.2;
+}
+
+/*
+ * The finger: a gray touch with a light rim, as a screen recording shows it. At the left edge it moves with the
+ * gesture's progress, on its own easing; it lifts where it is. Then it taps Display in Settings.
+ */
+.finger {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  scale: 1.15;
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    scale 180ms ease,
+    visibility 0s linear 180ms;
+}
+
+.finger[data-for='edge'] {
+  top: 54%;
+  left: 14px;
+  translate: calc(var(--touch) * 70cqw) 0;
+}
+
+/* The middle of Display's row in Settings: under the title, the search and two rows */
+.finger[data-for='row'] {
+  top: calc(var(--status) + 68px + 56px + 64px * 2 + 32px);
+  left: 42%;
+}
+
+.tile[data-down] .finger[data-for='edge'],
+.tile[data-tap] .finger[data-for='row'] {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    translate var(--time) var(--finger-curve),
+    opacity 100ms ease,
+    scale 140ms ease,
+    visibility 0s;
+}
+
+/* Reduced motion: the gesture rests partway (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile *,
+  .tile *::before {
+    transition: none !important;
+  }
+}
