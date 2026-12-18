@@ -1,0 +1,453 @@
+/*
+ * A flight search's date picker in the fare-search sites' idiom: white (charcoal in dark mode), Roboto, gray
+ * hairlines, the fields on top and the months below, a fare in small type under every day. Low fares are green; blue
+ * is the only accent: the field waiting for a date, the trip's two ends as filled circles, the band between them and
+ * Done.
+ */
+.tile {
+  --page: light-dark(#ffffff, #1f2023);
+  --text: light-dark(#1d1d1f, #e6e6e8);
+  --muted: light-dark(#6b6e76, #a0a3aa);
+  --faint: light-dark(#b4b7bd, #5c5f66);
+  --line: light-dark(#dfe1e5, #3b3d42);
+  --accent: light-dark(#3157d5, #a3b9ff);
+  --on-accent: light-dark(#ffffff, #10204f);
+  --band: light-dark(#e8edfc, rgb(163 185 255 / 0.17));
+  --band-preview: light-dark(#f1f4fd, rgb(163 185 255 / 0.09));
+  --ring: light-dark(#9aa0aa, #80848c);
+  --press: light-dark(#e3e6ea, #3a3d43);
+  --green: light-dark(#13803b, #74d395);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: 'Roboto Variable', Roboto, ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text);
+  background: var(--page);
+}
+
+/*
+ * The dialog fills the tile. Its rows: the fields (40px), the month's name and the weekday letters (50px), the weeks,
+ * and the footer (52px); --row shares what's left between the weeks (34–52px), five for December on its own.
+ */
+.dialog {
+  --top: 64px;
+  --head: 50px;
+  --foot: 52px;
+  --weeks: 5;
+  --row: clamp(34px, (100cqh - var(--top) - var(--head) - var(--foot) - 4px) / var(--weeks), 52px);
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: var(--top);
+  padding: 0 16px;
+}
+
+/* The trip type and Reset, on wide tiles */
+.trip,
+.reset {
+  display: none;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.trip {
+  padding: 0 6px 0 8px;
+  border-radius: 6px;
+  color: var(--text);
+}
+
+.trip svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.reset {
+  margin-left: auto;
+  padding: 0 4px;
+  color: var(--accent);
+}
+
+/* Departure and Return: one bordered box split in two; the half waiting for a date gets a 2px outline */
+.fields {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+.field + .field {
+  border-left: 1px solid var(--line);
+}
+
+.field::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--accent);
+  border-radius: 8px 0 0 8px;
+  opacity: 0;
+  transition: opacity 150ms var(--ease);
+}
+
+.field + .field::after {
+  left: -1px;
+  border-radius: 0 8px 8px 0;
+}
+
+.field[data-active]::after {
+  opacity: 1;
+}
+
+.fieldIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.placeholder {
+  color: var(--muted);
+}
+
+/* A picked date fades in: keyed in FareCalendar */
+.value {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  animation: fade-in 260ms var(--ease);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* One month on narrow tiles, at most 420px wide; two side by side on wide ones */
+.months {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 420px);
+  justify-content: center;
+  gap: 28px;
+  min-height: 0;
+  padding: 0 16px;
+  transition: opacity 200ms var(--ease);
+}
+
+.month + .month {
+  display: none;
+}
+
+.monthHeader {
+  display: flex;
+  align-items: center;
+  height: 28px;
+}
+
+.monthName {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.arrow svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  align-items: center;
+  height: 22px;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-align: center;
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: var(--row);
+}
+
+/*
+ * A day: its number in a circle, its fare under it. The band of the trip sits behind the whole cell, from the middle
+ * of the departure's circle to the middle of the return's; square at the ends of a week, as the week goes on in the
+ * next row.
+ */
+.day {
+  --circle: min(30px, var(--row) - 12px);
+
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.day::before {
+  content: '';
+  position: absolute;
+  inset: 2px 0;
+  z-index: -1;
+}
+
+.day[data-band]::before {
+  background: var(--band);
+}
+
+.day[data-band='start']::before {
+  left: 50%;
+}
+
+.day[data-band='end']::before {
+  right: 50%;
+}
+
+/* While the return is being picked, the band follows the pointer in a lighter blue */
+.tile[data-phase='return'] .day[data-band]::before {
+  background: var(--band-preview);
+}
+
+.number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--circle);
+  height: var(--circle);
+  border-radius: 50%;
+  line-height: 1;
+  transition:
+    box-shadow 120ms,
+    background-color 120ms;
+}
+
+/* Under the pointer: a thin ring, a little after the pointer sets off, as it lands */
+.day[data-hover]:not([data-endpoint]) .number {
+  box-shadow: inset 0 0 0 1px var(--ring);
+  transition-delay: 350ms;
+}
+
+.tile[data-press] .day[data-hover]:not([data-endpoint]) .number {
+  background: var(--press);
+  transition-delay: 0s;
+}
+
+/* The trip's two ends: filled blue circles that pop in */
+.day[data-endpoint] .number {
+  font-weight: 500;
+  color: var(--on-accent);
+  background: var(--accent);
+  animation: pop 260ms var(--ease);
+}
+
+@keyframes pop {
+  from {
+    scale: 0.6;
+  }
+}
+
+.day[data-disabled] .number {
+  color: var(--faint);
+}
+
+/* The fare: small and gray, green and a little bolder when it's low; a new one fades in (keyed in FareCalendar) */
+.fare {
+  margin-top: 1px;
+  font-size: 10.5px;
+  line-height: 12px;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+  animation: fare-in 320ms var(--ease);
+}
+
+@keyframes fare-in {
+  from {
+    opacity: 0;
+    translate: 0 2px;
+  }
+}
+
+.day[data-low] .fare {
+  font-weight: 600;
+  color: var(--green);
+}
+
+/* The footer: what the fares mean, or once both days are picked, the trip; then Done */
+.footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--foot);
+  margin-top: auto;
+  padding: 0 16px;
+  border-top: 1px solid var(--line);
+  transition: opacity 200ms var(--ease);
+}
+
+.note {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  animation: fade-in 260ms var(--ease);
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+  animation: fade-in 260ms var(--ease);
+}
+
+.length {
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--muted);
+}
+
+.total {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.done {
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 32px;
+  padding: 0 20px;
+  border-radius: 16px;
+  font-weight: 500;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+/* Starting over: the picks fade out and back */
+.tile[data-dip] :is(.fields, .months, .footer) {
+  opacity: 0;
+}
+
+/* The pointer moves the way a hand moves a mouse: slow out, quick through the middle, gentle landing */
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 14px;
+  height: 20px;
+  fill: #1d1d1f;
+  stroke: #fff;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  pointer-events: none;
+  transform-origin: 1px 1px;
+  translate: var(--px, 0) var(--py, 0);
+  transition: scale 120ms var(--ease);
+}
+
+.dialog[data-ready] .pointer {
+  transition:
+    translate 520ms cubic-bezier(0.45, 0, 0.25, 1),
+    scale 120ms var(--ease);
+}
+
+.tile[data-press] .pointer {
+  scale: 0.88;
+}
+
+/* Wide tiles: the trip type and Reset beside the fields */
+@container (width >= 470px) {
+  .trip,
+  .reset {
+    display: flex;
+  }
+
+  .fields {
+    flex: 0 1 320px;
+  }
+}
+
+/* Wide and tall tiles: December and January side by side, the arrows on the outer sides; January takes six weeks */
+@container (width >= 470px) and (height >= 420px) {
+  .dialog {
+    --weeks: 6;
+  }
+
+  .months {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .month + .month {
+    display: block;
+  }
+
+  .month:first-child .arrow[data-side='next'],
+  .month + .month .arrow[data-side='back'] {
+    visibility: hidden;
+  }
+}
