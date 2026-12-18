@@ -1,0 +1,523 @@
+/*
+ * An experimentation platform's results page, as a white card (near black in dark mode): the test's name and state,
+ * the sample size line, then the scorecard, one row per metric. One accent, blue, for the test's own progress; green
+ * only where a result is significant, so the eye goes straight to it. Everything else is gray.
+ */
+.tile {
+  --page: light-dark(#ffffff, #17181b);
+  --ink: light-dark(#1c1f24, #eceef1);
+  --muted: light-dark(#646a73, #9da3ab);
+  --line: light-dark(#e7e9ec, #2c2f34);
+  --soft: light-dark(#f4f5f7, #212327);
+  --accent: light-dark(#2f6fde, #79a6ff);
+  --zero: light-dark(#a7adb5, #5d636c);
+  --win: light-dark(#16803c, #4cc47a);
+  --win-soft: light-dark(#e9f6ee, rgb(76 196 122 / 0.12));
+  /* Rows share what the header, the progress and the summary leave, within limits */
+  --fixed: 194px;
+  --row: clamp(44px, (100cqh - var(--fixed)) / 3, 80px);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background: var(--page);
+  -webkit-font-smoothing: antialiased;
+}
+
+.card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+}
+
+.header {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.title {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The test's state: a blue dot while it runs, gray once its sample is in */
+.status {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 11px;
+  font-size: 11.5px;
+  font-weight: 500;
+  background: var(--soft);
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.tile[data-reached] .statusDot {
+  background: var(--muted);
+}
+
+.subtitle {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+
+/* The sample: how many of the planned users are in */
+.progress {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  row-gap: 6px;
+  margin-top: 12px;
+}
+
+.progressLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.progressLabel svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.progressCount {
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  transition: opacity 250ms;
+}
+
+.progressTrack {
+  grid-column: 1 / -1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.progressFill {
+  display: block;
+  width: calc(var(--share) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: opacity 250ms;
+}
+
+/*
+ * The scorecard. Narrow tiles show three columns, the values under each metric's name; wider ones give Control and
+ * Variant B columns of their own.
+ */
+.table {
+  --cols: minmax(0, 1fr) minmax(96px, 1.25fr) 52px;
+
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  margin-top: 12px;
+}
+
+.head,
+.row {
+  display: grid;
+  grid-template-columns: var(--cols);
+  column-gap: 12px;
+  align-items: center;
+}
+
+.head {
+  height: 24px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.valueHead,
+.liftHead {
+  text-align: right;
+}
+
+.valueHead,
+.value {
+  display: none;
+}
+
+/* −10% on the left, no difference in the middle, +10% on the right, a little in from the columns beside it */
+.axis {
+  position: relative;
+  align-self: stretch;
+  margin-inline: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.axis span {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.axis span:nth-child(1) {
+  left: 0;
+}
+
+.axis span:nth-child(2) {
+  left: 50%;
+  translate: -50% -50%;
+}
+
+.axis span:nth-child(3) {
+  right: 0;
+}
+
+/* Gray while the test can’t tell; green, or red for a drop, once it can */
+.row {
+  --bar: light-dark(#e3e6e9, #2f3237);
+  --edge: light-dark(#a7adb5, #686e77);
+  --mark: light-dark(#5d636c, #b4b9c0);
+
+  height: var(--row);
+  border-top: 1px solid var(--line);
+}
+
+.row[data-verdict='win'] {
+  --bar: light-dark(#cdebd8, #1d4a2f);
+  --edge: var(--win);
+  --mark: var(--win);
+}
+
+.row[data-verdict='loss'] {
+  --bar: light-dark(#f6d5d2, #4f2422);
+  --edge: light-dark(#c4322b, #ff7b72);
+  --mark: light-dark(#c4322b, #ff7b72);
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.metricName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+/* The metric the test was run to move, named before it started */
+.primary {
+  display: none;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  background: var(--soft);
+}
+
+.inline {
+  font-size: 11.5px;
+  line-height: 15px;
+  white-space: nowrap;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  transition: opacity 250ms;
+}
+
+/* What the metric counts, on tall tiles */
+.about {
+  display: none;
+  font-size: 11.5px;
+  line-height: 15px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.value {
+  font-size: 13px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 250ms;
+}
+
+.chart {
+  position: relative;
+  align-self: stretch;
+  margin-inline: 8px;
+}
+
+/* No difference: bars to its right mean Variant B did better, to its left worse */
+.zero {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--zero);
+}
+
+/* The 95% confidence interval, with a mark at the best guess */
+.interval {
+  position: absolute;
+  top: 50%;
+  right: calc((1 - var(--to)) * 100%);
+  left: calc(var(--from) * 100%);
+  height: 10px;
+  margin-top: -5px;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  background: var(--bar);
+  transition:
+    background-color 300ms,
+    border-color 300ms,
+    opacity 250ms;
+}
+
+.interval::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  left: calc(var(--point) * 100%);
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--mark);
+  transition: background-color 300ms;
+}
+
+.lift {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 250ms;
+}
+
+.liftValue {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  transition: color 300ms;
+}
+
+.row[data-verdict='win'] .liftValue {
+  color: var(--win);
+}
+
+.margin {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--muted);
+}
+
+/* The decision: a note to wait while the sample fills, then the outcome in a line, just after the rows settle */
+.summary {
+  display: grid;
+  flex: none;
+  margin-top: 10px;
+  border-radius: 10px;
+  background: var(--soft);
+  transition:
+    background-color 300ms,
+    opacity 250ms;
+}
+
+.tile[data-reached] .summary {
+  background: var(--win-soft);
+  transition-delay: 500ms, 0ms;
+}
+
+.message {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  transition:
+    opacity 250ms,
+    translate 250ms;
+}
+
+.message svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.message[data-message='decided'] {
+  opacity: 0;
+  translate: 0 4px;
+}
+
+.message[data-message='decided'] svg {
+  stroke: var(--win);
+}
+
+.tile[data-reached] .message[data-message='pending'] {
+  opacity: 0;
+  transition-delay: 500ms;
+}
+
+.tile[data-reached] .message[data-message='decided'] {
+  opacity: 1;
+  translate: 0;
+  transition-delay: 500ms;
+}
+
+.messageText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.verdict {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.detail {
+  display: none;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+.legend {
+  display: none;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.key {
+  --bar: light-dark(#e3e6e9, #2f3237);
+  --edge: light-dark(#a7adb5, #686e77);
+
+  width: 14px;
+  height: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  background: var(--bar);
+}
+
+.key[data-verdict='win'] {
+  --bar: light-dark(#cdebd8, #1d4a2f);
+  --edge: var(--win);
+}
+
+/* Text between the keys doesn’t count as a sibling, so this is the second key */
+.key + .key {
+  margin-left: 8px;
+}
+
+.legendNote {
+  margin-left: auto;
+}
+
+/* Starting over: the numbers, the bars and the decision fade out, and come back at 18,000 users */
+.tile[data-dim] :is(.progressCount, .progressFill, .inline, .value, .interval, .lift, .summary) {
+  opacity: 0;
+}
+
+@container (width >= 520px) {
+  .table {
+    --cols: minmax(0, 1.3fr) 60px 66px minmax(110px, 1.5fr) 56px;
+  }
+
+  .valueHead,
+  .value,
+  .primary {
+    display: block;
+  }
+
+  .inline {
+    display: none;
+  }
+}
+
+/* Tall tiles: the decision gets its numbers, and the bars a key */
+@container (height >= 420px) {
+  .tile {
+    --fixed: 262px;
+  }
+
+  .detail,
+  .about {
+    display: block;
+  }
+
+  .legend {
+    display: flex;
+  }
+
+  .title {
+    font-size: 16px;
+  }
+}
