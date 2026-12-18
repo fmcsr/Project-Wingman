@@ -12,7 +12,6 @@ export const wheelPickerSpecs: UiElementSpec[] = [
     summary:
       'Values on spinning wheels, one wheel for each part of the time. You flick a wheel, it slows down, and the value that comes to rest in the gray band is the one picked.',
     aliases: [
-      'spinner',
       'scroll wheel',
       'drum picker',
       'slot machine picker',

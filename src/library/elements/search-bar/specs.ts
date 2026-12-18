@@ -12,6 +12,7 @@ export const searchBarSpecs: UiElementSpec[] = [
     summary:
       'The field at the top of a site or app that searches everything in it. It suggests searches while you type, and Enter or a suggestion opens a page of results.',
     aliases: [
+      'search',
       'search box',
       'search input',
       'site search',

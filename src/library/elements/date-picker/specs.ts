@@ -10,6 +10,7 @@ export const datePickerSpecs: UiElementSpec[] = [
     summary:
       'A field that shows a date in words and opens a calendar under it to change it: here, when a task is due.',
     aliases: [
+      'calendar',
       'calendar picker',
       'date field',
       'date input',

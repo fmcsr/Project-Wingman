@@ -16,6 +16,8 @@ export const progressIndicatorSpecs: UiElementSpec[] = [
       'progress bar',
       'loading bar',
       'loader',
+      'spinner',
+      'loading spinner',
       'upload progress',
       'percentage bar',
       'the bar that fills up',

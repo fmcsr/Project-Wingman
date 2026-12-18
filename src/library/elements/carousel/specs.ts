@@ -10,7 +10,7 @@ export const carouselSpecs: UiElementSpec[] = [
     summary:
       'A row of cards you swipe sideways, one card at a time. The next card peeks in at the edge, so it’s clear there’s more.',
     aliases: [
-      'slider',
+      'card slider',
       'horizontal scroll',
       'card row',
       'swipeable cards',
