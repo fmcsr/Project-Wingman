@@ -229,8 +229,9 @@ export function MagneticButton() {
 
     let last = performance.now();
     let id = requestAnimationFrame(function tick(now) {
-      // A long gap (a hidden tab) resumes where it was instead of jumping ahead
-      const ms = Math.min(now - last, 50);
+      // A long gap (a hidden tab) resumes where it was instead of jumping ahead, and the first frame, which can be
+      // stamped a moment before `last`, doesn't run the clock backwards
+      const ms = Math.max(0, Math.min(now - last, 50));
       last = now;
       clock.current = (clock.current + ms) % CYCLE;
       const t = clock.current;

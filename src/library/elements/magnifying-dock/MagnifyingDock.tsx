@@ -485,8 +485,9 @@ export function MagnifyingDock() {
     if (!playing) return;
     let last = performance.now();
     let id = requestAnimationFrame(function tick(now) {
-      // A long gap (a hidden tab) resumes where it was instead of jumping ahead
-      clock.current = (clock.current + Math.min(now - last, 50)) % CYCLE;
+      // A long gap (a hidden tab) resumes where it was instead of jumping ahead, and the first frame, which can be
+      // stamped a moment before `last`, doesn't run the clock backwards
+      clock.current = (clock.current + Math.max(0, Math.min(now - last, 50))) % CYCLE;
       last = now;
       draw(clock.current);
       id = requestAnimationFrame(tick);
