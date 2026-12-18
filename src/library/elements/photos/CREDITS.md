@@ -6,11 +6,14 @@ breakers.webp: https://unsplash.com/photos/EdWM6Jau_jk by https://unsplash.com/@
 clara.webp: https://unsplash.com/photos/IF9TK5Uy-KI, Unsplash License
 cook.webp: https://unsplash.com/photos/man-cooking-front-of-food-stall-Pq4amYMlSPM by https://unsplash.com/@joshrh19, Unsplash License
 detours.webp: https://unsplash.com/photos/nieN2PuH_eY by https://unsplash.com/@fabcoco, Unsplash License (cropped)
+dovetails.webp: https://unsplash.com/photos/GfYA6q5ESLI, Unsplash License
 dumplings.webp: https://unsplash.com/photos/M341DhMW-p8, Unsplash License
 elderwood.webp: https://unsplash.com/photos/sp-p7uuT0tw by https://unsplash.com/@sebastian_unrau, Unsplash License (cropped)
 erik.webp: https://unsplash.com/photos/man-in-grey-blazer-near-green-trees-during-daytime-Im9AbWu3EHc by https://unsplash.com/@spencerrussell, Unsplash License
 fogbound.webp: https://unsplash.com/photos/kbKEuU-YEIw by https://unsplash.com/@inggridkoe, Unsplash License (cropped)
 form.webp: https://unsplash.com/photos/L0NApha-j0w by https://unsplash.com/@musi_studio, Unsplash License (cropped)
+frame.webp: https://unsplash.com/photos/DfffcjQ106U, Unsplash License
+glue-up.webp: https://unsplash.com/photos/o8C5SxNCGaw, Unsplash License
 halflight.webp: https://unsplash.com/photos/f9ZdWOBoV4c by https://unsplash.com/@firli, Unsplash License (cropped, sign lettering retouched out)
 hills.webp: https://unsplash.com/photos/silhouette-of-mountains-during-daytime-dTSaC-S-7fs by https://unsplash.com/@rgaleriacom, Unsplash License
 imani.webp: https://unsplash.com/photos/smiling-woman-sitting-on-black-chair-kXmKqYOGA4Y by https://unsplash.com/@wocintechchat, Unsplash License

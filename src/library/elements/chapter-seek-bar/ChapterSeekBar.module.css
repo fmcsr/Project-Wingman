@@ -1,0 +1,501 @@
+/*
+ * A web video player, after YouTube's: the picture fills the tile and the controls are white over a dark fade, so it
+ * looks the same in both themes. The played part, the playhead and the HD badge are cobalt, the one accent.
+ *
+ * The tile is a size container, so the pointer and the preview are placed along the bar with cqw: the bar runs from
+ * 12px in from the left to 12px in from the right.
+ */
+.tile {
+  --played: #3d66ff;
+  --ease: cubic-bezier(0.45, 0, 0.25, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: chapter-seek-bar-tile / size;
+  /* The reference's own stack; the app bundles Roboto, so no font is fetched */
+  font-family: 'Roboto Variable', Roboto, Arial, sans-serif;
+  color: #fff;
+  background: #000;
+}
+
+.player {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* The picture: the planing shot, then the close-up of the plane after the jump. Each pushes in slowly as it plays */
+.wide,
+.close {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+
+.wide {
+  scale: calc(1 + 0.04 * var(--drift-wide, 0));
+  transform-origin: 60% 60%;
+}
+
+/* A seek is a cut, so the close-up appears at once; at the end of the loop it dissolves back into the first shot */
+.close {
+  opacity: 0;
+  scale: calc(2 + 0.06 * var(--drift-close, 0));
+  transform-origin: 52% 77%;
+  transition: opacity 500ms ease;
+}
+
+.player[data-shot='close'] .close {
+  opacity: 1;
+  transition: none;
+}
+
+/* A dark fade along the bottom keeps the white controls readable over any frame; it comes and goes with them */
+.scrim {
+  position: absolute;
+  inset: auto 0 0;
+  height: 62%;
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.7));
+}
+
+.scrim,
+.scrubber,
+.controls {
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.player[data-controls='shown'] :is(.scrim, .scrubber, .controls) {
+  opacity: 1;
+  transition-duration: 160ms;
+}
+
+.scrubber {
+  position: absolute;
+  right: 12px;
+  bottom: 30px;
+  left: 12px;
+  height: 12px;
+}
+
+/*
+ * Most replayed: a soft white area over the whole bar, tallest where people watch again. It rises out of the bar while
+ * the pointer is on it, under the preview.
+ */
+.heatmap {
+  position: absolute;
+  bottom: 9px;
+  left: 0;
+  width: 100%;
+  height: 34px;
+  overflow: visible;
+  opacity: 0;
+  transform: scaleY(0.2);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 150ms ease,
+    transform 200ms ease;
+}
+
+.player[data-hover] .heatmap {
+  opacity: 1;
+  transform: none;
+}
+
+.area {
+  fill: rgb(255 255 255 / 0.3);
+}
+
+/* A brighter top edge, so the shape reads over a light frame too */
+.line {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.75);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Progress bar: one segment per chapter with a 2px gap, as long as the chapter, each with its own fills */
+.bar {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.segment {
+  position: relative;
+  flex: 1 1 0;
+  height: 3px;
+  background: rgb(255 255 255 / 0.2);
+  transition: height 100ms ease;
+}
+
+/* On the bar it thickens, and the chapter under the pointer swells more, so you can tell which one a click lands in */
+.player[data-hover] .segment {
+  height: 5px;
+}
+
+.player[data-hover] .segment[data-hovered] {
+  height: 8px;
+}
+
+.loaded,
+.ahead,
+.played {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.loaded {
+  background: rgb(255 255 255 / 0.4);
+}
+
+/* From the playhead to the pointer: how far a click would jump */
+.ahead {
+  background: rgb(255 255 255 / 0.5);
+}
+
+.played {
+  background: var(--played);
+}
+
+/* The playhead: a cobalt knob on the end of the played part, shown while the pointer is on the bar */
+.knob {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--now, 0) * 100%);
+  width: 13px;
+  height: 13px;
+  margin: -6.5px 0 0 -6.5px;
+  border-radius: 50%;
+  background: var(--played);
+  scale: 0;
+  transition: scale 100ms ease;
+}
+
+.player[data-hover] .knob {
+  scale: 1;
+}
+
+/*
+ * The seek preview: the frame at the pointer's spot on the bar, with that moment's chapter and time under it, kept
+ * inside the player near the ends. It floats above the graph, so the graph's shape stays in view under it; at the
+ * graph's peak it says so above the frame.
+ */
+.preview {
+  --width: 112px;
+
+  position: absolute;
+  bottom: 46px;
+  left: clamp(-8px, calc(var(--at, 0) * (100cqw - 24px) - var(--width) / 2), calc(100cqw - 16px - var(--width)));
+  display: grid;
+  justify-items: center;
+  width: var(--width);
+  text-shadow: 0 0 4px rgb(0 0 0 / 0.75);
+  opacity: 0;
+  transition: opacity 100ms ease;
+}
+
+.player[data-hover] .preview {
+  opacity: 1;
+}
+
+.replayed {
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 15px;
+  white-space: nowrap;
+  visibility: hidden;
+}
+
+.player[data-replayed] .replayed {
+  visibility: visible;
+}
+
+.previewFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 8px;
+  background: #000;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
+}
+
+.previewImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  visibility: hidden;
+}
+
+.previewImage[data-shown] {
+  visibility: visible;
+}
+
+.previewClose {
+  scale: 2;
+  transform-origin: 52% 72%;
+}
+
+.previewTitle {
+  max-width: 100%;
+  margin-top: 5px;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.previewTime {
+  font-size: 12.5px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Control bar: transport, volume, time and chapter on the left; autoplay, settings and screen modes on the right */
+.controls {
+  position: absolute;
+  right: 4px;
+  bottom: 0;
+  left: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 36px;
+  text-shadow: 0 0 2px rgb(0 0 0 / 0.5);
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* The right-hand buttons keep their size; only the chapter title on the left may shorten */
+.group + .group {
+  flex: none;
+}
+
+.control {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 36px;
+}
+
+.glyph,
+.icon {
+  display: block;
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.3));
+}
+
+.glyph {
+  fill: currentColor;
+}
+
+.icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.waves {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.time {
+  margin-left: 4px;
+  font-size: 12.5px;
+  white-space: nowrap;
+  color: #eee;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The chapter that's playing, after the time; it opens the chapter list */
+.chapterName {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  margin-left: 6px;
+  font-size: 12.5px;
+  white-space: nowrap;
+  color: #eee;
+}
+
+.dot {
+  margin-right: 4px;
+}
+
+.chapterLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chapterName .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* Autoplay switch: a thin track and a round knob with a play symbol; on, the knob sits on the right */
+.autoplay {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 13px;
+  margin: 0 8px;
+  border-radius: 7px;
+  background: rgb(255 255 255 / 0.3);
+}
+
+.autoplayKnob {
+  position: absolute;
+  top: -3px;
+  right: -2px;
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+.autoplayKnob .glyph {
+  width: 11px;
+  height: 11px;
+  color: #0f0f0f;
+  filter: none;
+}
+
+/* Quality badge: a tiny label on the gear's corner, like a superscript */
+.hd {
+  position: absolute;
+  top: 6px;
+  right: 4px;
+  padding: 0 2px;
+  border-radius: 2px;
+  font-size: 7.5px;
+  font-weight: 700;
+  line-height: 9px;
+  text-shadow: none;
+  background: var(--played);
+}
+
+/* Narrower players keep the essentials: the time, the chapter, settings and full screen */
+@container chapter-seek-bar-tile (width < 620px) {
+  .theater,
+  .autoplay {
+    display: none;
+  }
+}
+
+@container chapter-seek-bar-tile (width < 440px) {
+  .next,
+  .volume {
+    display: none;
+  }
+}
+
+/*
+ * The pointer: an arrow over the picture, a hand on the bar. It moves along the bar by --x and up into the picture by
+ * --up; it presses on the click.
+ */
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  pointer-events: none;
+  transform: translate(
+    calc(12px + var(--x, 1.1) * (100cqw - 24px)),
+    calc((100cqh - 36px) * (1 - var(--up, 0.6)) + 34cqh * var(--up, 0.6))
+  );
+  transition: opacity 300ms ease;
+}
+
+.player[data-pointer='none'] .pointer {
+  opacity: 0;
+}
+
+.arrow,
+.hand {
+  position: absolute;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  stroke-linejoin: round;
+  transition:
+    opacity 100ms,
+    scale 120ms var(--ease);
+}
+
+.arrow {
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 20px;
+  fill: #1d1d1f;
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.hand {
+  top: -2px;
+  left: -10px;
+  width: 24px;
+  height: 24px;
+  fill: #fff;
+  stroke: #1d1d1f;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-origin: 10px 2px;
+}
+
+.hand path + path {
+  fill: none;
+}
+
+.player[data-pointer='hand'] .arrow {
+  opacity: 0;
+}
+
+.player[data-pointer='hand'] .hand {
+  opacity: 1;
+}
+
+.player[data-press] .hand {
+  scale: 0.9;
+}
+
+/* Reduced motion: the still picture hovers the peak (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
