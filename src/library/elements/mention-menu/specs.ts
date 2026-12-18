@@ -11,7 +11,16 @@ export const mentionMenuSpecs: UiElementSpec[] = [
     variant: 'People · narrowed by "ma"',
     summary:
       'The list that pops up when you type "@" in a message: the people you can mention, narrowed down with every letter. Picking one notifies them.',
-    aliases: ['@ menu', 'autocomplete', 'people picker', 'typeahead', 'tag someone'],
+    aliases: [
+      '@ menu',
+      'autocomplete',
+      'people picker',
+      'typeahead',
+      'tag someone',
+      'mention autocomplete',
+      'mention dropdown',
+      'the list when you type @',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -33,6 +42,25 @@ export const mentionMenuSpecs: UiElementSpec[] = [
         value: 'fade + 4px rise · 120ms',
         plain: 'It appears the moment you type @ and closes as soon as you pick someone.',
       },
+    ],
+    platforms: {
+      ios: { name: 'Mention suggestions', api: 'Custom view; no built-in component' },
+      android: { name: 'Mention suggestions', api: 'Custom view; no built-in component' },
+      web: {
+        name: 'Mention suggestions',
+        api: 'Custom component; no built-in one (role="listbox" with a role="option" for each person)',
+      },
+    },
+    useInstead: [
+      {
+        element: 'combobox',
+        when: 'To pick one value in a form field, like an assignee, rather than in the middle of a message.',
+      },
+      {
+        element: 'tag-input',
+        when: 'When the field holds only people or labels, each a chip, like the To line of an email.',
+      },
+      { element: 'command-palette', when: 'To find any command or page in the app by name, from a shortcut like ⌘K.' },
     ],
   },
   {

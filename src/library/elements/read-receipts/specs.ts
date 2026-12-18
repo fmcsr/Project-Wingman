@@ -12,7 +12,16 @@ export const readReceiptsSpecs: UiElementSpec[] = [
     variant: 'Read · 9:41',
     summary:
       'The small line under your last message that tells you how far it got: still sending, sent, delivered to their phone, or opened and read.',
-    aliases: ['seen', 'delivery status', 'message status', 'blue ticks', 'read status'],
+    aliases: [
+      'seen',
+      'delivery status',
+      'message status',
+      'blue ticks',
+      'read status',
+      'delivery receipt',
+      'seen by',
+      'message seen',
+    ],
     concepts: [
       {
         kind: 'behavior',
@@ -33,6 +42,22 @@ export const readReceiptsSpecs: UiElementSpec[] = [
         value: 'under the last sent bubble',
         plain: 'Only your most recent message carries the status; on every message it would just repeat itself.',
       },
+    ],
+    platforms: {
+      ios: { name: 'Read receipts', api: 'Custom view; no built-in component' },
+      android: { name: 'Read receipts', api: 'Custom view; no built-in component' },
+      web: { name: 'Read receipts', api: 'Custom component; no built-in one' },
+    },
+    useInstead: [
+      {
+        element: 'toast-stack',
+        when: 'To confirm something was sent outside a chat, like an email or a form, in a message that goes away.',
+      },
+      {
+        element: 'live-cursors',
+        when: 'To show who’s in a shared file right now, rather than who has read a message.',
+      },
+      { element: 'badge', when: 'To count what’s still unread, on a tab or an app icon.' },
     ],
   },
   {

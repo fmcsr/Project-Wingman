@@ -9,7 +9,15 @@ export const toastStackSpecs: UiElementSpec[] = [
     variant: 'Bottom right · three at a time',
     summary:
       'The corner where toasts appear. New ones come in at the front and push the older ones back into a tidy pile, so a burst of messages never covers the page.',
-    aliases: ['toaster', 'notification stack', 'snackbar stack', 'the messages in the corner'],
+    aliases: [
+      'toaster',
+      'notification stack',
+      'snackbar stack',
+      'the messages in the corner',
+      'toast notifications',
+      'stacked toasts',
+      'pop-up notifications',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -37,6 +45,18 @@ export const toastStackSpecs: UiElementSpec[] = [
         value: 'translateY(100%) → 0 · 500ms cubic-bezier(0.2, 1.25, 0.4, 1)',
         plain: 'A new toast rises from the bottom edge with a little spring while the others step back.',
       },
+    ],
+    platforms: {
+      ios: { name: 'Toast', api: 'Custom view; no built-in component' },
+      android: {
+        name: 'Snackbar',
+        api: 'Jetpack Compose Material 3 SnackbarHost with SnackbarHostState.showSnackbar()',
+      },
+      web: { name: 'Toast', api: 'shadcn/ui Sonner · Radix Toast' },
+    },
+    useInstead: [
+      { element: 'inline-alert', when: 'For a message that must stay until it’s dealt with, like a failed payment.' },
+      { element: 'alert-dialog', when: 'When people must answer before going on, like confirming a delete.' },
     ],
   },
   {

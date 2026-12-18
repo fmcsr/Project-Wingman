@@ -12,7 +12,15 @@ export const pullToRefreshSpecs: UiElementSpec[] = [
     variant: 'Refresh control · above the large title',
     summary:
       'Dragging the top of a list down to load what’s new. A gap opens above the list with a spinner in it, and pulling far enough starts the refresh.',
-    aliases: ['refresh control', 'swipe down to refresh', 'pull down to reload', 'drag to update', 'the spinner at the top'],
+    aliases: [
+      'refresh control',
+      'swipe down to refresh',
+      'pull down to reload',
+      'drag to update',
+      'the spinner at the top',
+      'swipe to refresh',
+      'refresh gesture',
+    ],
     concepts: [
       {
         kind: 'behavior',
@@ -34,6 +42,27 @@ export const pullToRefreshSpecs: UiElementSpec[] = [
         value: 'rests 56px down · 450ms cubic-bezier(0.32, 0.72, 0, 1)',
         plain:
           'When you let go, the list springs back just far enough to keep the spinner in view. Once the new mail is in, it closes the gap.',
+      },
+    ],
+    platforms: {
+      ios: { name: 'Refresh control', api: 'SwiftUI .refreshable(action:) · UIKit UIRefreshControl' },
+      android: {
+        name: 'Pull to refresh',
+        api: 'Jetpack Compose Material 3 PullToRefreshBox · SwipeRefreshLayout (Android Views)',
+      },
+      web: {
+        name: 'Pull to refresh',
+        api: 'Custom; no built-in component (overscroll-behavior-y: contain turns off the browser’s own)',
+      },
+    },
+    useInstead: [
+      {
+        element: 'infinite-scroll',
+        when: 'To load older items at the bottom of a feed, rather than check for new ones at the top.',
+      },
+      {
+        element: 'skeleton-screen',
+        when: 'For a screen’s first load, before there’s anything to pull: gray shapes where the content will be.',
       },
     ],
   },

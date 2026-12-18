@@ -18,6 +18,9 @@ export const skeletonScreenSpecs: UiElementSpec[] = [
       'ghost content',
       'content placeholder',
       'the gray boxes while it loads',
+      'shimmer effect',
+      'loading state',
+      'skeleton UI',
     ],
     concepts: [
       {
@@ -46,6 +49,19 @@ export const skeletonScreenSpecs: UiElementSpec[] = [
         value: 'aria-busy="true"',
         plain: 'Tells screen readers the list is still loading, so they don’t read out empty shapes.',
       },
+    ],
+    platforms: {
+      ios: { name: 'Redacted placeholder', api: 'SwiftUI .redacted(reason: .placeholder)' },
+      android: { name: 'Skeleton screen', api: 'Custom view; no built-in component' },
+      web: { name: 'Skeleton', api: 'shadcn/ui Skeleton, with aria-busy="true" on the loading region' },
+    },
+    useInstead: [
+      {
+        element: 'progress-indicator',
+        when: 'For a short wait, or one with no layout to preview, like saving: a spinner or a bar.',
+      },
+      { element: 'empty-state', when: 'When the list has loaded and there’s nothing in it.' },
+      { element: 'infinite-scroll', when: 'To load more at the end of a list that’s already showing.' },
     ],
   },
   {

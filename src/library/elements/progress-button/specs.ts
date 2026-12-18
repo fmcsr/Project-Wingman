@@ -12,7 +12,16 @@ export const progressButtonSpecs: UiElementSpec[] = [
     variant: 'Download · Get → ring → Open',
     summary:
       'A button that shows its own progress: tap Get and it turns into a ring that fills as the app downloads, then it says Open. No separate progress bar, no new screen.',
-    aliases: ['download button', 'get button', 'stateful button', 'loading button', 'the circle that fills up'],
+    aliases: [
+      'download button',
+      'get button',
+      'stateful button',
+      'loading button',
+      'the circle that fills up',
+      'install button',
+      'button with a spinner',
+      'button that shows progress',
+    ],
     concepts: [
       {
         kind: 'appearance',
@@ -35,6 +44,28 @@ export const progressButtonSpecs: UiElementSpec[] = [
         term: 'One button, every state',
         value: 'Get → waiting → downloading → Open',
         plain: 'The same spot always shows what’s happening and what you can do next.',
+      },
+    ],
+    platforms: {
+      ios: { name: 'Progress button', api: 'Custom view; no built-in component' },
+      android: {
+        name: 'Progress button',
+        api: 'Custom view; no built-in component (Jetpack Compose CircularProgressIndicator draws the ring)',
+      },
+      web: { name: 'Progress button', api: 'Custom component; no built-in one' },
+    },
+    useInstead: [
+      {
+        element: 'hold-to-confirm',
+        when: 'When the ring should fill while the button is held, to guard an action that’s hard to undo.',
+      },
+      {
+        element: 'toast-stack',
+        when: 'For a task that carries on in the background after the tap: a loading toast that says when it’s done.',
+      },
+      {
+        element: 'progress-indicator',
+        when: 'For progress that isn’t tied to one button, like a page loading or a long upload.',
       },
     ],
   },
