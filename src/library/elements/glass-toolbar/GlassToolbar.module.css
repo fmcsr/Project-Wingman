@@ -1,0 +1,352 @@
+/*
+ * A photo viewer in iOS 26's look on an iPhone screen: the photo fills the screen, with floating glass controls over
+ * it, back, the photo's place and time, and more at the top, and a toolbar at the bottom, share, a group of three
+ * (favorite, info, adjust) and delete. Between two photos as they slide, the page shows, white (black in dark mode).
+ *
+ * The glass doesn't follow the site's theme but the photo under it, as iOS's small bars do: light glass with dark
+ * symbols over light content, dark glass with white symbols over dark content. Each control takes its look from what
+ * is under its own middle, so during a swipe some are light and some dark.
+ *
+ * The screen fills a picture shaped like a phone; a squarer picture shows the lower part of a phone up to 360px wide
+ * instead, with its black border and band.
+ */
+.tile {
+  --page: light-dark(#fff, #000);
+  --band: light-dark(#c7c7cc, #48484a);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: glass-toolbar / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * The screen. It isn't a container itself, so sizes inside are worked out from the picture: the screen's width
+ * (`--sw`) and height (`--sh`), how much of it is in view (`--visible`) and how much is cut off at the top
+ * (`--hidden`).
+ */
+.screen {
+  --sw: 100cqw;
+  --sh: 100cqh;
+  --visible: 100cqh;
+  --hidden: 0px;
+  /* The screen's size against a 402pt-wide iPhone (tan(atan2(a, b)) is a ÷ b as a number) */
+  --s: tan(atan2(var(--sw), 402px));
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--page);
+}
+
+/* A squarer picture: a phone 402 × 874pt in shape, its bottom 14px above the picture's edge and its top cut off */
+@container glass-toolbar (aspect-ratio > 0.75) {
+  .screen {
+    --phone: min(360px, 100cqw - 48px);
+    --sw: var(--phone);
+    --sh: calc(var(--phone) * 874 / 402);
+    --visible: calc(100cqh - 14px);
+    --hidden: calc(var(--sh) - var(--visible));
+
+    top: auto;
+    right: auto;
+    bottom: 14px;
+    left: calc(50% - var(--phone) / 2);
+    width: var(--phone);
+    height: var(--sh);
+    border-radius: 0 0 44px 44px;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+}
+
+/* The photos side by side with a gap between them; the swipe moves the strip (see the component) */
+.strip {
+  position: absolute;
+  inset: 0;
+  translate: calc(var(--page) * -1 * (100% + var(--gap))) 0;
+}
+
+.photo {
+  position: absolute;
+  top: 0;
+  left: calc(var(--at) * (100% + var(--gap)));
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Each row is a container, so the controls can tighten up on a narrow phone (see the end of this file) */
+.top,
+.bottom {
+  position: absolute;
+  right: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 44px;
+  container-type: inline-size;
+}
+
+.top {
+  top: calc(54px * var(--s) + 2px);
+}
+
+.bottom {
+  bottom: calc(30px * var(--s) + 6px);
+}
+
+/*
+ * A piece of glass, in the look the photo under it calls for: a see-through fill that blurs and deepens the photo, a
+ * hairline, a catch of light along its top and a soft shadow. The change from one look to the other is a crossfade on
+ * the smooth spring.
+ */
+.glass {
+  --fill: rgb(255 255 255 / 0.5);
+  --ink: rgb(0 0 0 / 0.86);
+  --ink-2: rgb(0 0 0 / 0.55);
+  --edge: rgb(0 0 0 / 0.06);
+  --catch: rgb(255 255 255 / 0.75);
+  --shade: rgb(0 0 0 / 0.1);
+
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  border-radius: 22px;
+  color: var(--ink);
+  background-color: var(--fill);
+  backdrop-filter: blur(10px) saturate(160%);
+  box-shadow:
+    0 3px 12px var(--shade),
+    inset 0 0 0 0.5px var(--edge),
+    inset 0 1px 0 var(--catch);
+  transition:
+    color var(--tone-ms) var(--tone),
+    background-color var(--tone-ms) var(--tone),
+    box-shadow var(--tone-ms) var(--tone);
+}
+
+.glass[data-tone='dark'] {
+  --fill: rgb(30 30 32 / 0.46);
+  --ink: #fff;
+  --ink-2: rgb(255 255 255 / 0.65);
+  --edge: rgb(255 255 255 / 0.16);
+  --catch: rgb(255 255 255 / 0.16);
+  --shade: rgb(0 0 0 / 0.3);
+}
+
+.icon {
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* More: three dots, drawn as round caps of zero-length strokes */
+.icon path[d^='M6.5 12h'] {
+  stroke-width: 3;
+}
+
+/* The photo's place and time, in a capsule between back and more */
+.title {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0 16px;
+}
+
+.titleText {
+  display: grid;
+  min-width: 0;
+  text-align: center;
+  animation: arrive 200ms ease;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+.place,
+.time {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.place {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.time {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ink-2);
+  transition: color var(--tone-ms) var(--tone);
+}
+
+/* Favorite, info and adjust share one piece of glass, set apart from share and delete */
+.group {
+  gap: 4px;
+  padding: 0 10px;
+}
+
+.group .icon {
+  width: 22px;
+  margin: 0 5px;
+}
+
+/*
+ * Status bar and Dynamic Island, drawn at an iPhone's 402pt width and scaled. The time is dark or white for the photo
+ * under back, the icons for the photo under more, so both stay readable while a photo slides in.
+ */
+.statusBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 402px;
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+}
+
+.clock,
+.indicators {
+  color: #000;
+  transition: color var(--tone-ms) var(--tone);
+}
+
+.tile[data-left='dark'] .clock,
+.tile[data-right='dark'] .indicators {
+  color: #fff;
+}
+
+/* The time and the icons, each centered in the 132pt nearest its edge, level with the island's middle */
+.clock,
+.indicators {
+  position: absolute;
+  width: 132px;
+}
+
+.clock {
+  top: 19px;
+  left: 0;
+  line-height: 21px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicators {
+  top: 23.5px;
+  right: 0;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 138px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+.homeIndicator {
+  position: absolute;
+  bottom: calc(8px * var(--s));
+  left: 50%;
+  width: calc(134px * var(--s));
+  height: calc(5px * var(--s));
+  border-radius: 3px;
+  background: #000;
+  translate: -50% 0;
+  transition: background-color var(--tone-ms) var(--tone);
+}
+
+.tile[data-bottom='dark'] .homeIndicator {
+  background: #fff;
+}
+
+/*
+ * The finger: a gray touch with a light rim, as a screen recording shows it, halfway down the part in view. It
+ * presses on the side the swipe starts from and, while it drags, moves with the photo (the component sets its
+ * translate); it fades as it lets go.
+ */
+.finger {
+  position: absolute;
+  top: calc(var(--hidden) + var(--visible) * 0.5);
+  left: calc(var(--press) * 100%);
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid rgb(255 255 255 / 0.9);
+  border-radius: 50%;
+  background: rgb(60 60 67 / 0.3);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 240ms ease;
+}
+
+.tile[data-finger] .finger:not([data-lifted]) {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms ease;
+}
+
+/* The still picture: the finger has dragged the photos 40% of the way */
+.tile[data-still] .finger {
+  translate: calc(-1 * var(--page) * (var(--sw) + var(--gap))) 0;
+}
+
+/*
+ * A narrow phone (a 230px tile, or the lower part of a phone in a squarer one): the title and the group give up some
+ * padding, so share, the group and delete still fit in one row (they need 228px at full size).
+ */
+@container (width < 228px) {
+  .title {
+    padding: 0 10px;
+  }
+
+  .group {
+    padding: 0 6px;
+  }
+
+  .group .icon {
+    margin: 0 2px;
+  }
+}
+
+/* Reduced motion: the still picture (see useDemoMotion), with nothing animating into it */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
