@@ -82,7 +82,7 @@ export const notificationStackSpecs: UiElementSpec[] = [
     variant: 'Message with the sender’s photo',
     summary:
       'One notification: a frosted platter with an icon, a bold title, when it came, and the message. A message from a person shows their photo, with the app’s icon on its corner.',
-    aliases: ['notification banner', 'push alert', 'message preview'],
+    aliases: ['notification banner', 'push alert', 'text preview on the lock screen'],
     concepts: [
       {
         kind: 'appearance',
@@ -115,7 +115,7 @@ export const notificationStackSpecs: UiElementSpec[] = [
     variant: 'Options and Clear',
     summary:
       'The buttons a swipe to the left uncovers beside a notification: Options, to mute the app or the conversation for a while, and Clear. Swiping all the way clears it at once.',
-    aliases: ['swipe to clear', 'dismiss a notification', 'options button'],
+    aliases: ['swipe to clear', 'dismiss a notification', 'notification options'],
     concepts: [
       {
         kind: 'behavior',

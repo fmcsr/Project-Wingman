@@ -108,7 +108,7 @@ export const boardingPassSpecs: UiElementSpec[] = [
     variant: 'Airports with a plane',
     summary:
       'Where the flight goes from and to: each airport’s three-letter code in large type with its city over it, and a plane between them.',
-    aliases: ['airport codes', 'from and to', 'origin and destination'],
+    aliases: ['airport codes', 'departure and arrival airports', 'origin and destination'],
     concepts: [
       {
         kind: 'appearance',

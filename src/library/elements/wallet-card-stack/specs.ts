@@ -14,7 +14,7 @@ export const walletCardStackSpecs: UiElementSpec[] = [
       'A wallet’s cards piled so each one covers most of the card behind it and only the top edges show. A tap on one brings it to the top with its details, and the rest collapse into a short pile at the bottom.',
     aliases: [
       'apple wallet cards',
-      'stacked cards',
+      'stack of bank cards',
       'overlapping card list',
       'the pile of cards in the wallet app',
       'payment cards on the phone',
@@ -67,7 +67,7 @@ export const walletCardStackSpecs: UiElementSpec[] = [
     variant: 'Flat card art · top edge',
     summary:
       'One card in the wallet, drawn like the physical card. In the stack only its top edge shows: the bank’s mark and name on the left, and the kind of card, or the balance of a transit or store card, on the right.',
-    aliases: ['payment card', 'card art', 'transit card'],
+    aliases: ['payment card', 'card design', 'transit card'],
     concepts: [
       {
         kind: 'appearance',
@@ -153,7 +153,7 @@ export const walletCardStackSpecs: UiElementSpec[] = [
     variant: 'Collapsed stack',
     summary:
       'The other cards, squeezed into a short pile at the bottom while one is open. Their edges peek out one above the other, and a tap puts the whole stack back.',
-    aliases: ['collapsed cards', 'the cards at the bottom', 'stack peek'],
+    aliases: ['collapsed cards', 'cards tucked at the bottom', 'stack peek'],
     concepts: [
       {
         kind: 'appearance',

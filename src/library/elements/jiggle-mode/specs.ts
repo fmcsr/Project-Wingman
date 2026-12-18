@@ -47,7 +47,7 @@ export const jiggleModeSpecs: UiElementSpec[] = [
       },
     ],
     platforms: {
-      ios: { name: 'Home Screen edit mode', api: 'Custom view; no built-in component (UICollectionView reorders the icons)' },
+      ios: { name: 'Home Screen edit mode', api: 'Custom view; no built-in component (UIKit UICollectionView interactive movement)' },
       android: { name: 'Home screen edit mode', api: 'Custom view; no built-in component' },
     },
     useInstead: [
@@ -66,7 +66,7 @@ export const jiggleModeSpecs: UiElementSpec[] = [
     variant: 'Glass pills',
     summary:
       'Two buttons that take the status bar’s place while editing: Edit, for adding widgets and editing pages, and Done, which ends edit mode.',
-    aliases: ['done button', 'exit edit mode', 'add widget button'],
+    aliases: ['finish editing button', 'exit edit mode', 'add widget button'],
     concepts: [
       {
         kind: 'appearance',
@@ -115,7 +115,7 @@ export const jiggleModeSpecs: UiElementSpec[] = [
     variant: 'Minus',
     summary:
       'A small minus on each icon’s top-left corner in edit mode. A tap on it asks whether to remove the app from the Home Screen or delete it.',
-    aliases: ['minus button', 'delete an app', 'remove icon'],
+    aliases: ['minus on the icon', 'delete an app', 'remove icon'],
     concepts: [
       {
         kind: 'appearance',
@@ -164,7 +164,7 @@ export const jiggleModeSpecs: UiElementSpec[] = [
     variant: 'In place of Search',
     summary:
       'In edit mode the search pill above the dock shows a dot for each Home Screen page; a tap on it shows all the pages, to hide or reorder them.',
-    aliases: ['page indicator', 'home screen pages', 'dots above the dock'],
+    aliases: ['which home screen page', 'home screen pages', 'dots above the dock'],
     concepts: [
       {
         kind: 'appearance',
