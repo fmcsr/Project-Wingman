@@ -103,7 +103,7 @@ export const successAnimationSpecs: UiElementSpec[] = [
     variant: 'Draws itself · pops',
     summary:
       'The check that draws itself as the button turns green: the moment the payment is confirmed, shown rather than written.',
-    aliases: ['animated checkmark', 'tick', 'done check', 'check that draws itself'],
+    aliases: ['animated checkmark', 'paid tick', 'check that draws itself'],
     concepts: [
       {
         kind: 'behavior',
@@ -133,7 +133,7 @@ export const successAnimationSpecs: UiElementSpec[] = [
     variant: 'Paid $24.00 · merchant · card',
     summary:
       'What the sheet settles into: one row with the amount, who was paid and with which card, and a way to the full receipt. The proof stays on screen, small enough to be out of the way.',
-    aliases: ['payment confirmation', 'transaction row', 'paid row', 'confirmation row'],
+    aliases: ['payment confirmation', 'paid row', 'receipt summary row'],
     concepts: [
       {
         kind: 'behavior',

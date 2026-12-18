@@ -118,7 +118,7 @@ export const iconMorphSpecs: UiElementSpec[] = [
     variant: 'Plus ⇄ check · saved',
     summary:
       'The save button: the plus bends into a check as the episode is saved, and its ring fills with the site’s color, so the button shows it’s done without a message.',
-    aliases: ['plus to check', 'save button', 'add to library', 'follow button'],
+    aliases: ['plus to check', 'save episode button', 'add to library icon'],
     concepts: [
       {
         kind: 'behavior',
