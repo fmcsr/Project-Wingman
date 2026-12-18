@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { IOS_SPRINGS, settlingTime, springEasing, springPhysics, springProgress, WINGMAN_SPRING } from '.';
+import {
+  cubicBezier,
+  IOS_SPRINGS,
+  linearEasing,
+  MATERIAL_EASING,
+  settlingTime,
+  springEasing,
+  springPhysics,
+  springProgress,
+  WINGMAN_SPRING,
+} from '.';
 import type { Spring } from '.';
 
 const [tokens] = Object.values(
@@ -42,6 +52,24 @@ describe('a spring', () => {
     const { easing, duration } = springEasing(IOS_SPRINGS.snappy);
     expect(easing).toMatch(/^linear\(0, [-\d., ]+, 1\)$/);
     expect(duration).toBe(Math.round(settlingTime(IOS_SPRINGS.snappy) * 1000));
+  });
+});
+
+describe('a cubic-bezier easing', () => {
+  it('runs from 0 to 1 along its curve', () => {
+    const straight = cubicBezier('cubic-bezier(0, 0, 1, 1)');
+    expect(straight(0)).toBeCloseTo(0, 6);
+    expect(straight(0.25)).toBeCloseTo(0.25, 6);
+    expect(straight(1)).toBeCloseTo(1, 6);
+    // Material's emphasized decelerate is most of the way there by half time
+    expect(cubicBezier(MATERIAL_EASING.emphasizedDecelerate)(0.5)).toBeGreaterThan(0.9);
+    expect(cubicBezier(MATERIAL_EASING.emphasizedAccelerate)(0.5)).toBeLessThan(0.2);
+  });
+
+  it('becomes a CSS easing sampled 60 times', () => {
+    const easing = linearEasing(cubicBezier('cubic-bezier(0, 0, 1, 1)'));
+    expect(easing).toMatch(/^linear\(0, 0\.0167, [-\d., ]+, 1\)$/);
+    expect(easing.split(',')).toHaveLength(61);
   });
 });
 
