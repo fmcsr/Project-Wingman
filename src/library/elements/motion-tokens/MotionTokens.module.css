@@ -1,0 +1,595 @@
+/*
+ * The motion page of a design system's documentation site, in the light and dark themes of a plain docs site: white
+ * or near-black, gray hairlines, monospace token names and one blue. A short header, then two tables, Duration and
+ * Easing, a row per token: its name and value, a bar or a curve that draws the value, a sample in a gray box and a
+ * round play button. The rows have set heights (--row) so the pointer can find each play button.
+ *
+ * The samples: each plays its row's token with one transition on transform, opacity or clip-path, over --ms on
+ * --ease from its row. A row that has played keeps its end state until the loop resets them all, unseen.
+ */
+.tile {
+  --bg: light-dark(#fff, #161616);
+  --text: light-dark(#161616, #f4f4f4);
+  --text-2: light-dark(#525252, #c6c6c6);
+  --hairline: light-dark(#e0e0e0, #393939);
+  --well: light-dark(#f4f4f4, #262626);
+  --surface: light-dark(#fff, #393939);
+  --blue: light-dark(#0b5cd5, #78a9ff);
+  --blue-soft: light-dark(#dbe7ff, #1c3a6b);
+  --on-blue: light-dark(#fff, #0b1a33);
+  /* The page's padding, header, table labels and rows, which also place the pointer */
+  --pad-x: 18px;
+  --pad-y: 14px;
+  --head: 76px;
+  --label: 30px;
+  --row: 52px;
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: motion-tokens-tile / size;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  padding: var(--pad-y) var(--pad-x) 0;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  height: var(--head);
+}
+
+.crumb {
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-2);
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+}
+
+.lede {
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+/* A table's label and column heading, over a hairline */
+.label {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: var(--label);
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.sampleHead {
+  width: calc(var(--sample-w) + 38px);
+  font-weight: 500;
+}
+
+/* A token's row: name and value, the value drawn, the sample and the play button */
+.row {
+  --sample-h: calc(var(--row) - 12px);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px var(--sample-w) 26px;
+  gap: 12px;
+  align-items: center;
+  height: var(--row);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.section {
+  --sample-w: min(190px, 34cqw);
+}
+
+.token {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 12px;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.value {
+  font-size: 11.5px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+
+/* The value drawn: a duration as a bar against the longest, a curve as its shape */
+.visual {
+  display: flex;
+  align-items: center;
+  height: 24px;
+}
+
+.bar {
+  width: calc(var(--share) * 100%);
+  height: 6px;
+  border-radius: 3px;
+  background: var(--blue);
+}
+
+.glyph {
+  width: 40px;
+  height: 22px;
+  overflow: visible;
+  border-bottom: 1px solid var(--hairline);
+  border-left: 1px solid var(--hairline);
+}
+
+.glyph path {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The sample's box, and inside it the stage, which fades out and back for the reset */
+.sample {
+  position: relative;
+  height: var(--sample-h);
+  overflow: hidden;
+  container-type: inline-size;
+  border-radius: 8px;
+  background: var(--well);
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  transition: opacity 150ms ease;
+}
+
+.tile[data-fade] .stage {
+  opacity: 0;
+}
+
+.tile[data-snap] .sample * {
+  transition: none !important;
+}
+
+/* The play button; pressed, it darkens */
+.play {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--blue);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.play svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.play[data-pressed] {
+  color: var(--on-blue);
+  background: var(--blue);
+  box-shadow: none;
+}
+
+/*
+ * The chip: an outlined filter chip; selected, it fills, its check comes in and it grows to make room, from its left
+ * edge (its fill scales from the rest width; the label moves over)
+ */
+.chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 82px;
+  height: 24px;
+  padding-left: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.chipOutline,
+.chipFill {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  transform-origin: 0 50%;
+  transition:
+    opacity var(--ms) var(--ease),
+    scale var(--ms) var(--ease);
+}
+
+.chipOutline {
+  box-shadow: inset 0 0 0 1px #8d8d8d;
+  scale: 0.78 1;
+}
+
+.chipFill {
+  background: var(--blue-soft);
+  opacity: 0;
+  scale: 0.78 1;
+}
+
+.chipCheck {
+  position: absolute;
+  left: 8px;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity var(--ms) var(--ease),
+    scale var(--ms) var(--ease);
+}
+
+.chipLabel {
+  position: relative;
+  transition: translate var(--ms) var(--ease);
+}
+
+.row[data-played] .chipOutline {
+  opacity: 0;
+  scale: 1;
+}
+
+.row[data-played] .chipFill {
+  opacity: 1;
+  scale: 1;
+}
+
+.row[data-played] .chipCheck {
+  opacity: 1;
+  scale: 1;
+}
+
+.row[data-played] .chipLabel {
+  translate: 14px 0;
+}
+
+/* The fade: a photo that fades in over its gray placeholder */
+.placeholder,
+.photo {
+  grid-area: 1 / 1;
+  width: min(72px, 100% - 16px);
+  height: calc(var(--sample-h) - 10px);
+  border-radius: 5px;
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  background: light-dark(#e0e0e0, #393939);
+}
+
+.placeholder svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.photo {
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--ms) var(--ease);
+}
+
+.row[data-played] .photo {
+  opacity: 1;
+}
+
+/* The screen behind the sheet: a row of photos */
+.gallery {
+  display: flex;
+  gap: 3px;
+}
+
+.gallery img {
+  width: calc(var(--sample-h) - 12px);
+  height: calc(var(--sample-h) - 12px);
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+/* The sheet: it rises from the box's bottom edge and stops with its top showing */
+.sheet {
+  position: absolute;
+  right: 10%;
+  bottom: 0;
+  left: 10%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  height: calc(var(--sample-h) - 8px);
+  padding-top: 4px;
+  border-radius: 8px 8px 0 0;
+  background: var(--surface);
+  box-shadow: 0 -1px 4px rgb(0 0 0 / 0.12);
+  /* Below the box's edge, shadow and all */
+  translate: 0 calc(100% + 6px);
+  transition: translate var(--ms) var(--ease);
+}
+
+.handle {
+  width: 20px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--text-2);
+  opacity: 0.45;
+}
+
+.sheetTitle {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+}
+
+.row[data-played] .sheet {
+  translate: 0 0;
+}
+
+/* The switch: its thumb moves across and its track fills */
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.switch {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  background: light-dark(#c6c6c6, #6f6f6f);
+}
+
+.switchFill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--blue);
+  opacity: 0;
+  transition: opacity var(--ms) var(--ease);
+}
+
+.thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  transition: translate var(--ms) var(--ease);
+}
+
+.row[data-played] .switchFill {
+  opacity: 1;
+}
+
+.row[data-played] .thumb {
+  translate: 14px 0;
+}
+
+/* The cards: in the middle of the box, over a dashed slot; one comes in from the right edge, one goes out over it */
+.slot,
+.card {
+  grid-area: 1 / 1;
+  width: min(118px, 100% - 16px);
+  height: min(26px, var(--sample-h) - 8px);
+  border-radius: 6px;
+}
+
+.slot {
+  border: 1px dashed var(--hairline);
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px 0 4px;
+  font-size: 11.5px;
+  white-space: nowrap;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--hairline),
+    0 1px 3px rgb(0 0 0 / 0.1);
+  transition: translate var(--ms) var(--ease);
+}
+
+.card img {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.cardText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Coming in: it waits past the box's right edge (50cqw is half the box) */
+.sample[data-kind='enter'] .card {
+  translate: calc(50cqw + 100%) 0;
+}
+
+.row[data-played] .sample[data-kind='enter'] .card {
+  translate: 0 0;
+}
+
+.row[data-played] .sample[data-kind='exit'] .card {
+  translate: calc(50cqw + 100%) 0;
+}
+
+/*
+ * The pointer: an arrow at rest by the header, a hand over a play button (row --row-index of table --section). It
+ * glides between them, as a mouse moved by hand does.
+ */
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+  translate: calc(100cqw - var(--pad-x) - 13px)
+    calc(var(--pad-y) + var(--head) + (var(--section) + 1) * var(--label) + (var(--row-index) + 0.5) * var(--row));
+  transition:
+    translate 450ms cubic-bezier(0.45, 0, 0.25, 1),
+    opacity 200ms ease;
+}
+
+.tile[data-at='rest'] .pointer {
+  translate: calc(100cqw - 64px) calc(var(--pad-y) + 34px);
+}
+
+.tile[data-pointer='false'] .pointer {
+  opacity: 0;
+}
+
+.arrow,
+.hand {
+  position: absolute;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  stroke-linejoin: round;
+  transition:
+    opacity 100ms,
+    scale 120ms ease;
+}
+
+.arrow {
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 20px;
+  fill: #1d1d1f;
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.hand {
+  top: -2px;
+  left: -10px;
+  width: 24px;
+  height: 24px;
+  fill: #fff;
+  stroke: #1d1d1f;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-origin: 10px 2px;
+}
+
+.hand path + path {
+  fill: none;
+}
+
+.tile[data-at='row'] .arrow {
+  opacity: 0;
+}
+
+.tile[data-at='row'] .hand {
+  opacity: 1;
+}
+
+.tile[data-press] .hand {
+  scale: 0.9;
+}
+
+/* Short tiles (a phone's): no lede, lower rows and labels (set on the tile's children, which the query can reach) */
+@container motion-tokens-tile (height < 440px) {
+  .page,
+  .pointer {
+    --pad-y: 10px;
+    --head: 50px;
+    --label: 24px;
+    --row: 40px;
+  }
+
+  .lede {
+    display: none;
+  }
+
+  .title {
+    font-size: 19px;
+    line-height: 24px;
+  }
+}
+
+/* Narrow tiles: no drawn values, a smaller name */
+@container motion-tokens-tile (width < 440px) {
+  .page,
+  .pointer {
+    --pad-x: 12px;
+  }
+
+  .section {
+    --sample-w: min(150px, 36cqw);
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) var(--sample-w) 26px;
+    gap: 8px;
+  }
+
+  .visual {
+    display: none;
+  }
+
+  .name {
+    font-size: 11px;
+  }
+
+  .sampleHead {
+    width: calc(var(--sample-w) + 34px);
+  }
+}
+
+/* Reduced motion: every sample played (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
