@@ -1,0 +1,620 @@
+/*
+ * A project in a to-do app on an iPhone, in iOS's plain list colors: a white screen (black in dark mode), the
+ * project's title beside its progress pie, the one task left, then the seven done, their boxes gray. Cobalt is the
+ * app's one accent: the pie, the back button, the box as it's checked and All done. The confetti takes the accent, a
+ * tint of it and two grays, nothing else.
+ *
+ * The screen fills a picture shaped like a phone; a squarer picture shows a phone up to 360px wide instead, cropped
+ * at the bottom, with its black border and band.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --separator: light-dark(rgb(60 60 67 / 0.18), rgb(84 84 88 / 0.6));
+  --background: light-dark(#fff, #000);
+  --accent: light-dark(#2463eb, #5e95ff);
+  --on-accent: light-dark(#fff, #000);
+  --tint: light-dark(#a9c2f7, #2f4f8f);
+  --gray: light-dark(#aeaeb2, #636366);
+  --ink: light-dark(#3a3a3c, #d1d1d6);
+  --box-line: light-dark(#c7c7cc, #48484a);
+  --box-done: light-dark(#c7c7cc, #48484a);
+  --on-box-done: light-dark(#fff, #000);
+  --band: light-dark(#c7c7cc, #48484a);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: celebration-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  -webkit-font-smoothing: antialiased;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: celebration-screen / size;
+  background: var(--background);
+}
+
+@container celebration-tile (aspect-ratio > 0.75) {
+  .screen {
+    top: 14px;
+    width: min(360px, 100cqw - 48px);
+    margin-inline: auto;
+    border-radius: 44px 44px 0 0;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+}
+
+/* The status bar, drawn at an iPhone's 402pt width and scaled to the screen */
+.statusBar {
+  --s: tan(atan2(100cqw, 402px));
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 402px;
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+}
+
+/* The time and the icons, each centered in the 132pt nearest its edge, level with the island's middle */
+.clock,
+.indicators {
+  position: absolute;
+  width: 132px;
+}
+
+.clock {
+  top: 19px;
+  left: 0;
+  line-height: 21px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicators {
+  top: 23.5px;
+  right: 0;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 138px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+/* The app under the status bar; it fades out and back in to start the loop over */
+.app {
+  position: absolute;
+  inset: calc(54px * tan(atan2(100cqw, 402px))) 0 0;
+  transition: opacity 300ms ease;
+}
+
+.tile[data-phase='dim'] .app {
+  opacity: 0;
+  transition-duration: 250ms;
+}
+
+/* The navigation bar: back to the projects, and more */
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 14px 0 8px;
+  font-size: 17px;
+  line-height: 22px;
+  color: var(--accent);
+}
+
+.back {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.back svg {
+  width: 11px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.more {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.more path {
+  stroke-width: 2.6;
+}
+
+/* The project: its pie and its title, with how much is left (or All done) under the title */
+.header {
+  display: grid;
+  gap: 2px;
+  padding: 2px 16px 14px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.title {
+  overflow: hidden;
+  font-family: -apple-system, 'SF Pro Display', system-ui, sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 32px;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/*
+ * The progress pie: an accent ring with a wedge for the share of tasks done, drawn as a thick stroke around a small
+ * circle; 7 of 8 before, the whole disc after, then a check cut into it
+ */
+.pie {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  overflow: visible;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.wedge {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 8.5;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: calc(1 / 8);
+  transform: rotate(-90deg);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.pieCheck {
+  fill: none;
+  stroke: var(--on-accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.status {
+  display: grid;
+  margin-left: 34px;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.due,
+.allDone {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.due {
+  color: var(--secondary);
+}
+
+.allDone {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 600;
+  color: var(--accent);
+  opacity: 0;
+  translate: 0 6px;
+}
+
+.doneMark {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A task: its box and its title, a hairline under the title */
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 16px;
+}
+
+.row::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 48px;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.task {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 21px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.row[data-checked] .task {
+  opacity: 0.5;
+}
+
+/*
+ * The box: a rounded square outlined in gray, the fill growing in from its middle and the check drawn over it. Done
+ * tasks' boxes are gray; the last one fills with the accent. It sits over the confetti, which bursts out from under it.
+ */
+.box {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1.5px var(--box-line);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  opacity: 0;
+  scale: 0.6;
+}
+
+.check {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--on-accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.row[data-checked] .fill {
+  opacity: 1;
+  scale: none;
+}
+
+.row[data-checked] .check {
+  stroke-dashoffset: 0;
+}
+
+.row:not([data-last]) .fill {
+  background: var(--box-done);
+}
+
+.row:not([data-last]) .check {
+  stroke: var(--on-box-done);
+}
+
+.group {
+  display: block;
+  padding: 18px 16px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--secondary);
+}
+
+/* Pressed: the box gives a little under the finger */
+.tile[data-phase='press'] .row[data-last] .box {
+  scale: 0.86;
+  transition: scale 120ms ease;
+}
+
+/*
+ * Done: the box springs back as it fills and its check draws; the pie's wedge closes, it pops and its check draws;
+ * All done rises into the due date's place
+ */
+.tile[data-phase='done'] .row[data-last] .box {
+  transition: scale var(--bouncy-ms) var(--bouncy);
+}
+
+.tile[data-phase='done'] .row[data-last] .fill {
+  transition:
+    opacity 120ms ease,
+    scale var(--smooth-ms) var(--smooth);
+}
+
+.tile[data-phase='done'] .row[data-last] .check {
+  transition: stroke-dashoffset var(--smooth-ms) var(--smooth) 60ms;
+}
+
+.tile[data-phase='done'] .row[data-last] .task {
+  transition: opacity 250ms ease 100ms;
+}
+
+.tile:is([data-phase='done'], [data-phase='settled'], [data-phase='dim'], [data-phase='still']) .wedge {
+  stroke-dashoffset: 0;
+}
+
+.tile:is([data-phase='done'], [data-phase='settled'], [data-phase='dim'], [data-phase='still']) .pieCheck {
+  stroke-dashoffset: 0;
+}
+
+.tile:is([data-phase='done'], [data-phase='settled'], [data-phase='dim'], [data-phase='still']) .due {
+  opacity: 0;
+}
+
+.tile:is([data-phase='done'], [data-phase='settled'], [data-phase='dim'], [data-phase='still']) .allDone {
+  opacity: 1;
+  translate: none;
+}
+
+.tile[data-phase='done'] .wedge {
+  transition: stroke-dashoffset var(--smooth-ms) var(--smooth) 120ms;
+}
+
+.tile[data-phase='done'] .pieCheck {
+  transition: stroke-dashoffset var(--smooth-ms) var(--smooth) 520ms;
+}
+
+.tile[data-phase='done'] .due {
+  transition: opacity 150ms ease 80ms;
+}
+
+.tile[data-phase='done'] .allDone {
+  transition:
+    opacity 250ms ease 250ms,
+    translate var(--smooth-ms) var(--smooth) 250ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tile[data-phase='done'] .pie {
+    animation: pop var(--bouncy-ms) var(--bouncy) 460ms;
+  }
+}
+
+/* The pie swells as its wedge closes and springs back */
+@keyframes pop {
+  from {
+    scale: 1.18;
+  }
+}
+
+/*
+ * The confetti's area, centered on the box: what the outline shows when it's inspected. The pieces start in the box's
+ * middle, under it, and leave it as the burst plays; only then do they take the pointer.
+ */
+.burst {
+  position: absolute;
+  top: calc(50% - 124px);
+  left: 4px;
+  z-index: 2;
+  width: 224px;
+  height: 148px;
+  pointer-events: none;
+}
+
+.launch {
+  position: absolute;
+  top: 124px;
+  left: 22px;
+}
+
+.fall {
+  position: absolute;
+}
+
+.piece {
+  position: absolute;
+  display: block;
+  opacity: 0;
+  translate: -50% -50%;
+}
+
+.piece[data-shape='chip'] {
+  width: 6px;
+  height: 10px;
+  border-radius: 1.5px;
+}
+
+.piece[data-shape='dot'] {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.piece[data-shape='strip'] {
+  width: 3.5px;
+  height: 13px;
+  border-radius: 1.75px;
+}
+
+.piece[data-tone='accent'] {
+  background: var(--accent);
+}
+
+.piece[data-tone='tint'] {
+  background: var(--tint);
+}
+
+.piece[data-tone='gray'] {
+  background: var(--gray);
+}
+
+.piece[data-tone='ink'] {
+  background: var(--ink);
+}
+
+/*
+ * The burst: each piece launches on the drag easing and falls on the gravity easing at once, two layers adding up to
+ * its arc; it tumbles all the way and fades over the last third. With reduced motion the still picture shows instead.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .tile[data-phase='done'] .launch {
+    animation: launch var(--flight-ms) var(--launch) var(--delay) both;
+  }
+
+  .tile[data-phase='done'] .fall {
+    animation: fall var(--flight-ms) var(--fall) var(--delay) both;
+  }
+
+  .tile[data-phase='done'] .piece {
+    opacity: 1;
+    pointer-events: auto;
+    animation:
+      tumble var(--flight-ms) linear var(--delay) both,
+      fade var(--fade-ms) linear var(--fade-delay) forwards;
+  }
+}
+
+@keyframes launch {
+  to {
+    translate: var(--dx) calc(-1 * var(--rise));
+  }
+}
+
+@keyframes fall {
+  to {
+    translate: 0 var(--drop);
+  }
+}
+
+/* Each piece comes into sight as it leaves the box, rather than showing through it as the box fills */
+@keyframes tumble {
+  from {
+    opacity: 0;
+    rotate: var(--axis) 0deg;
+  }
+
+  6% {
+    opacity: 1;
+  }
+
+  to {
+    rotate: var(--axis) var(--spin);
+  }
+}
+
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}
+
+/* The still picture: every piece in the air, near the top of its arc */
+.tile[data-phase='still'] .launch {
+  translate: var(--still);
+}
+
+/* Turned flat, so each piece shows its whole shape */
+.tile[data-phase='still'] .piece {
+  opacity: 1;
+  rotate: var(--still-turn);
+  pointer-events: auto;
+}
+
+.homeIndicator {
+  position: absolute;
+  bottom: calc(8px * tan(atan2(100cqw, 402px)));
+  left: 50%;
+  width: calc(134px * tan(atan2(100cqw, 402px)));
+  height: calc(5px * tan(atan2(100cqw, 402px)));
+  border-radius: 3px;
+  background: var(--label);
+  translate: -50% 0;
+}
+
+@container celebration-tile (aspect-ratio > 0.75) {
+  .homeIndicator {
+    display: none;
+  }
+}
+
+/* A fingertip: a gray touch with a light rim, centered on the box it taps */
+.finger {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 250ms ease;
+}
+
+.tile[data-phase='press'] .finger {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms ease;
+}
+
+/* Reduced motion: the still picture (see useDemoMotion), with nothing animating into it */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
