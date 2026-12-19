@@ -1,0 +1,548 @@
+/*
+ * Two iPhones and, between them, the Reduce Motion row of Settings › Accessibility › Motion, in iOS's own light and
+ * dark colors on its gray grouped background. Each phone shows a Today page, as in a store app, with one story card:
+ * a photo with its headline. The phones' bottoms are cut off by the picture's edge. The phone the setting applies to
+ * is bright; the other is dimmed.
+ *
+ * The left phone opens the story with full motion: the story is one layer, drawn at the screen's full size and
+ * shrunk onto the card (a transform, and a clip-path to the photo's height). Opening, the transform and the clip run
+ * to the full screen on the smooth spring (--spring over --zoom) while the text slides up --slide. The right phone has
+ * Reduce Motion on: the open story is a second layer that cross-fades in over --crossfade. Only transform, clip-path
+ * and opacity animate.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --grouped: light-dark(#f2f2f7, #000);
+  --cell: light-dark(#fff, #1c1c1e);
+  --page: light-dark(#fff, #000);
+  --blue: light-dark(#007aff, #0a84ff);
+  --green: light-dark(#34c759, #30d158);
+  --off: light-dark(rgb(120 120 128 / 0.16), rgb(120 120 128 / 0.32));
+  --band: light-dark(#c7c7cc, #48484a);
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 8px;
+  height: 100%;
+  padding: 8px 8px 0;
+  overflow: hidden;
+  container: reduce-motion-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  background: var(--grouped);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* A phone: what it shows, then the phone, which runs past the picture's bottom edge */
+.phone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  opacity: 0.45;
+  transition: opacity 300ms ease;
+}
+
+.phone[data-active] {
+  opacity: 1;
+}
+
+.caption {
+  margin-bottom: 9px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.captionShort {
+  display: none;
+}
+
+.screen {
+  /* The screen's width against a 402pt-wide iPhone (tan(atan2(a, b)) is a ÷ b as a number), for the status bar */
+  --s: tan(atan2(100cqw, 402px));
+  /*
+   * The story card: its margins, its top under the header, its photo's height at full size, and its width over the
+   * screen's, the scale it's drawn at
+   */
+  --margin: 9px;
+  --top: calc(54px * var(--s) + 42px);
+  --hero: 124px;
+  --fit: tan(atan2(100cqw - 2 * var(--margin), 100cqw));
+
+  position: relative;
+  flex: 1;
+  width: min(100% - 12px, 200px);
+  margin-bottom: -60px;
+  overflow: hidden;
+  container: reduce-motion-screen / size;
+  border-radius: 24px 24px 0 0;
+  background: var(--page);
+  box-shadow:
+    0 0 0 4px #000,
+    0 0 0 5.5px var(--band);
+}
+
+/* Status bar and Dynamic Island at an iPhone's 402pt width, scaled to the screen */
+.statusBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 402px;
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+  transition: color 200ms ease;
+}
+
+/* Over the open story's photo the time and icons turn white */
+.phone[data-open] .statusBar {
+  color: #fff;
+}
+
+.clock,
+.indicators {
+  position: absolute;
+  width: 132px;
+}
+
+.clock {
+  top: 19px;
+  left: 0;
+  line-height: 21px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicators {
+  top: 23.5px;
+  right: 0;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 138px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+/* The Today page's header: the date in small capitals over a bold title, with the account photo */
+.today {
+  position: absolute;
+  top: calc(54px * var(--s) + 2px);
+  right: 10px;
+  left: 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.date {
+  overflow: hidden;
+  font-size: 8.5px;
+  font-weight: 600;
+  line-height: 11px;
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--secondary);
+}
+
+.todayTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+  letter-spacing: -0.01em;
+}
+
+.todayTitle img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/*
+ * The story, drawn at the screen's size. As a card it's shrunk to the screen's width less two margins and placed
+ * under the header, and clipped to its photo with the card's 14px corners (scaled back up, so they stay 14px).
+ */
+.story {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+  transform: translate(var(--margin), var(--top)) scale(var(--fit));
+  transform-origin: 0 0;
+  clip-path: inset(0 0 calc(100% - var(--hero)) 0 round calc(14px / var(--fit)));
+}
+
+.hero {
+  position: relative;
+  flex: none;
+  height: var(--hero);
+}
+
+.hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A shade under the headline, so it reads over the photo */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / 0.5));
+}
+
+.heroText {
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  left: 10px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+}
+
+.kicker {
+  font-size: 8.5px;
+  font-weight: 600;
+  line-height: 11px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.headline {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: -0.01em;
+}
+
+/* The close button: a gray-glass circle with an ×, only on the open story */
+.close {
+  position: absolute;
+  z-index: 1;
+  top: calc(54px * var(--s) + 4px);
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.35);
+  opacity: 0;
+}
+
+.close svg {
+  width: 9px;
+  height: 9px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.body {
+  padding: 10px;
+  font-size: 11px;
+  line-height: 15px;
+  opacity: 0;
+}
+
+/* Full motion: the card zooms to the whole screen on the spring, the text slides up into place as it does */
+.zooming {
+  transition:
+    transform var(--zoom) var(--spring),
+    clip-path var(--zoom) var(--spring);
+}
+
+.zooming .body {
+  translate: 0 var(--slide);
+  transition:
+    translate var(--zoom) var(--spring),
+    opacity 150ms ease;
+}
+
+.zooming .close {
+  transition: opacity 150ms ease;
+}
+
+.phone[data-open] .zooming {
+  transform: translate(0, 0) scale(1);
+  clip-path: inset(0 0 0 0 round 0);
+}
+
+.phone[data-open] .zooming .body {
+  translate: 0 0;
+  opacity: 1;
+  transition:
+    translate var(--zoom) var(--spring),
+    opacity 250ms ease 80ms;
+}
+
+.phone[data-open] .zooming .close {
+  opacity: 1;
+  transition: opacity 200ms ease 250ms;
+}
+
+/* Reduced motion: the open story is already in place and only fades in over the card */
+.fading {
+  opacity: 0;
+  transform: none;
+  clip-path: none;
+  transition: opacity var(--crossfade) ease;
+}
+
+.fading .body,
+.fading .close {
+  opacity: 1;
+}
+
+.phone[data-open] .fading {
+  opacity: 1;
+}
+
+/* The finger: a gray touch with a light rim, as a screen recording shows it, on the card, the × or the switch */
+.finger {
+  position: absolute;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  scale: 1.15;
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    scale 180ms ease;
+}
+
+.finger[data-for='card'] {
+  top: calc(var(--top) + var(--hero) * var(--fit) / 2);
+  left: 50%;
+}
+
+.finger[data-for='close'] {
+  top: calc(54px * var(--s) + 14px);
+  left: calc(100% - 18px);
+}
+
+.finger[data-for='switch'] {
+  top: 50%;
+  left: 50%;
+}
+
+.phone[data-touch='card'] .finger[data-for='card'],
+.phone[data-touch='close'] .finger[data-for='close'],
+.group[data-touch] .finger[data-for='switch'] {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 140ms ease;
+}
+
+/* Settings › Accessibility › Motion: the navigation bar, the Reduce Motion row and the note under it */
+.settings {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 22px;
+  margin-bottom: 12px;
+}
+
+.nav svg {
+  position: absolute;
+  left: 4px;
+  width: 8px;
+  height: 14px;
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.navTitle {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: min(100%, 260px);
+  min-height: 42px;
+  padding: 0 9px 0 12px;
+  border-radius: 10px;
+  background: var(--cell);
+}
+
+.rowLabel {
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* UIKit's switch at 42 × 26: a white knob, green when on, a light gray fill when off */
+.switch {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--off);
+}
+
+.switchFill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--green);
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.switch[data-on] .switchFill {
+  opacity: 1;
+}
+
+.thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 3px 8px rgb(0 0 0 / 0.15),
+    0 3px 1px rgb(0 0 0 / 0.06);
+  transition: translate 300ms var(--ios);
+}
+
+.switch[data-on] .thumb {
+  translate: 16px 0;
+}
+
+.footer {
+  width: min(100%, 260px);
+  margin-top: 6px;
+  padding: 0 12px;
+  font-size: 10.5px;
+  line-height: 13px;
+  color: var(--secondary);
+}
+
+/* A narrow phone: the date without its weekday, a smaller title, headline and text */
+@container reduce-motion-screen (width < 130px) {
+  .weekday {
+    display: none;
+  }
+
+  .todayTitle {
+    font-size: 17px;
+  }
+
+  .todayTitle img {
+    width: 17px;
+    height: 17px;
+  }
+
+  .headline {
+    font-size: 12px;
+    line-height: 14px;
+  }
+
+  .body {
+    font-size: 10px;
+    line-height: 13px;
+  }
+}
+
+/* Narrow tiles: Off and On over the phones, and a smaller row and switch */
+@container reduce-motion-tile (width < 470px) {
+  .captionLong {
+    display: none;
+  }
+
+  .captionShort {
+    display: inline;
+  }
+
+  .rowLabel {
+    font-size: 11px;
+    line-height: 14px;
+    white-space: normal;
+  }
+
+  .group {
+    gap: 5px;
+    padding: 6px 6px 6px 8px;
+  }
+
+  .switch {
+    width: 34px;
+    height: 21px;
+  }
+
+  .thumb {
+    width: 17px;
+    height: 17px;
+  }
+
+  .switch[data-on] .thumb {
+    translate: 13px 0;
+  }
+
+  .footer {
+    padding: 0 6px;
+    font-size: 9.5px;
+    line-height: 12px;
+  }
+}
+
+/* Reduced motion: the setting on and the story open on both phones (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
