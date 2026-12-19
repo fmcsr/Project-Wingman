@@ -1,0 +1,422 @@
+/*
+ * A channel in a team chat's web app, in the plain white (near-black in dark mode) of the chat apps it's modeled on:
+ * messages in groups under a name and a square photo, and a composer at the bottom. One accent, a deep green, fills
+ * Send when there's something to send; red is kept for the message that didn't go.
+ */
+.tile {
+  --bg: light-dark(#fff, #1b1d21);
+  --text: light-dark(#1d1c1d, #d1d2d3);
+  --secondary: light-dark(#616061, #9a9b9d);
+  --line: light-dark(#e3e3e3, #35373b);
+  --field-border: light-dark(#bdbdbd, #5a5c60);
+  --accent: light-dark(#13795b, #4cc497);
+  --on-accent: light-dark(#fff, #10281f);
+  --danger: light-dark(#c62828, #ff6b6b);
+  --header: 36px;
+  --composer: 52px;
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  height: var(--header);
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.channel {
+  flex: none;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.hash {
+  color: var(--secondary);
+}
+
+.topic {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  color: var(--secondary);
+  text-overflow: ellipsis;
+}
+
+/*
+ * The thread, its newest row on the composer. Rows not sent yet wait below the visible part, and the thread moves up
+ * by their height (--hidden) as each joins, on the decelerating curve, so the new message is in place at once and
+ * nothing is laid out again.
+ */
+.messages {
+  position: absolute;
+  top: var(--header);
+  right: 0;
+  bottom: var(--composer);
+  left: 0;
+  overflow: hidden;
+}
+
+.thread {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  translate: 0 var(--hidden);
+  transition:
+    translate var(--enter-ms) var(--enter),
+    opacity 250ms ease;
+}
+
+/* A message under a name: 42px, the photo beside the name and the text */
+.group {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 8px;
+  box-sizing: border-box;
+  height: 42px;
+  padding: 6px 14px 0;
+  transition: opacity var(--settle-ms) var(--settle);
+}
+
+.avatar {
+  grid-row: 1 / span 2;
+  width: 28px;
+  height: 28px;
+  margin-top: 3px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.time {
+  font-size: 11.5px;
+  color: var(--secondary);
+}
+
+.text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Mine: not in the thread until sent, dimmed to half while on its way, in full once the server has it */
+.own:not([data-state]),
+.failed:not([data-state]) {
+  opacity: 0;
+}
+
+.own[data-state='sending'] {
+  opacity: 0.5;
+}
+
+.mine {
+  transition: opacity var(--settle-ms) var(--settle);
+}
+
+.failed:is([data-state='sending'], [data-state='failed'], [data-state='retrying']) .mine {
+  opacity: 0.5;
+}
+
+/* A second message in the same group: one 24px line, and an 18px status line under it while it isn't sent */
+.failed {
+  padding: 0 14px;
+  transition: opacity var(--settle-ms) var(--settle);
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 8px;
+  box-sizing: border-box;
+  height: 24px;
+  padding-top: 4px;
+}
+
+/* The red mark in the photo's column, where the eye looks for who sent it */
+.alert {
+  display: grid;
+  place-items: center;
+  place-self: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--danger);
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity var(--settle-ms) var(--settle),
+    scale var(--settle-ms) var(--settle);
+}
+
+.alert svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.failed[data-state='failed'] .alert {
+  opacity: 1;
+  scale: 1;
+}
+
+.status {
+  position: relative;
+  display: block;
+  height: 18px;
+  margin-left: 36px;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.notSent,
+.sending {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  opacity: 0;
+  transition: opacity var(--settle-ms) var(--settle);
+}
+
+/* "Not sent" in a fixed width, so Retry is always in the same place for the pointer */
+.reason {
+  width: 52px;
+  color: var(--danger);
+}
+
+.dot {
+  width: 12px;
+  color: var(--secondary);
+}
+
+.retry {
+  font-weight: 700;
+  color: var(--danger);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.sending {
+  color: var(--secondary);
+}
+
+.failed[data-state='failed'] .notSent,
+.failed[data-state='retrying'] .sending {
+  opacity: 1;
+}
+
+/* The composer: what's typed, a caret, and Send, filled with the accent when there's something to send */
+.composer {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 38px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+}
+
+.field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: opacity 250ms ease;
+}
+
+.typed {
+  order: -1;
+}
+
+.placeholder {
+  color: var(--secondary);
+}
+
+.caret {
+  flex: none;
+  width: 1.5px;
+  height: 17px;
+  margin: 0 1px;
+  background: var(--text);
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.send {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--secondary);
+  transition: scale 100ms ease;
+}
+
+.send::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity var(--settle-ms) var(--settle);
+}
+
+.send[data-ready] {
+  color: var(--on-accent);
+}
+
+.send[data-ready]::before {
+  opacity: 1;
+}
+
+.tile[data-at='send'][data-press] .send {
+  scale: 0.92;
+}
+
+.send svg {
+  position: relative;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Starting over: the thread and the composer fade out, everything goes back unseen, and they fade back in */
+.tile[data-fade] :is(.thread, .field) {
+  opacity: 0;
+}
+
+.tile[data-instant] *,
+.tile[data-instant] *::before {
+  transition: none !important;
+}
+
+.tile[data-final] .caret {
+  display: none;
+}
+
+/* The pointer: an arrow over the thread, a hand on Send and on Retry */
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  pointer-events: none;
+  translate: calc(100cqw - 96px) calc(100cqh - 118px);
+  transition: translate 450ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.tile[data-at='send'] .pointer {
+  translate: calc(100cqw - 30px) calc(100cqh - 28px);
+}
+
+/* On Retry: past "Not sent ·" (14 + 36 + 52 + 12px in), in the middle of the status line */
+.tile[data-at='retry'] .pointer {
+  translate: 126px calc(100cqh - var(--composer) - 10px);
+}
+
+.arrow,
+.hand {
+  position: absolute;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  stroke-linejoin: round;
+  transition:
+    opacity 100ms,
+    scale 120ms ease;
+}
+
+.arrow {
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 20px;
+  fill: #1d1d1f;
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.hand {
+  top: -2px;
+  left: -10px;
+  width: 24px;
+  height: 24px;
+  fill: #fff;
+  stroke: #1d1d1f;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-origin: 10px 2px;
+}
+
+.hand path + path {
+  fill: none;
+}
+
+.tile:is([data-at='send'], [data-at='retry']) .arrow {
+  opacity: 0;
+}
+
+.tile:is([data-at='send'], [data-at='retry']) .hand {
+  opacity: 1;
+}
+
+.tile[data-press] .hand {
+  scale: 0.9;
+}
+
+/* Narrow tiles: the channel's name alone in the header */
+@container (width < 420px) {
+  .topic {
+    display: none;
+  }
+}
+
+/* Reduced motion: the moment after the failure (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile *,
+  .tile *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}
