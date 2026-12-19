@@ -29,7 +29,8 @@ describe('searchLibrary', () => {
   });
 
   it('answers a plain word with the element most people mean by it', () => {
-    expect(answer('slider')).toBe('elements/range-slider');
+    // One value along a track, what every platform calls a slider; the range slider is its two-handle variant
+    expect(answer('slider')).toBe('elements/glass-slider');
     expect(answer('spinner')).toBe('elements/progress-indicator');
     expect(answer('search')).toBe('elements/search-bar');
   });
