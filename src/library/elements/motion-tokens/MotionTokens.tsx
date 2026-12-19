@@ -167,7 +167,7 @@ function useSteps(playing: boolean, final: boolean) {
 
 /**
  * Motion tokens: the motion page of a design system's documentation, a spec sheet of named durations (short, medium,
- * long) and curves (standard, emphasized in and out) with Material 3's values. Each row has a sample that plays its
+ * long) and curves (standard, emphasized enter and exit) with Material 3's values. Each row has a sample that plays its
  * token: a chip being selected, a fade, a sheet sliding up, a switch, a card coming in and one going out. A pointer
  * plays a few rows in turn.
  */

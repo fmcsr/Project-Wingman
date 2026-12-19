@@ -3,7 +3,7 @@ import { MATERIAL_DURATION } from '../../../motion';
 import { bezierNumbers, DURATION_EASING, DURATIONS, EASINGS } from './scale';
 
 const [short, medium, long] = DURATIONS;
-const [standard, emphasizedIn, emphasizedOut] = EASINGS;
+const [standard, emphasizedEnter, emphasizedExit] = EASINGS;
 const durations = Object.entries(MATERIAL_DURATION);
 
 /**
@@ -16,7 +16,7 @@ export const motionTokensSpecs: UiElementSpec[] = [
     name: 'Motion tokens',
     variant: 'A design system’s motion scale · durations and curves',
     summary:
-      'Names for how things move, the way color tokens name colors: a handful of durations and curves that every screen uses by name. People say “long, emphasized in” rather than 500 milliseconds and four numbers, every sheet in the product moves alike, and the whole feel can be tuned in one place.',
+      'Names for how things move, the way color tokens name colors: a handful of durations and curves that every screen uses by name. People say “long, emphasized enter” rather than 500 milliseconds and four numbers, every sheet in the product moves alike, and the whole feel can be tuned in one place.',
     aliases: [
       'motion scale',
       'animation tokens',
@@ -44,14 +44,14 @@ export const motionTokensSpecs: UiElementSpec[] = [
       {
         kind: 'behavior',
         term: 'Curves by direction',
-        value: `standard (${bezierNumbers(standard.css)}) · emphasized in (${bezierNumbers(emphasizedIn.css)}) · emphasized out (${bezierNumbers(emphasizedOut.css)})`,
+        value: `standard (${bezierNumbers(standard.css)}) · emphasized enter (${bezierNumbers(emphasizedEnter.css)}) · emphasized exit (${bezierNumbers(emphasizedExit.css)})`,
         plain:
-          'Standard for moves within the screen, emphasized in for what arrives (it slows into place), emphasized out for what leaves (it speeds up as it goes).',
+          'Standard for moves within the screen, emphasized enter for what arrives (it slows into place), emphasized exit for what leaves (it speeds up as it goes).',
       },
       {
         kind: 'behavior',
         term: 'A move takes one of each',
-        value: `sheet: ${long.name} + ${emphasizedIn.name} · its exit: ${short.name} + ${emphasizedOut.name}`,
+        value: `sheet: ${long.name} + ${emphasizedEnter.name} · its exit: ${short.name} + ${emphasizedExit.name}`,
         plain:
           'Every move names a duration and a curve. Exits are usually shorter than entrances: once people have dismissed something, they don’t need to watch it go.',
       },
@@ -126,7 +126,7 @@ export const motionTokensSpecs: UiElementSpec[] = [
       {
         kind: 'behavior',
         term: 'Curves',
-        value: `standard ${standard.duration.ms}ms · emphasized in ${emphasizedIn.duration.ms}ms · emphasized out ${emphasizedOut.duration.ms}ms`,
+        value: `standard ${standard.duration.ms}ms · emphasized enter ${emphasizedEnter.duration.ms}ms · emphasized exit ${emphasizedExit.duration.ms}ms`,
         plain: 'Each curve plays with the duration it’s usually paired with: a long entrance, a short exit.',
       },
     ],
@@ -155,7 +155,7 @@ export const motionTokensSpecs: UiElementSpec[] = [
     name: 'Curve glyph',
     variant: 'Progress against time',
     summary:
-      'Each curve drawn small beside its numbers: time across, progress up. Emphasized in rises steeply and levels off; emphasized out starts flat and shoots up.',
+      'Each curve drawn small beside its numbers: time across, progress up. Emphasized enter rises steeply and levels off; emphasized exit starts flat and shoots up.',
     aliases: ['easing glyph', 'curve thumbnail'],
     concepts: [
       {

@@ -23,14 +23,14 @@ export const EASINGS = [
     sample: 'switch',
   },
   {
-    name: 'easing.emphasized.in',
+    name: 'easing.emphasized.enter',
     material: 'emphasized decelerate',
     css: MATERIAL_EASING.emphasizedDecelerate,
     duration: long,
     sample: 'enter',
   },
   {
-    name: 'easing.emphasized.out',
+    name: 'easing.emphasized.exit',
     material: 'emphasized accelerate',
     css: MATERIAL_EASING.emphasizedAccelerate,
     duration: short,
