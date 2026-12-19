@@ -1,0 +1,718 @@
+/*
+ * Recent places in a maps app, on an iPhone in iOS's inset grouped list: white cards (#1c1c1e in dark mode) on the
+ * grouped gray, each place with a red pin. Beside it, on squarer tiles, an Android phone in Material 3, its colors
+ * from the same red, with the same places in a plain list. A narrow tile is the iPhone's screen alone; a squarer one
+ * shows a framed iPhone, and a wider one both phones, each named under it.
+ *
+ * Each list scrolls inside a box of its own (the scroller, a size container), so its height is 100cqh: the dimension
+ * the rubber band formula divides by. The moves are CSS transitions on `translate` and `scale`, set for each step of
+ * the loop by the tile's data-phase and timed by the easings in ./physics.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --grouped: light-dark(#f2f2f7, #000);
+  --card: light-dark(#fff, #1c1c1e);
+  --separator: light-dark(rgb(60 60 67 / 0.29), rgb(84 84 88 / 0.65));
+  --pin: light-dark(#e5484d, #ff6369);
+  --band: light-dark(#c7c7cc, #48484a);
+  /* Android: Material 3's roles, from a red seed */
+  --m-surface: light-dark(#fff8f7, #1a1111);
+  --m-on-surface: light-dark(#231918, #f1dedc);
+  --m-on-surface-variant: light-dark(#534341, #d8c2bf);
+  --m-primary: light-dark(#904a45, #ffb3ad);
+  --m-primary-container: light-dark(#ffdad6, #73332f);
+  --m-on-primary-container: light-dark(#3b0908, #ffdad6);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: rubber-banding-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  -webkit-font-smoothing: antialiased;
+}
+
+.phones {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.device {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+/* A narrow tile: the iPhone's screen fills it */
+.device[data-os='ios'] {
+  flex: 1;
+}
+
+.device[data-os='android'],
+.caption {
+  display: none;
+}
+
+.screen {
+  position: relative;
+  flex: 1 1 0;
+  align-self: stretch;
+  min-height: 0;
+  overflow: hidden;
+  container: rubber-banding-screen / size;
+  background: var(--grouped);
+}
+
+.device[data-os='android'] .screen {
+  font-family: var(--font-sans);
+  color: var(--m-on-surface);
+  background: var(--m-surface);
+}
+
+/* A squarer tile: the iPhone, framed, as tall as the tile allows */
+@container rubber-banding-tile (aspect-ratio > 0.75) {
+  .phones {
+    padding: 14px 0;
+  }
+
+  .device[data-os='ios'] {
+    flex: none;
+    width: min(240px, 100cqw - 48px, (100cqh - 28px) * 0.5);
+  }
+
+  .screen {
+    border-radius: 30px;
+    box-shadow:
+      0 0 0 4px #000,
+      0 0 0 6px var(--band);
+  }
+}
+
+/* A wider tile: both phones, side by side, each named under it */
+@container rubber-banding-tile (aspect-ratio > 0.9) {
+  .phones {
+    gap: 22px;
+    padding: 12px 0 6px;
+  }
+
+  .device[data-os='ios'],
+  .device[data-os='android'] {
+    display: flex;
+    flex: none;
+    width: min(230px, (100cqw - 66px) / 2, (100cqh - 42px) * 0.52);
+  }
+
+  .screen {
+    border-radius: 26px;
+  }
+
+  .caption {
+    display: block;
+    margin-top: 9px;
+    font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 15px;
+    color: var(--secondary);
+  }
+}
+
+/* The iPhone's status bar, drawn at its 402pt width and scaled to the screen */
+.statusBar {
+  --s: tan(atan2(100cqw, 402px));
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 402px;
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+}
+
+.clock,
+.indicators {
+  position: absolute;
+  width: 132px;
+}
+
+.clock {
+  top: 19px;
+  left: 0;
+  line-height: 21px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicators {
+  top: 23.5px;
+  right: 0;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 138px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+/* The navigation bar: the title alone, over a hairline, solid so the list passes under it unseen */
+.navBar {
+  --nav-h: 44px;
+
+  position: absolute;
+  top: calc(54px * tan(atan2(100cqw, 402px)));
+  right: 0;
+  left: 0;
+  z-index: 1;
+  height: var(--nav-h);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: var(--nav-h);
+  text-align: center;
+  background: var(--grouped);
+  box-shadow: 0 0.5px 0 var(--separator);
+}
+
+/* The list's box: from under the bar to the bottom of the screen, clipping what's past its edges */
+.scroller {
+  position: absolute;
+  top: calc(54px * tan(atan2(100cqw, 402px)) + 44px);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: clip;
+  container: rubber-banding-list / size;
+}
+
+/* The content: the list, as tall as its rows, moved by translate alone; the home indicator's room at its end */
+.content {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  padding-bottom: calc(34px * tan(atan2(100cqw, 402px)));
+}
+
+/* Past either end: nothing but the background, as far as the content could go */
+.gap {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 50cqh;
+}
+
+.gap[data-edge='top'] {
+  bottom: 100%;
+}
+
+.gap[data-edge='bottom'] {
+  top: 100%;
+}
+
+.header {
+  display: block;
+  padding: 18px 32px 7px;
+  font-size: 13px;
+  line-height: 16px;
+  text-transform: uppercase;
+  color: var(--secondary);
+}
+
+.card {
+  margin: 0 16px;
+  padding: 0;
+  overflow: clip;
+  border-radius: 10px;
+  list-style: none;
+  background: var(--card);
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 14px 0 12px;
+}
+
+.row + .row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 52px;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--pin);
+}
+
+.pin {
+  width: 16px;
+  height: 16px;
+  fill: #fff;
+  fill-rule: evenodd;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 21px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.distance {
+  flex: none;
+  font-size: 15px;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.footer {
+  margin: 0;
+  padding: 14px 0 10px;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: center;
+  color: var(--secondary);
+}
+
+.homeIndicator {
+  position: absolute;
+  bottom: calc(8px * tan(atan2(100cqw, 402px)));
+  left: 50%;
+  z-index: 1;
+  width: calc(134px * tan(atan2(100cqw, 402px)));
+  height: calc(5px * tan(atan2(100cqw, 402px)));
+  border-radius: 3px;
+  background: var(--label);
+  translate: -50% 0;
+}
+
+/* Android's status bar: the time, the camera and the system's icons */
+.droidStatus {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 26px;
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.camera {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #000;
+  translate: -50% 0;
+}
+
+.droidIndicators {
+  display: flex;
+  gap: 2px;
+}
+
+.statusIcon {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+
+/* The top app bar: the title at the start and a search action at the end */
+.appBar {
+  position: absolute;
+  top: 26px;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 16px;
+  font-size: 22px;
+  line-height: 28px;
+  background: var(--m-surface);
+}
+
+.search {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--m-on-surface-variant);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.device[data-os='android'] .scroller {
+  top: 82px;
+}
+
+.droidContent {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  padding-bottom: 22px;
+}
+
+/* The content stretches from the edge it's pulled at: the top for a pull, the bottom for a fling into the end */
+.stretch {
+  transform-origin: 50% 0;
+}
+
+.droidHeader {
+  display: block;
+  padding: 14px 16px 6px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--m-primary);
+}
+
+.droidList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.droidRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 56px;
+  padding: 0 16px;
+}
+
+.droidIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--m-primary-container);
+}
+
+.droidPin {
+  width: 18px;
+  height: 18px;
+  fill: var(--m-on-primary-container);
+  fill-rule: evenodd;
+}
+
+.droidName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 24px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.gestureBar {
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  z-index: 1;
+  width: 30%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--m-on-surface);
+  opacity: 0.4;
+  translate: -50% 0;
+}
+
+/* Narrower screens: the places' names get the room, the distances are left out */
+@container rubber-banding-screen (width < 250px) {
+  .distance {
+    display: none;
+  }
+}
+
+/* Small screens: smaller type and rows */
+@container rubber-banding-screen (width < 200px) {
+  .navBar {
+    --nav-h: 36px;
+
+    font-size: 14px;
+  }
+
+  .scroller {
+    top: calc(54px * tan(atan2(100cqw, 402px)) + 36px);
+  }
+
+  .header {
+    padding: 14px 20px 5px;
+    font-size: 11px;
+    line-height: 13px;
+  }
+
+  .card {
+    margin: 0 10px;
+  }
+
+  .row {
+    gap: 9px;
+    height: 36px;
+    padding: 0 10px 0 9px;
+  }
+
+  .row + .row::before {
+    left: 40px;
+  }
+
+  .badge {
+    width: 22px;
+    height: 22px;
+  }
+
+  .pin {
+    width: 13px;
+    height: 13px;
+  }
+
+  .name {
+    font-size: 13.5px;
+  }
+
+  .footer {
+    padding: 10px 0 8px;
+    font-size: 11px;
+  }
+
+  .droidStatus {
+    height: 22px;
+    padding: 0 12px;
+    font-size: 10.5px;
+  }
+
+  .camera {
+    top: 7px;
+    width: 8px;
+    height: 8px;
+  }
+
+  .statusIcon {
+    width: 10px;
+    height: 10px;
+  }
+
+  .appBar {
+    top: 22px;
+    height: 44px;
+    padding: 0 12px;
+    font-size: 17px;
+  }
+
+  .search {
+    width: 18px;
+    height: 18px;
+  }
+
+  .device[data-os='android'] .scroller {
+    top: 66px;
+  }
+
+  .droidHeader {
+    padding: 10px 12px 4px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .droidRow {
+    gap: 10px;
+    height: 44px;
+    padding: 0 12px;
+  }
+
+  .droidIcon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .droidPin {
+    width: 15px;
+    height: 15px;
+  }
+
+  .droidName {
+    font-size: 13.5px;
+    line-height: 20px;
+  }
+}
+
+/*
+ * The lists through the loop. At the top they rest; the pull takes the iPhone's past its top by the rubber band and
+ * the Android one's stretches; let go, both come back. A flick moves both with the finger, and they glide on to the
+ * bottom: the iPhone's past it and back, the Android one's stopping there and stretching for a moment. Then back up
+ * the same way.
+ */
+.tile:is([data-phase='pull'], [data-phase='hold'], [data-phase='still']) .content {
+  translate: 0 calc(var(--pulled) * 100cqh);
+}
+
+.tile[data-phase='pull'] .content {
+  transition: translate var(--pull-ms) var(--pull);
+}
+
+.tile[data-phase='release'] .content {
+  transition: translate var(--return-ms) var(--return);
+}
+
+.tile[data-phase='flickUp'] :is(.content, .droidContent) {
+  translate: 0 calc(-1 * var(--flick-px));
+  transition: translate var(--flick-ms) var(--flick);
+}
+
+.tile:is([data-phase='glideDown'], [data-phase='bottom'], [data-phase='touchHigh']) :is(.content, .droidContent) {
+  translate: 0 calc(100cqh - 100%);
+}
+
+.tile[data-phase='flickDown'] :is(.content, .droidContent) {
+  translate: 0 calc(100cqh - 100% + var(--flick-px));
+  transition: translate var(--flick-ms) var(--flick);
+}
+
+.tile:is([data-phase='glideDown'], [data-phase='glideUp']) .content {
+  transition: translate var(--glide-ms) var(--glide);
+}
+
+.tile:is([data-phase='glideDown'], [data-phase='glideUp']) .droidContent {
+  transition: translate var(--droid-glide-ms) var(--droid-glide);
+}
+
+.tile:is([data-phase='pull'], [data-phase='hold'], [data-phase='still']) .stretch {
+  scale: 1 calc(1 + var(--stretch));
+}
+
+.tile[data-phase='pull'] .stretch {
+  transition: scale var(--pull-ms) var(--pull);
+}
+
+.tile[data-phase='release'] .stretch {
+  transition: scale var(--relax-ms) var(--relax);
+}
+
+/* The fling's speed going into a stretch at the end it reaches, once the glide gets there */
+@media (prefers-reduced-motion: no-preference) {
+  .tile[data-phase='glideDown'] .stretch {
+    transform-origin: 50% 100%;
+    animation: absorb var(--absorb-ms) var(--absorb-easing) var(--droid-glide-ms) both;
+  }
+
+  .tile[data-phase='glideUp'] .stretch {
+    animation: absorb var(--absorb-ms) var(--absorb-easing) var(--droid-glide-ms) both;
+  }
+}
+
+@keyframes absorb {
+  to {
+    scale: 1 calc(1 + var(--absorb));
+  }
+}
+
+/*
+ * A fingertip, a gray touch with a light rim, on the right of the list. It presses, drags, lifts; moves while it's
+ * lifted to where the next touch is; and flicks
+ */
+.finger {
+  position: absolute;
+  top: 0;
+  left: 60%;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  scale: 0.85;
+  translate: 0 calc(var(--finger-from) * 100cqh);
+  pointer-events: none;
+  transition:
+    opacity 150ms ease,
+    scale 150ms ease;
+}
+
+.tile:is([data-phase='press'], [data-phase='pull'], [data-phase='hold'], [data-phase='still'], [data-phase='touchLow'], [data-phase='flickUp'], [data-phase='touchHigh'], [data-phase='flickDown']) .finger {
+  opacity: 1;
+  scale: 1;
+}
+
+.tile:is([data-phase='pull'], [data-phase='hold'], [data-phase='release'], [data-phase='still']) .finger {
+  translate: 0 calc(var(--finger-to) * 100cqh);
+}
+
+.tile[data-phase='pull'] .finger {
+  transition:
+    translate var(--pull-ms) var(--hand),
+    opacity 150ms ease,
+    scale 150ms ease;
+}
+
+.tile:is([data-phase='reach'], [data-phase='touchLow']) .finger {
+  translate: 0 calc(0.72 * 100cqh);
+}
+
+.tile:is([data-phase='flickUp'], [data-phase='glideDown']) .finger {
+  translate: 0 calc(0.72 * 100cqh - var(--flick-px));
+}
+
+.tile:is([data-phase='bottom'], [data-phase='touchHigh']) .finger {
+  translate: 0 calc(0.28 * 100cqh);
+}
+
+.tile:is([data-phase='flickDown'], [data-phase='glideUp']) .finger {
+  translate: 0 calc(0.28 * 100cqh + var(--flick-px));
+}
+
+.tile:is([data-phase='flickUp'], [data-phase='flickDown']) .finger {
+  transition:
+    translate var(--flick-ms) var(--flick),
+    opacity 150ms ease,
+    scale 150ms ease;
+}
+
+/* Reduced motion: the still picture (see useDemoMotion), with nothing animating into it */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
