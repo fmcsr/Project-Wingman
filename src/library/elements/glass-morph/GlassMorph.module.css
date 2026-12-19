@@ -1,0 +1,241 @@
+/*
+ * A drawn map with two rows of glass buttons over it, in iOS 26's Liquid Glass: a menu at the bottom right (a plus
+ * button whose actions bud off to its left) and a pair at the top right (location and layers). The map's colors are
+ * a map's usual ones, lighter in light mode and dimmer in dark mode, and the glass and its symbols follow the mode.
+ *
+ * Each row is one piece of glass: a box holding a blurred copy of the map, lined up with the map behind it, and a
+ * see-through fill, all clipped to the row's outline, which the component redraws while the shapes move. A backdrop
+ * blur would be simpler, but Chrome doesn't clip one to a clip-path outline, only to the box and its corners.
+ */
+.tile {
+  --land: light-dark(#f2efe9, #212428);
+  --block: light-dark(#e6e0d6, #2a2d32);
+  --water: light-dark(#a6cff2, #1b2d43);
+  --park: light-dark(#cbe6bf, #1f3628);
+  --street: light-dark(#fff, #3b3f46);
+  --casing: light-dark(#ddd5c9, #18191c);
+  --ink: light-dark(#1c1c1e, #fff);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.land {
+  fill: var(--land);
+}
+
+.block {
+  fill: var(--block);
+}
+
+.water {
+  fill: var(--water);
+}
+
+.park {
+  fill: var(--park);
+}
+
+.parkPath {
+  fill: none;
+  stroke: light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.12));
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.casing {
+  fill: none;
+  stroke: var(--casing);
+  stroke-width: 9;
+}
+
+.street {
+  fill: none;
+  stroke: var(--street);
+  stroke-width: 6;
+}
+
+.waterLabel,
+.streetLabel {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.waterLabel {
+  font-style: italic;
+  fill: light-dark(#3d72a6, #7fa8d6);
+}
+
+.streetLabel {
+  font-size: 9px;
+  fill: light-dark(#7d8189, #9aa0a6);
+  stroke: var(--street);
+  stroke-width: 3;
+  paint-order: stroke;
+}
+
+/* You are here: a blue dot with a white ring and a soft halo */
+.halo {
+  fill: light-dark(rgb(10 122 255 / 0.16), rgb(10 132 255 / 0.22));
+}
+
+.ring {
+  fill: #fff;
+}
+
+.puck {
+  fill: light-dark(#0a7aff, #0a84ff);
+}
+
+/* A row's box, anchored to its corner of the tile; what's in it is placed in the box's px */
+.row {
+  position: absolute;
+}
+
+.menu {
+  right: 0;
+  bottom: 0;
+}
+
+.pair {
+  top: 0;
+  right: 0;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The shadow: the row's outline, blurred and a little lower, shown only outside the glass */
+.shade {
+  fill: light-dark(rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.6));
+  filter: blur(5px);
+  translate: 0 3px;
+}
+
+/*
+ * The glass: the map under it, blurred and with its colors deepened, under a see-through fill. It's lighter in light
+ * mode and darker in dark mode, so dark symbols stay readable on the one and white symbols on the other.
+ */
+.glass {
+  position: absolute;
+  inset: 0;
+}
+
+.glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: light-dark(rgb(255 255 255 / 0.42), rgb(44 44 48 / 0.5));
+}
+
+/* The copy of the map is the tile's size, anchored to the same corner as the row, so it lines up with the map */
+.copy {
+  position: absolute;
+  right: 0;
+  width: 100cqw;
+  height: 100cqh;
+  filter: blur(6px) saturate(170%);
+}
+
+.menu .copy {
+  bottom: 0;
+}
+
+.pair .copy {
+  top: 0;
+}
+
+/* The rim: a hairline of light along the outline, brightest at the top, where light catches glass */
+.rim {
+  fill: none;
+  stroke-width: 1.2;
+}
+
+.rimTop {
+  stop-color: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.5));
+}
+
+.rimMiddle {
+  stop-color: light-dark(rgb(255 255 255 / 0.25), rgb(255 255 255 / 0.1));
+}
+
+.rimBottom {
+  stop-color: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.22));
+}
+
+/* A symbol on the glass, centered on its circle's middle; the component moves, turns and fades it */
+.button {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  color: var(--ink);
+}
+
+.icon {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/*
+ * The finger: a gray touch with a light rim, as a screen recording shows it, on the button it presses. On the pair
+ * it pushes the location button, and the component moves it along.
+ */
+.finger {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  box-sizing: border-box;
+  margin: -18px 0 0 -18px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 240ms ease;
+}
+
+.tile[data-press='plus'] .finger[data-for='plus'],
+.tile[data-press='pair'] .finger[data-for='pair'] {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms ease;
+}
+
+/* Reduced motion: the still picture (see useDemoMotion), with nothing animating into it */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
