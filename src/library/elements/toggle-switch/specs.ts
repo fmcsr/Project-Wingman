@@ -73,6 +73,10 @@ export const toggleSwitchSpecs: UiElementSpec[] = [
         element: 'segmented-control',
         when: 'For a choice between named options that aren’t on and off, like Day and Week.',
       },
+      {
+        element: 'follow-button',
+        when: 'When on and off is something done to someone, like following an account, rather than a setting.',
+      },
     ],
   },
   {

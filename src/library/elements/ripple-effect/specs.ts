@@ -70,6 +70,10 @@ export const rippleEffectSpecs: UiElementSpec[] = [
         element: 'like-animation',
         when: 'To celebrate one special tap, like a like, rather than acknowledge every press.',
       },
+      {
+        element: 'circular-reveal',
+        when: 'When a tap changes the whole screen, like switching to dark mode, rather than answering one press.',
+      },
     ],
   },
   {

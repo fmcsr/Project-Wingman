@@ -73,6 +73,10 @@ export const speedDialSpecs: UiElementSpec[] = [
         element: 'radial-menu',
         when: 'When the actions belong to one item, like a photo: press and hold the item to act on it where it is.',
       },
+      {
+        element: 'glass-morph',
+        when: 'On iOS 26, where the actions bud off the + button as drops of glass and flow back into it.',
+      },
     ],
   },
   {

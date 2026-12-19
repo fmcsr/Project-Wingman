@@ -58,6 +58,10 @@ export const readReceiptsSpecs: UiElementSpec[] = [
         when: 'To show who’s in a shared file right now, rather than who has read a message.',
       },
       { element: 'badge', when: 'To count what’s still unread, on a tab or an app icon.' },
+      {
+        element: 'optimistic-update',
+        when: 'To show a sent message at once, before the server confirms it, and mark it only if sending fails.',
+      },
     ],
   },
   {

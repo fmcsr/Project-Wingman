@@ -63,6 +63,10 @@ export const searchBarSpecs: UiElementSpec[] = [
         element: 'command-palette',
         when: 'To run an action or jump to a page from the keyboard, rather than look for content.',
       },
+      {
+        element: 'expanding-search',
+        when: 'When the header has no room for a field: a search icon grows into one and shrinks back.',
+      },
     ],
   },
   {

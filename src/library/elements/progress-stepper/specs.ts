@@ -68,6 +68,10 @@ export const progressStepperSpecs: UiElementSpec[] = [
         element: 'animated-tabs',
         when: 'When the parts can be filled in any order: tabs let people move between them freely.',
       },
+      {
+        element: 'order-tracker',
+        when: 'When the steps move on by themselves, like an order on its way, rather than as someone fills each one in.',
+      },
     ],
   },
   {
