@@ -1,0 +1,253 @@
+/*
+ * Three phone screens side by side, each showing the same photo album in iOS's classic look: a navigation bar at the
+ * top and a tab bar at the bottom, both made of a frosted material that the photos scroll under. The screens differ
+ * only in the material: thin, regular and thick, named under each. The bars run flush to the screen's edges, set off
+ * from the photos by a hairline, with no corners, shadow or highlight of their own; that and an even blur are what
+ * set this apart from Liquid Glass. Teal is the app's one accent.
+ *
+ * Each material is a tint over `backdrop-filter: blur() saturate()`, its values set on the screen (./materials). The
+ * album scrolls by `translate` alone, and each bar is one layer of glass: six small ones in the tile.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --accent: light-dark(#08707a, #4cc3cd);
+  --tab-gray: light-dark(#76767c, #9c9ca3);
+
+  height: 100%;
+  overflow: hidden;
+  container: frosted-glass-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  background: light-dark(#ececf0, #1c1c1e);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The three screens, as wide as the tile allows up to 228px each, centered */
+.row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 228px));
+  justify-content: center;
+  gap: clamp(8px, 2.4cqw, 18px);
+  box-sizing: border-box;
+  height: 100%;
+  padding: 12px 12px 8px;
+}
+
+.panel {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+
+.screen {
+  position: relative;
+  overflow: hidden;
+  container: frosted-glass-screen / size;
+  border-radius: 14px;
+  background: light-dark(#fff, #000);
+  box-shadow: 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.14));
+}
+
+/* The bars' heights; the album leaves room for them at its top and bottom, as a scroll view's insets do */
+.feed,
+.bar {
+  --nav-h: 38px;
+  --tab-h: 44px;
+}
+
+/*
+ * The album: two columns of square photos 2px apart, edge to edge. Each flick moves it up to the next rest, fast at
+ * first and slowing to a stop, by a share of the screen's height
+ */
+.feed {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin: 0;
+  padding: var(--nav-h) 0 var(--tab-h);
+  list-style: none;
+  translate: 0 calc(-1 * var(--offset) * 100cqh);
+  transition: translate var(--flick-ms) var(--flick);
+}
+
+.cell {
+  aspect-ratio: 1;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A frosted bar: the material's tint over a blur of the photos, saturated so they come through as color */
+.bar {
+  position: absolute;
+  right: 0;
+  left: 0;
+  background: var(--tint);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
+  backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
+}
+
+/* The navigation bar: back to Albums, the album's title in the middle, Select at the right */
+.navBar {
+  top: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 4px;
+  height: var(--nav-h);
+  padding: 0 8px;
+  box-shadow: 0 0.5px 0 var(--hairline);
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.back {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  color: var(--accent);
+}
+
+.chevron {
+  flex: none;
+  width: 7px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.backLabel,
+.select {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.title {
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.select {
+  justify-self: end;
+  color: var(--accent);
+}
+
+/* The tab bar: four tabs, a symbol over a label; Albums is open */
+.tabBar {
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: start;
+  height: var(--tab-h);
+  padding-top: 6px;
+  box-shadow: 0 -0.5px 0 var(--hairline);
+}
+
+.tab {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  min-width: 0;
+  color: var(--tab-gray);
+}
+
+.tab[data-open] {
+  color: var(--accent);
+}
+
+.tabIcon {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.filled {
+  fill: currentColor;
+}
+
+.tabLabel {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.caption {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  color: var(--secondary);
+}
+
+/* Narrower screens: the back button is its chevron alone */
+@container frosted-glass-screen (width < 200px) {
+  .backLabel {
+    display: none;
+  }
+}
+
+/* Narrow screens: the title alone in the navigation bar, and the tabs' symbols without their labels */
+@container frosted-glass-screen (width < 160px) {
+  .feed,
+  .bar {
+    --nav-h: 34px;
+    --tab-h: 36px;
+  }
+
+  .navBar {
+    grid-template-columns: 12px 1fr 12px;
+    padding: 0 6px;
+  }
+
+  .backLabel,
+  .select,
+  .tabLabel {
+    display: none;
+  }
+
+  .title {
+    text-align: center;
+  }
+
+  .tabBar {
+    padding-top: 8px;
+  }
+
+  .tabIcon {
+    width: 17px;
+    height: 17px;
+  }
+}
+
+/* Reduced motion: the still picture (see useDemoMotion), with nothing animating into it */
+@media (prefers-reduced-motion: reduce) {
+  .feed {
+    transition: none;
+  }
+}
