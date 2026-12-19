@@ -46,10 +46,13 @@ export function trackErrors(page: Page) {
  * image loaded (or failed).
  */
 export async function settle(page: Page) {
-  // The app has drawn its first page (the workspace's stand-in, marked `data-loading`, while its code loads) and
-  // nothing on it is still loading: a test that went on sooner could press a key on a demo that isn't there yet
+  // The app has drawn its first page (the workspace's stand-in, marked `data-workspace-loading`, while its code
+  // loads) and nothing on it is still loading: a test that went on sooner could press a key on a demo that isn't
+  // there yet
   await page.locator('#root > *').first().waitFor();
-  await page.waitForFunction(() => !document.querySelector('[data-loading], [data-demo-loading], [aria-busy="true"]'));
+  await page.waitForFunction(
+    () => !document.querySelector('[data-workspace-loading], [data-demo-loading], [aria-busy="true"]'),
+  );
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await page.waitForFunction(() => [...document.images].every((image) => image.complete));
 }
