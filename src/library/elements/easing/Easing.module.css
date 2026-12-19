@@ -1,0 +1,409 @@
+/*
+ * Four columns in Material 3's light and dark schemes of one blue seed color, one for each curve: its name and four
+ * numbers, its plot, and below them a phone screen's lower half, a photo, where a share sheet rises from the bottom
+ * edge. Above the columns, what the move is (arriving or leaving) and which curve suits it.
+ *
+ * The move: every sheet runs one transition on `translate`, and the scrim behind it on `opacity`, with its column's
+ * easing and the same duration (--move). The playhead crosses its plot at an even pace while its dot rises on the
+ * same easing, so the dot traces the curve; nothing animates its size or position otherwise.
+ */
+.tile {
+  --surface: light-dark(#f9f9ff, #111318);
+  --surface-container: light-dark(#ededf4, #1d2024);
+  --surface-container-low: light-dark(#f3f3fa, #191c20);
+  --on-surface: light-dark(#191c20, #e2e2e9);
+  --on-surface-variant: light-dark(#44474e, #c4c6d0);
+  --outline-variant: light-dark(#c4c6d0, #44474e);
+  --primary: light-dark(#415f91, #aac7ff);
+  --on-primary: light-dark(#fff, #0a305f);
+
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 6px;
+  height: 100%;
+  padding: 8px;
+  overflow: hidden;
+  container: easing-tile / size;
+  font-family: var(--font-sans);
+  color: var(--on-surface);
+  background: var(--surface);
+}
+
+/* What the move is, and once it has played, the curve that suits it; the two phases cross-fade */
+.caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.phases {
+  display: grid;
+  min-width: 0;
+}
+
+.arrive,
+.leave {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.tile[data-phase='arrive'] .arrive,
+.tile[data-phase='leave'] .leave {
+  opacity: 1;
+}
+
+.verdict {
+  font-weight: 400;
+  color: var(--primary);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.tile[data-fit] .verdict {
+  opacity: 1;
+}
+
+.each {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface-variant);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  min-height: 0;
+}
+
+.column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  container: easing-column / inline-size;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--surface-container);
+}
+
+/* The curve that suits the move: a ring in the primary color, a check by its name and its curve drawn in primary */
+.ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--primary);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.column[data-fit] .ring {
+  opacity: 1;
+}
+
+.about {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.check {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity 200ms ease,
+    scale 200ms ease;
+}
+
+.check circle {
+  fill: var(--primary);
+}
+
+.check path {
+  fill: none;
+  stroke: var(--on-primary);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.column[data-fit] .check {
+  opacity: 1;
+  scale: 1;
+}
+
+.numbers {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 14px;
+  white-space: nowrap;
+  color: var(--on-surface-variant);
+}
+
+/* A curve's four numbers only where they fit beside its name */
+@container easing-column (width < 210px) {
+  .numbers {
+    display: none;
+  }
+}
+
+/* The plot: time across, the way up. Its edges are where the sheet starts (bottom) and where it ends (top). */
+.plot {
+  position: relative;
+  width: min(100% - 8px, 180px);
+  height: 48px;
+  margin: 9px auto 10px;
+  border-block: 1px solid var(--outline-variant);
+}
+
+.graph {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.curve,
+.curveFit {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.curve {
+  stroke: var(--on-surface-variant);
+  stroke-width: 1.5;
+}
+
+.curveFit {
+  stroke: var(--primary);
+  stroke-width: 2;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.column[data-fit] .curveFit {
+  opacity: 1;
+}
+
+/* The playhead: a line that crosses the plot at an even pace, and its dot, which rises on the column's easing */
+.cursor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cursor::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: -0.5px;
+  width: 1px;
+  background: var(--primary);
+  opacity: 0.45;
+}
+
+.cursorY {
+  position: absolute;
+  inset: 0;
+}
+
+.dot {
+  position: absolute;
+  bottom: -4px;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 2px var(--surface-container);
+}
+
+.tile[data-played] .cursor {
+  translate: 100% 0;
+}
+
+.tile[data-played] .cursorY {
+  translate: 0 -100%;
+}
+
+.tile[data-run] .cursor {
+  transition: translate var(--move) linear;
+}
+
+.tile[data-run] .cursorY {
+  transition: translate var(--move) var(--ease);
+}
+
+/* The phone screen's lower half: a photo, the scrim that dims it while the sheet is up, and the sheet */
+.screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.32);
+  opacity: 0;
+}
+
+.sheet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px 8px;
+  border-radius: 12px 12px 0 0;
+  background: var(--surface-container-low);
+  translate: 0 100%;
+}
+
+.tile[data-open] .scrim {
+  opacity: 1;
+}
+
+.tile[data-open] .sheet {
+  translate: 0 0;
+}
+
+.tile[data-run] .scrim {
+  transition: opacity var(--move) var(--ease);
+}
+
+.tile[data-run] .sheet {
+  transition: translate var(--move) var(--ease);
+}
+
+.handle {
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--on-surface-variant);
+  opacity: 0.4;
+}
+
+.title {
+  align-self: flex-start;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 12px;
+}
+
+.people {
+  display: flex;
+  gap: 6px;
+  align-self: flex-start;
+}
+
+.people img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/*
+ * Narrow tiles: no duration, smaller columns and plots, three people, and the check as a badge in the column's
+ * corner, so it takes no room from the name
+ */
+@container easing-tile (width < 460px) {
+  .tile {
+    padding: 6px;
+  }
+
+  .columns {
+    gap: 4px;
+  }
+
+  .column {
+    padding: 6px;
+    border-radius: 12px;
+  }
+
+  .name {
+    font-size: 11px;
+  }
+
+  .check {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+  }
+
+  .each {
+    display: none;
+  }
+
+  .plot {
+    height: 44px;
+  }
+
+  .people {
+    gap: 4px;
+  }
+
+  .people img {
+    width: 16px;
+    height: 16px;
+  }
+
+  .people img:nth-child(4) {
+    display: none;
+  }
+}
+
+/* Reduced motion: the sheets up, ease out marked (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
