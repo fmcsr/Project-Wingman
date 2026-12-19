@@ -84,6 +84,10 @@ export const scrollRevealSpecs: UiElementSpec[] = [
         element: 'rolling-number',
         when: 'When the statement is a figure: let the number count up as it comes into view.',
       },
+      {
+        element: 'stagger',
+        when: 'When items come in as a screen opens or a tab changes, rather than as they scroll into view.',
+      },
     ],
   },
   {

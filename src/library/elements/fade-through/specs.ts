@@ -72,6 +72,10 @@ export const fadeThroughSpecs: UiElementSpec[] = [
         element: 'animated-tabs',
         when: 'For tabs inside a page, where an indicator sliding under the tabs is enough and the page around them stays.',
       },
+      {
+        element: 'reduce-motion',
+        when: 'For what every slide and zoom should become when someone turns animations down.',
+      },
     ],
   },
   {

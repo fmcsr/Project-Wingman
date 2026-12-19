@@ -87,6 +87,10 @@ export const rubberBandingSpecs: UiElementSpec[] = [
         element: 'infinite-scroll',
         when: 'When the list shouldn’t end: more rows load as the bottom comes near, so there’s no edge to reach.',
       },
+      {
+        element: 'spring-animation',
+        when: 'When the question is the spring itself: how quickly and how bouncily things settle across the app.',
+      },
     ],
   },
   {
