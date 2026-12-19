@@ -1,0 +1,348 @@
+/*
+ * SwiftUI's three named springs side by side, in iOS's own light and dark colors: a column for each on the grouped
+ * background, its name and bounce on top, then a photo card on the left that moves up and down, and beside it the
+ * card's position drawn against time, in the system blue. The card's resting place is the dashed line; anything the
+ * curve draws above it is overshoot, shaded.
+ *
+ * The move: the card runs the whole flick (the finger's drag, then the spring) as one transition on `translate` with
+ * the column's `linear()` easing, which goes past 1 while the spring overshoots. The curve is revealed from the left by
+ * a clip-path at an even pace, and the pen at its head moves across at an even pace and up on the card's own easing,
+ * so it traces the curve exactly. Nothing animates its size or position otherwise.
+ */
+.tile {
+  --bg: light-dark(#f2f2f7, #000);
+  --surface: light-dark(#fff, #1c1c1e);
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --grid: light-dark(rgb(60 60 67 / 0.18), rgb(235 235 245 / 0.16));
+  --blue: light-dark(#007aff, #0a84ff);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  height: 100%;
+  padding: 8px;
+  overflow: hidden;
+  container: spring-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+/* The spring's name, and its bounce: the one number that sets the three apart */
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 10px 0;
+  white-space: nowrap;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+}
+
+.bounce {
+  font-size: 11px;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--secondary);
+}
+
+/*
+ * The card's lane on the left and the plot beside it. The plot's top edge is the card's resting place and its bottom
+ * edge where the card starts, so the card's middle is always at the height the curve is drawing.
+ */
+.stage {
+  --lane: 48px;
+  --above: 24px;
+  --below: 30px;
+  --travel: calc(100cqh - var(--above) - var(--below));
+
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+}
+
+.plot {
+  position: absolute;
+  top: var(--above);
+  right: 12px;
+  bottom: var(--below);
+  left: var(--lane);
+}
+
+/* Where the card comes to rest, dashed, and where it starts; both reach back across the lane */
+.rest,
+.start {
+  position: absolute;
+  right: 0;
+  left: calc(var(--lane) * -1 + 6px);
+  height: 0;
+}
+
+.rest {
+  top: 0;
+  border-top: 1px dashed var(--secondary);
+}
+
+.start {
+  bottom: 0;
+  border-top: 1px solid var(--grid);
+}
+
+/*
+ * The time under the plot: the flick starts at 0, and 0.8s later every spring has all but settled. It sits clear of
+ * the curve of the flick down, which runs below the start line as far as the bouncy spring overshoots.
+ */
+.ticks {
+  position: absolute;
+  top: calc(100% + 11px);
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  line-height: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--secondary);
+}
+
+/*
+ * One flick's curve. It's drawn on a plot stretched to fit (the stroke stays 2px), revealed from the left as time
+ * passes. Its box reaches past the plot above and below, so the clip never cuts off the overshoot.
+ */
+.trace {
+  position: absolute;
+  inset: -14px 0;
+  clip-path: inset(0 100% 0 0);
+  opacity: 0;
+}
+
+.curve {
+  position: absolute;
+  inset: 14px 0;
+  width: 100%;
+  height: calc(100% - 28px);
+  overflow: visible;
+}
+
+.line {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.overshoot {
+  fill: color-mix(in srgb, var(--blue) 20%, transparent);
+}
+
+/* Where the finger let go and the spring took over: a ring on the curve */
+.release {
+  position: absolute;
+  left: var(--release-x);
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border: 1.5px solid var(--blue);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.trace[data-dir='up'] .release {
+  top: calc(14px + (100% - 28px) * (1 - var(--release)));
+}
+
+.trace[data-dir='down'] .release {
+  top: calc(14px + (100% - 28px) * var(--release));
+}
+
+/* The curve being drawn or drawn: revealed at an even pace over the move. Before the next flick, it fades. */
+.tile[data-curve='up'] .trace[data-dir='up'],
+.tile[data-curve='down'] .trace[data-dir='down'] {
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+  transition: clip-path var(--plot-ms) linear;
+}
+
+.tile[data-fading][data-curve] .trace {
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+/*
+ * The pen at the curve's head: its box moves across the plot at an even pace, and inside it the dot moves up (or
+ * down) on the card's own easing, so together they trace the curve.
+ */
+.pen {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.penY {
+  position: absolute;
+  inset: 0;
+}
+
+.pen[data-dir='down'] .penY {
+  translate: 0 -100%;
+}
+
+.dot {
+  position: absolute;
+  bottom: -4px;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.tile[data-curve='up'] .pen[data-dir='up'],
+.tile[data-curve='down'] .pen[data-dir='down'] {
+  opacity: 1;
+  translate: 100% 0;
+  transition: translate var(--plot-ms) linear;
+}
+
+.tile[data-curve='up'] .pen[data-dir='up'] .penY {
+  translate: 0 -100%;
+  transition: translate var(--plot-ms) var(--ease);
+}
+
+.tile[data-curve='down'] .pen[data-dir='down'] .penY {
+  translate: 0 0;
+  transition: translate var(--plot-ms) var(--ease);
+}
+
+.tile[data-fading][data-curve] .pen {
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+/*
+ * The card: a photo in a rounded frame, floating, centered in its lane at the start line. At the top it's moved up
+ * by the whole way, on the column's spring.
+ */
+.card {
+  position: absolute;
+  top: calc(var(--above) + var(--travel) - 14px);
+  left: 9px;
+  width: 32px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 7px;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.18),
+    0 4px 10px rgb(0 0 0 / 0.14);
+  transition: translate var(--plot-ms) var(--ease);
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tile[data-at='top'] .card {
+  translate: 0 calc(var(--travel) * -1);
+}
+
+/*
+ * The finger: a gray touch with a light rim, as a screen recording shows it. It comes down on the card, drags it the
+ * first stretch of the way, speeding up (time cubed), and lifts as it lets go; it jumps to the other end unseen.
+ */
+.finger {
+  position: absolute;
+  top: calc(var(--above) + var(--travel) - 17px);
+  left: 8px;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  translate: 0 calc(var(--travel) * var(--finger) * -1);
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.tile[data-touch] .finger {
+  opacity: 1;
+  transition: opacity 100ms ease;
+}
+
+.tile[data-flick] .finger {
+  transition:
+    translate var(--flick-ms) cubic-bezier(0.333, 0, 0.667, 0),
+    opacity 140ms ease var(--flick-ms);
+}
+
+/* Narrow columns: a smaller card and lane, the bounce under the name, and only the ends of the time axis */
+@container spring-tile (width < 440px) {
+  .tile {
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .stage {
+    --lane: 38px;
+  }
+
+  .card {
+    left: 7px;
+    width: 26px;
+    height: 22px;
+    margin-top: 3px;
+    border-radius: 6px;
+  }
+
+  .finger {
+    left: 5px;
+    width: 30px;
+    height: 30px;
+    margin-top: 2px;
+  }
+
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding: 7px 8px 0;
+  }
+
+  .half {
+    visibility: hidden;
+  }
+}
+
+/* Reduced motion: the cards rest at the top over their whole curves (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
