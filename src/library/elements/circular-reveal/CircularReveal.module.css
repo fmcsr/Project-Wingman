@@ -1,0 +1,252 @@
+/*
+ * A messaging app's chat list on Android, in Roboto, drawn twice: the screen under in the site's theme and the one
+ * revealed over it in the other, each with the same tokens in swapped light-dark() pairs. One accent, a teal, marks the
+ * unread count. The reveal is a clip-path circle centered on the theme button.
+ */
+.tile {
+  /* The theme button's middle, and the distance from it to the farthest corner (the bottom left) */
+  --x: calc(100cqw - 28px);
+  --y: 26px;
+  --radius: hypot(100cqw - 28px, 100cqh - 26px);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: 'Roboto Variable', Roboto, system-ui, sans-serif;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* The screen under: the site's theme */
+.under {
+  --bg: light-dark(#fff, #121316);
+  --bar: light-dark(#f1f3f6, #1d1f23);
+  --text: light-dark(#1b1c1f, #e6e7ea);
+  --secondary: light-dark(#6c7078, #9aa0a8);
+  --accent: light-dark(#0b7d78, #4fc9be);
+  --on-accent: light-dark(#fff, #0d2523);
+  --moon: light-dark(currentColor, transparent);
+  --sun: light-dark(transparent, currentColor);
+}
+
+/*
+ * The screen revealed: the other theme, clipped to a circle on the theme button. It grows to the farthest corner on
+ * the emphasized curve in 500ms, and shrinks back into the button on the accelerating one in 400ms.
+ */
+.over {
+  --bg: light-dark(#121316, #fff);
+  --bar: light-dark(#1d1f23, #f1f3f6);
+  --text: light-dark(#e6e7ea, #1b1c1f);
+  --secondary: light-dark(#9aa0a8, #6c7078);
+  --accent: light-dark(#4fc9be, #0b7d78);
+  --on-accent: light-dark(#0d2523, #fff);
+  --moon: light-dark(transparent, currentColor);
+  --sun: light-dark(currentColor, transparent);
+
+  /* Hidden once it has shrunk away, so a closed circle isn't a part to point at */
+  visibility: hidden;
+  clip-path: circle(0 at var(--x) var(--y));
+  transition:
+    clip-path var(--shrink-ms) var(--shrink),
+    visibility 0s linear var(--shrink-ms);
+}
+
+.tile[data-other] .over {
+  visibility: visible;
+  clip-path: circle(var(--radius) at var(--x) var(--y));
+  transition:
+    clip-path var(--grow-ms) var(--grow),
+    visibility 0s;
+}
+
+.tile[data-final] .over {
+  visibility: visible;
+  clip-path: circle(calc(var(--radius) * 0.55) at var(--x) var(--y));
+}
+
+/* The app bar: menu, the title, search, and the theme button with a 48px touch target */
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 52px;
+  padding: 0 4px 0 16px;
+  background: var(--bar);
+}
+
+.title {
+  flex: 1;
+  margin-left: 20px;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-left: 8px;
+}
+
+.toggle .icon {
+  grid-area: 1 / 1;
+}
+
+.moon {
+  stroke: var(--moon);
+}
+
+.sun {
+  stroke: var(--sun);
+}
+
+/* The chats */
+.chats {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat {
+  display: grid;
+  grid-template-rows: 20px 18px;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-content: center;
+  column-gap: 12px;
+  row-gap: 2px;
+  box-sizing: border-box;
+  height: 54px;
+  padding: 0 14px;
+}
+
+.avatar {
+  grid-row: 1 / span 2;
+  align-self: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.name,
+.text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.name {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.time {
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--secondary);
+}
+
+.text {
+  grid-column: 2;
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--secondary);
+}
+
+.unread {
+  grid-row: 2;
+  grid-column: 3;
+  justify-self: end;
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: center;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+/* Where the circle starts: the theme button, with a state layer while the finger is on it */
+.origin {
+  position: absolute;
+  top: calc(var(--y) - 20px);
+  left: calc(var(--x) - 20px);
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgb(128 128 128 / 0.22);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.tile[data-touch] .origin {
+  opacity: 1;
+  transition: opacity 50ms ease;
+}
+
+/* The finger: a gray touch with a light rim, as a screen recording shows it, on the theme button */
+.finger {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  scale: 1.15;
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    scale 180ms ease,
+    visibility 0s linear 180ms;
+}
+
+.tile[data-touch] .finger {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 140ms ease,
+    visibility 0s;
+}
+
+/* Reduced motion: the circle a little past halfway (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
