@@ -1,0 +1,363 @@
+/*
+ * A list of saved places on an iPhone screen in iOS 26's look: a navigation bar of glass buttons with no background
+ * of its own (back, and add and more sharing a capsule), a large title, and an inset grouped list with a photo in
+ * each row. The colors are iOS's grouped list colors for light and dark mode.
+ *
+ * Where the list scrolls under the bar there's no hard line: one layer over the top of the screen blurs what's under
+ * it and fades it toward the page color, strongest at the very top (under the status bar) and gone a little below
+ * the bar. The glass buttons sit on top of it.
+ *
+ * The screen fills a picture shaped like a phone; a squarer picture shows the upper part of a phone up to 360px wide
+ * instead, with its black border and band, since the effect is at the top.
+ */
+.tile {
+  --page: light-dark(#f2f2f7, #000);
+  --card: light-dark(#fff, #1c1c1e);
+  --ink: light-dark(#000, #fff);
+  --ink-2: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --separator: light-dark(rgb(60 60 67 / 0.2), rgb(84 84 88 / 0.6));
+  --band: light-dark(#c7c7cc, #48484a);
+  /* The finger's drag: it speeds up and slows down as a hand does, so the list stops when the finger does */
+  --hand: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: scroll-edge-effect / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * The screen. It isn't a container itself, so sizes inside are worked out from the picture: the screen's width
+ * (`--sw`) and how much of it is in view (`--visible`). The list scrolls by `--travel`.
+ */
+.screen {
+  --sw: 100cqw;
+  --visible: 100cqh;
+  /* The screen's size against a 402pt-wide iPhone (tan(atan2(a, b)) is a ÷ b as a number) */
+  --s: tan(atan2(var(--sw), 402px));
+  --bar-top: calc(54px * var(--s) + 2px);
+  --bar-bottom: calc(var(--bar-top) + 44px);
+  --travel: calc(var(--visible) * 0.42);
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--page);
+}
+
+/* A squarer picture: a phone 402 × 874pt in shape, its top 14px below the picture's edge and its bottom cut off */
+@container scroll-edge-effect (aspect-ratio > 0.75) {
+  .screen {
+    --phone: min(360px, 100cqw - 48px);
+    --sw: var(--phone);
+    --visible: calc(100cqh - 14px);
+
+    top: 14px;
+    right: auto;
+    bottom: auto;
+    left: calc(50% - var(--phone) / 2);
+    width: var(--phone);
+    height: calc(var(--phone) * 874 / 402);
+    border-radius: 44px 44px 0 0;
+    box-shadow:
+      0 0 0 5px #000,
+      0 0 0 7.5px var(--band);
+  }
+}
+
+/* What scrolls: the large title, the count and the list. The finger's drag moves it (see the finger below). */
+.content {
+  position: absolute;
+  top: var(--bar-bottom);
+  right: 0;
+  left: 0;
+  padding: 0 16px 24px;
+  transition: translate var(--drag-ms) var(--hand);
+}
+
+.tile[data-scrolled] .content {
+  translate: 0 calc(-1 * var(--travel));
+}
+
+.largeTitle {
+  display: block;
+  margin-top: 2px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 41px;
+  letter-spacing: 0.01em;
+}
+
+.count {
+  display: block;
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--ink-2);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 22px;
+  background: var(--card);
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding: 0 14px;
+}
+
+/* Separators start where the text does, as in iOS lists */
+.row + .row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 70px;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.thumb {
+  display: block;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.text {
+  display: grid;
+  min-width: 0;
+}
+
+.name,
+.detail {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.name {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 21px;
+}
+
+.detail {
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--ink-2);
+}
+
+/*
+ * The soft edge: from the top of the screen to 36px below the bar. It blurs what's under it and tints it toward the
+ * page color, most under the status bar, still a lot under the buttons. A mask fades the whole layer out over its
+ * last 48px, from just above the bar's bottom, so the blur and the tint thin out together instead of stopping at a
+ * line. At the top of the list there's only page under it, so it doesn't show; it appears as content scrolls under.
+ */
+.edge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(var(--bar-bottom) + 36px);
+  background: linear-gradient(
+    to bottom,
+    light-dark(rgb(242 242 247 / 0.9), rgb(0 0 0 / 0.85)),
+    light-dark(rgb(242 242 247 / 0.72), rgb(0 0 0 / 0.65)) calc(100% - 36px),
+    transparent
+  );
+  backdrop-filter: blur(10px);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
+  /* The screen's rounded top on a squarer picture: the blur doesn't follow its clip by itself */
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* The bar is a container, so its capsule can tighten up on a narrow phone (see the end of this file) */
+.bar {
+  position: absolute;
+  top: var(--bar-top);
+  right: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  container-type: inline-size;
+}
+
+/* A glass button: a see-through fill that blurs and deepens what's behind it, a hairline, a catch of light on top */
+.glass {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  border-radius: 22px;
+  background: light-dark(rgb(255 255 255 / 0.62), rgb(58 58 60 / 0.5));
+  backdrop-filter: blur(10px) saturate(170%);
+  box-shadow:
+    0 2px 10px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.35)),
+    inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.14)),
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.14));
+}
+
+/* Add and more share one capsule */
+.capsule {
+  padding: 0 7px;
+}
+
+.capsule .icon {
+  margin: 0 4px;
+}
+
+.icon {
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* More: three dots, drawn as round caps of zero-length strokes */
+.icon path[d^='M6.5 12h'] {
+  stroke-width: 3;
+}
+
+/*
+ * The small title: it fades in once the large title has moved under the bar, and out as it comes back, on the
+ * smooth spring. The delays (from ./motion) are counted from the start of the scroll, so each state's rule carries
+ * the delay for the way into it.
+ */
+.inlineTitle {
+  position: absolute;
+  left: 50%;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  translate: -50% 0;
+  transition: opacity var(--fade-ms) var(--fade) var(--title-out);
+}
+
+.tile[data-scrolled] .inlineTitle {
+  opacity: 1;
+  transition-delay: var(--title-in);
+}
+
+/* Status bar and Dynamic Island, drawn at an iPhone's 402pt width and scaled */
+.statusBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 402px;
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+}
+
+/* The time and the icons, each centered in the 132pt nearest its edge, level with the island's middle */
+.clock,
+.indicators {
+  position: absolute;
+  width: 132px;
+}
+
+.clock {
+  top: 19px;
+  left: 0;
+  line-height: 21px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicators {
+  top: 23.5px;
+  right: 0;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 138px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+/*
+ * The finger: a gray touch with a light rim, as a screen recording shows it. It presses low on the list and drags
+ * it up with the list, the same distance on the same curve; the way back starts where it let go.
+ */
+.finger {
+  position: absolute;
+  top: calc(var(--visible) * 0.8);
+  left: 62%;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  scale: 0.8;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    scale 240ms ease,
+    translate var(--drag-ms) var(--hand);
+}
+
+.tile[data-scrolled] .finger {
+  translate: 0 calc(-1 * var(--travel));
+}
+
+.tile[data-finger] .finger {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 150ms ease,
+    translate var(--drag-ms) var(--hand);
+}
+
+/* A narrow phone (a 230px tile): the capsule gives up some padding, so the small title has room between */
+@container (width < 220px) {
+  .capsule {
+    padding: 0 4px;
+  }
+
+  .capsule .icon {
+    margin: 0 2px;
+  }
+}
+
+/* Reduced motion: the still picture (see useDemoMotion), with nothing animating into it */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
