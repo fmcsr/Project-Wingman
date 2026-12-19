@@ -1,0 +1,489 @@
+/*
+ * A shop's site in the quiet style of the big product sites it's modeled on: a light 44px header with the store's
+ * name, a few links and outline icons, over a product hero. One accent, a calm blue, is kept for the caret, Cancel and
+ * the hero's link.
+ */
+.tile {
+  --page: light-dark(#fff, #000);
+  --bar: light-dark(#fafafa, #1c1c1e);
+  --text: light-dark(#1c1c1e, #f2f2f4);
+  --secondary: light-dark(#6b6b70, #a0a0a6);
+  --line: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.12));
+  --field: light-dark(#ececf0, #2c2c2e);
+  --accent: light-dark(#1f5fbf, #5b9dff);
+  --header: 44px;
+  /* Icons are 32px boxes 4px apart; the field ends where the search icon does, two boxes in from the right */
+  --box: 32px;
+  --gap: 4px;
+  --field-right: calc(16px + 2 * (var(--box) + var(--gap)));
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--text);
+  background: var(--page);
+}
+
+.header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  box-sizing: border-box;
+  height: var(--header);
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bar);
+}
+
+.wordmark {
+  flex: none;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.links {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  gap: 22px;
+  min-width: 0;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.slot,
+.iconButton {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--box);
+  height: var(--box);
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/*
+ * Making room: the name and the links fade and slide 12px away from the field, nearest the icon first, 15ms apart
+ * (--order); they come back the same way once the field has closed. The account and bag icons give way to Cancel.
+ * They stay over the field as it grows under them, so they fade out over its fill rather than being cut by its edge.
+ */
+.leaves,
+.gives {
+  position: relative;
+  z-index: 1;
+}
+
+.leaves {
+  transition:
+    opacity var(--fade-ms) var(--in) calc(100ms + var(--order) * 15ms),
+    translate var(--fade-ms) var(--in) calc(100ms + var(--order) * 15ms);
+}
+
+.tile[data-open] .leaves {
+  opacity: 0;
+  translate: -12px 0;
+  pointer-events: none;
+  transition:
+    opacity var(--fade-ms) var(--out) calc(var(--order) * 15ms),
+    translate var(--fade-ms) var(--out) calc(var(--order) * 15ms);
+}
+
+.gives {
+  transition: opacity var(--fade-ms) var(--in) 100ms;
+}
+
+.tile[data-open] .gives {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 100ms var(--out);
+}
+
+/*
+ * The field spans the header from its left edge to the search icon's right edge, and its fill is clipped to the
+ * icon's 32px circle until it opens: the clip grows to the whole field on the decelerating curve as the fill fades
+ * in, and the magnifier slides from the icon's place to the field's start with it. Closed, only the magnifier takes
+ * the pointer, so the links under the field can be pointed at.
+ */
+.field {
+  position: absolute;
+  top: calc((var(--header) - var(--box)) / 2);
+  right: var(--field-right);
+  left: 16px;
+  height: var(--box);
+  pointer-events: none;
+}
+
+.tile[data-open] .field {
+  pointer-events: auto;
+}
+
+.fieldFill {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: var(--field);
+  opacity: 0;
+  clip-path: inset(0 0 0 calc(100% - var(--box)) round 16px);
+  transition:
+    clip-path var(--close-ms) var(--close),
+    opacity var(--close-ms) var(--close);
+}
+
+.tile[data-open] .fieldFill {
+  opacity: 1;
+  clip-path: inset(0 0 0 0 round 10px);
+  transition:
+    clip-path var(--open-ms) var(--open),
+    opacity var(--fade-ms) var(--in);
+}
+
+.glass {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  translate: calc(100cqw - 16px - var(--field-right) - var(--box)) 0;
+  pointer-events: auto;
+  transition:
+    translate var(--close-ms) var(--close),
+    scale 100ms ease;
+}
+
+.tile[data-open] .glass {
+  translate: 0 0;
+  transition:
+    translate var(--open-ms) var(--open),
+    scale 100ms ease;
+}
+
+.tile[data-at='search'][data-press] .glass {
+  scale: 0.88;
+}
+
+/* What's typed, after the magnifier: the caret and the placeholder fade in as the field finishes opening */
+.entry {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  bottom: 0;
+  left: 34px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  font-size: 14px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 100ms var(--out);
+}
+
+.tile[data-open] .entry {
+  opacity: 1;
+  transition: opacity var(--fade-ms) var(--in) 150ms;
+}
+
+.query {
+  order: -1;
+}
+
+.placeholder {
+  color: var(--secondary);
+}
+
+.caret {
+  flex: none;
+  width: 1.5px;
+  height: 17px;
+  margin: 0 1px;
+  background: var(--accent);
+  animation: blink 1s steps(1) infinite;
+}
+
+.tile[data-final] .caret {
+  animation: none;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Cancel takes the account and bag icons' place, sliding in from the right as the field opens */
+.cancel {
+  position: absolute;
+  z-index: 2;
+  top: calc((var(--header) - var(--box)) / 2);
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: calc(var(--field-right) - 16px - 8px);
+  height: var(--box);
+  font-size: 14px;
+  color: var(--accent);
+  opacity: 0;
+  visibility: hidden;
+  translate: 8px 0;
+  transition:
+    opacity 100ms var(--out),
+    translate var(--close-ms) var(--close),
+    visibility 0s linear var(--close-ms);
+}
+
+.tile[data-open] .cancel {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    opacity var(--fade-ms) var(--in) 100ms,
+    translate var(--open-ms) var(--open),
+    visibility 0s;
+}
+
+.tile[data-open][data-at='cancel'][data-press] .cancel {
+  opacity: 0.55;
+  transition: opacity 50ms;
+}
+
+/* The page: a product hero, its photo once there's room for it */
+.page {
+  position: absolute;
+  top: var(--header);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 24px;
+}
+
+.hero {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+}
+
+.kicker {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--secondary);
+}
+
+.title {
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 25px;
+  letter-spacing: -0.015em;
+}
+
+.lede {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--secondary);
+}
+
+.shop {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--accent);
+}
+
+.photo {
+  flex: none;
+  width: 190px;
+  aspect-ratio: 560 / 392;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+@container (width < 470px) {
+  .photo {
+    display: none;
+  }
+}
+
+/* The dimmed page while search is open, and the suggestions over it */
+.scrim {
+  position: absolute;
+  inset: var(--header) 0 0;
+  z-index: 1;
+  background: light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.55));
+  opacity: 0;
+  transition: opacity var(--fade-ms) var(--out);
+}
+
+.tile[data-open] .scrim {
+  opacity: 1;
+  transition: opacity var(--open-ms) var(--in);
+}
+
+.suggestions {
+  position: absolute;
+  top: var(--header);
+  right: 0;
+  left: 0;
+  z-index: 2;
+  display: grid;
+  padding: 8px 16px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bar);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.08);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--fade-ms) var(--out),
+    visibility 0s linear var(--fade-ms);
+}
+
+.tile[data-suggest] .suggestions {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--fade-ms) var(--in),
+    visibility 0s;
+}
+
+.label {
+  font-size: 11.5px;
+  line-height: 18px;
+  color: var(--secondary);
+}
+
+/* Each suggestion drops 6px into place as it fades in, 40ms after the one above (--order) */
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 28px;
+  font-size: 13.5px;
+  color: var(--secondary);
+  opacity: 0;
+  translate: 0 -6px;
+  transition:
+    opacity 100ms var(--out),
+    translate 0s linear 100ms;
+}
+
+.tile[data-suggest] .suggestion {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity var(--fade-ms) var(--in) calc(var(--order) * 40ms),
+    translate var(--fade-ms) var(--in) calc(var(--order) * 40ms);
+}
+
+.suggestion .icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.words {
+  overflow: hidden;
+  color: var(--text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.words b {
+  font-weight: 600;
+}
+
+/* The pointer: an arrow over the page, a hand on the search icon and on Cancel */
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  pointer-events: none;
+  translate: calc(100cqw - 150px) 128px;
+  transition: translate 450ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.tile[data-at='search'] .pointer {
+  translate: calc(100cqw - var(--field-right) - var(--box) / 2) calc(var(--header) / 2);
+}
+
+.tile[data-at='cancel'] .pointer {
+  translate: calc(100cqw - 16px - (var(--field-right) - 24px) / 2) calc(var(--header) / 2);
+}
+
+.arrow,
+.hand {
+  position: absolute;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  stroke-linejoin: round;
+  transition:
+    opacity 100ms,
+    scale 120ms ease;
+}
+
+.arrow {
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 20px;
+  fill: #1d1d1f;
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.hand {
+  top: -2px;
+  left: -10px;
+  width: 24px;
+  height: 24px;
+  fill: #fff;
+  stroke: #1d1d1f;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-origin: 10px 2px;
+}
+
+.hand path + path {
+  fill: none;
+}
+
+.tile:is([data-at='search'], [data-at='cancel']) .arrow {
+  opacity: 0;
+}
+
+.tile:is([data-at='search'], [data-at='cancel']) .hand {
+  opacity: 1;
+}
+
+.tile[data-press] .hand {
+  scale: 0.9;
+}
+
+/* Narrow headers: the first two links */
+@container (width < 470px) {
+  .links a:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+/* Reduced motion: search open with its suggestions (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
