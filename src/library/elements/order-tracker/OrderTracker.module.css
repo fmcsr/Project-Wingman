@@ -1,0 +1,509 @@
+/*
+ * A food delivery app's order screen on an iPhone, in iOS's light and dark colors: a map of the neighborhood in the
+ * light style of the big map apps (their dark style in dark mode) and a sheet over its bottom edge with the estimate
+ * and the order's steps. One accent, a warm orange, marks the route, the courier and the steps reached; the restaurant
+ * and the home are ink squares on the map, as the big delivery apps draw them.
+ */
+.tile {
+  --surface: light-dark(#fff, #1c1c1e);
+  --ink: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --tertiary: light-dark(rgb(60 60 67 / 0.3), rgb(235 235 245 / 0.3));
+  --track: light-dark(#e5e5ea, #3a3a3c);
+  --accent: light-dark(#e8590c, #ff8a3d);
+  --on-accent: light-dark(#fff, #1c1c1e);
+  --halo: light-dark(rgb(232 89 12 / 0.18), rgb(255 138 61 / 0.24));
+  --land: light-dark(#f2efe9, #212428);
+  --water: light-dark(#a6cff2, #1b2d43);
+  --park: light-dark(#cbe6bf, #1f3628);
+  --street: light-dark(#fff, #34383e);
+  --street-casing: light-dark(#e0d9cd, #2a2d32);
+  --arterial: light-dark(#fff, #474c53);
+  --arterial-casing: light-dark(#d2c9ba, #2c2f34);
+  --label: light-dark(#625d55, #a6abb1);
+  /* The steps' rows, and where in a row its dot sits: the line runs from the first dot to the last */
+  --row: 30px;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--surface);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The map takes what the sheet leaves; the sheet's rounded top covers its bottom 16px */
+.map {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--land);
+}
+
+/* The 560 × 320 stage, its middle (the route's) in the middle of the map's visible part */
+.stage {
+  position: absolute;
+  top: calc(50% - 8px);
+  left: 50%;
+  width: 560px;
+  height: 320px;
+  margin: -160px 0 0 -280px;
+}
+
+/* Drawn past its box: the streets carry on beyond the stage on the widest tiles */
+.art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+}
+
+.water {
+  fill: none;
+  stroke: var(--water);
+  stroke-width: 30;
+  stroke-linecap: round;
+}
+
+.park {
+  fill: var(--park);
+}
+
+/* Streets and the two arterials, each drawn over a slightly wider casing so crossings merge cleanly */
+.streetCasing,
+.street,
+.arterialCasing,
+.arterial,
+.routeCasing,
+.routeLine {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.streetCasing {
+  stroke: var(--street-casing);
+  stroke-width: 8;
+}
+
+.street {
+  stroke: var(--street);
+  stroke-width: 6;
+}
+
+.arterialCasing {
+  stroke: var(--arterial-casing);
+  stroke-width: 12;
+}
+
+.arterial {
+  stroke: var(--arterial);
+  stroke-width: 10;
+}
+
+.mapLabel {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  fill: var(--label);
+}
+
+.parkLabel {
+  fill: light-dark(#4f7a45, #7fae86);
+}
+
+/* The route in the accent over a casing in the street's color, so it reads on any street */
+.routeCasing {
+  stroke: light-dark(#fff, #16181b);
+  stroke-width: 8;
+}
+
+.routeLine {
+  stroke: var(--accent);
+  stroke-width: 4.5;
+}
+
+/* The restaurant and the home: ink squares centered on their corners of the route */
+.marker {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 6px;
+  color: var(--surface);
+  background: var(--ink);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+}
+
+/* The home sits over the courier, which slips under it as it arrives */
+.home {
+  z-index: 2;
+}
+
+.marker svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/*
+ * The courier: an accent dot in a white ring, placed at --x and --y. It pops in at the restaurant when the order is
+ * picked up, then moves from corner to corner at an even speed, each leg in its own share of the ride (--leg-ms).
+ */
+.courier {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  translate: var(--x) var(--y);
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 150ms ease,
+    scale 150ms ease;
+}
+
+.tile:is([data-step='2'], [data-step='3']) .courier {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 150ms ease,
+    scale var(--bouncy-ms) var(--bouncy);
+}
+
+.tile[data-step='2'] .courier[data-riding] {
+  transition:
+    opacity 150ms ease,
+    scale var(--bouncy-ms) var(--bouncy),
+    translate var(--leg-ms) linear;
+}
+
+/* The sheet over the map's bottom edge, with its grabber */
+.sheet {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  margin-top: -16px;
+  padding: 7px 16px 12px;
+  border-radius: 16px 16px 0 0;
+  background: var(--surface);
+  box-shadow: 0 -2px 14px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.4));
+}
+
+.grabber {
+  display: block;
+  width: 36px;
+  height: 5px;
+  margin: 0 auto 8px;
+  border-radius: 2.5px;
+  background: var(--tertiary);
+}
+
+/* The estimate: a small label over the time in large figures; delivered, the label says when it arrived */
+.eta {
+  display: grid;
+  justify-items: start;
+}
+
+.kicker {
+  display: grid;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--secondary);
+}
+
+.estimate,
+.arrived {
+  grid-area: 1 / 1;
+  transition: opacity 200ms ease;
+}
+
+.arrived,
+.tile[data-step='3'] .estimate {
+  opacity: 0;
+}
+
+.tile[data-step='3'] .arrived {
+  opacity: 1;
+}
+
+.time {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 34px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Each minute digit is a window on a column of two figures, the new one above the old. Sooner, the column moves down
+ * a line on the smooth spring, a beat after the step changes, as the old figure fades out and the new one in.
+ */
+.minutes {
+  display: inline-flex;
+  vertical-align: top;
+}
+
+.digit {
+  display: block;
+  height: 34px;
+  overflow: hidden;
+}
+
+.roll {
+  display: flex;
+  flex-direction: column;
+  translate: 0 -34px;
+  transition: translate var(--smooth-ms) var(--smooth) 250ms;
+}
+
+.roll > span {
+  transition: opacity 200ms ease 250ms;
+}
+
+.roll > span:first-child,
+.minutes[data-sooner] .roll > span:last-child {
+  opacity: 0;
+}
+
+.minutes[data-sooner] .roll {
+  translate: 0 0;
+}
+
+.minutes[data-sooner] .roll > span:first-child {
+  opacity: 1;
+}
+
+/* The steps */
+.tracker {
+  position: relative;
+  margin-top: 10px;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  height: var(--row);
+}
+
+/* A dot: a ring while the step is ahead, filled with the accent once it's reached; the current one has a halo */
+.dot {
+  position: relative;
+  z-index: 2;
+  justify-self: center;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--track);
+}
+
+.step[data-state] .dot {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.step[data-state='current'] .dot {
+  box-shadow: 0 0 0 4px var(--halo);
+}
+
+/* The pulse: a disc of the accent that grows out of the dot and fades, once, as the step is reached */
+.pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+}
+
+.tile:not([data-final]) .step[data-state='current'] .dot {
+  animation: reach var(--bouncy-ms) var(--bouncy);
+}
+
+.tile:not([data-final]) .step[data-state='current'] .pulse {
+  animation: pulse var(--smooth-ms) var(--smooth);
+}
+
+@keyframes reach {
+  from {
+    scale: 0.5;
+  }
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.45;
+    scale: 1;
+  }
+
+  to {
+    opacity: 0;
+    scale: 2.8;
+  }
+}
+
+/* Delivered: the last dot grows and a check draws itself in it */
+.step:last-child .dot {
+  transition: scale var(--bouncy-ms) var(--bouncy);
+}
+
+.step:last-child[data-state] .dot {
+  scale: 1.6;
+}
+
+.check {
+  position: absolute;
+  inset: 0;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--on-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.step:last-child[data-state] .check {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--smooth-ms) var(--smooth) 120ms;
+}
+
+.label {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.45;
+  transition: opacity 200ms ease;
+}
+
+.step[data-state] .label {
+  opacity: 1;
+}
+
+.step[data-state='current'] .label {
+  font-weight: 600;
+}
+
+.when {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.step[data-state] .when {
+  opacity: 1;
+}
+
+/* On the narrowest tiles the labels keep the room, and the times go */
+@container (width < 260px) {
+  .when {
+    display: none;
+  }
+}
+
+/*
+ * The line: a gray track from the first dot to the last, and the accent filling it down to the step reached, on the
+ * smooth spring. Its box is wider than the line, so it can be pointed at between the dots.
+ */
+.line {
+  position: absolute;
+  top: calc(var(--row) / 2);
+  left: 4px;
+  z-index: 1;
+  width: 12px;
+  height: calc(var(--row) * 3);
+}
+
+.line::before,
+.fill {
+  position: absolute;
+  top: 0;
+  left: 5px;
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+}
+
+.line::before {
+  content: '';
+  background: var(--track);
+}
+
+.fill {
+  background: var(--accent);
+  transform-origin: top;
+  scale: 1 0;
+  transition: scale var(--smooth-ms) var(--smooth);
+}
+
+.tile[data-step='1'] .fill {
+  scale: 1 calc(1 / 3);
+}
+
+.tile[data-step='2'] .fill {
+  scale: 1 calc(2 / 3);
+}
+
+.tile[data-step='3'] .fill {
+  scale: 1 1;
+}
+
+/* Starting over: the courier and the sheet's figures fade out, everything goes back unseen, and they fade back in */
+.eta,
+.tracker {
+  transition: opacity 250ms ease;
+}
+
+.tile[data-fade] :is(.eta, .tracker, .courier) {
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.tile[data-instant] *,
+.tile[data-instant] *::before {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Reduced motion: the still picture (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile *,
+  .tile *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}
