@@ -189,6 +189,10 @@
   height: calc(50% - 0.5px);
   overflow: hidden;
   background: var(--flap);
+}
+
+/* Only a turning flap needs its back hidden: on each of the board's still flaps, it cost the page a layer of its own */
+.half[data-motion] {
   backface-visibility: hidden;
 }
 
