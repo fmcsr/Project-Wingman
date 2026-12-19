@@ -1,0 +1,322 @@
+/*
+ * A card from a habit app on a plain white surface (dark gray in dark mode): the flame and the number of days in a
+ * row, this week as seven dots, and today's goal as a thin bar. Orange is the one color, on the lit flame, the days
+ * done and the goal; until today's goal is met the flame is gray. The count is in a rounded face, the rest in the
+ * system font.
+ *
+ * Narrow tiles stack the three; wider ones put the flame and the count at the left and the week and the goal beside
+ * them.
+ */
+.tile {
+  --label: light-dark(#000, #fff);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --surface: light-dark(#fff, #1c1c1e);
+  --track: light-dark(#ececf0, #2c2c2e);
+  --accent: light-dark(#e8590c, #ff8a3d);
+  --on-accent: light-dark(#fff, #1c1c1e);
+  --flame: var(--accent);
+  --core: light-dark(#ffb23e, #ffc46b);
+  --flame-off: light-dark(#d1d1d6, #48484a);
+  --core-off: light-dark(#e5e5ea, #3a3a3c);
+
+  display: grid;
+  place-items: center;
+  height: 100%;
+  overflow: hidden;
+  container: streak-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  background: var(--surface);
+  -webkit-font-smoothing: antialiased;
+}
+
+.card {
+  display: grid;
+  gap: 14px;
+  width: min(100cqw - 36px, 330px);
+  transition: opacity 300ms ease;
+}
+
+.tile[data-phase='dim'] .card {
+  opacity: 0;
+  transition-duration: 250ms;
+}
+
+/* The streak: the flame and the count side by side */
+.streak {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-self: start;
+}
+
+/*
+ * The flame: the gray one underneath and the lit one over it, faded in. It grows from 84% at its base as it lights,
+ * on the bouncy spring, so it seems to flare up
+ */
+.flame {
+  flex: none;
+  width: 40px;
+  height: 48px;
+  overflow: visible;
+  scale: 0.84;
+  transform-origin: 50% 92%;
+}
+
+.unlit path {
+  fill: var(--flame-off);
+}
+
+.unlit .unlitCore {
+  fill: var(--core-off);
+}
+
+.lit {
+  opacity: 0;
+}
+
+.lit path {
+  fill: var(--flame);
+}
+
+.lit .litCore {
+  fill: var(--core);
+}
+
+.tile[data-lit] .flame {
+  scale: none;
+}
+
+.tile[data-lit] .lit {
+  opacity: 1;
+}
+
+.tile[data-phase='lit'] .flame {
+  transition: scale var(--bouncy-ms) var(--bouncy);
+}
+
+.tile[data-phase='lit'] .lit {
+  transition: opacity 200ms ease;
+}
+
+.count {
+  display: grid;
+  gap: 1px;
+}
+
+/*
+ * The count: a window one line tall onto the two numbers, stacked. Rolling up, the 6 leaves at the top as the 7
+ * comes in from below, both fading at the window's edges.
+ */
+.digits {
+  display: block;
+  height: 1.1em;
+  overflow: hidden;
+  font-family: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+}
+
+.roll {
+  display: grid;
+}
+
+.tile[data-lit] .roll {
+  translate: 0 -1.1em;
+}
+
+.tile[data-phase='lit'] .roll {
+  transition: translate var(--snappy-ms) var(--snappy) 150ms;
+}
+
+.label {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  color: var(--secondary);
+}
+
+/* This week: a letter over a dot for each day, Monday first */
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+
+.dayLabel {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 13px;
+  color: var(--secondary);
+}
+
+.day[data-state='today'] .dayLabel {
+  color: var(--accent);
+}
+
+/*
+ * A day's dot: filled with a check once the goal was met, gray while it's still to come. Today's is a ring until the
+ * goal is met, then it fills from the middle and its check draws.
+ */
+.dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(26px, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.day[data-state='later'] .dot {
+  background: var(--track);
+}
+
+.day[data-state='today'] .dot {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.dotFill {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.day[data-state='later'] .dotFill {
+  display: none;
+}
+
+.dotCheck {
+  position: relative;
+  width: 70%;
+  height: 70%;
+  fill: none;
+  stroke: var(--on-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.day[data-state='today'] .dotFill {
+  opacity: 0;
+  scale: 0.5;
+}
+
+.day[data-state='today'] .dotCheck {
+  stroke-dashoffset: 1;
+}
+
+.tile[data-lit] .day[data-state='today'] .dotFill {
+  opacity: 1;
+  scale: none;
+}
+
+.tile[data-lit] .day[data-state='today'] .dotCheck {
+  stroke-dashoffset: 0;
+}
+
+.tile[data-phase='lit'] .day[data-state='today'] .dotFill {
+  transition:
+    opacity 120ms ease 300ms,
+    scale var(--bouncy-ms) var(--bouncy) 300ms;
+}
+
+.tile[data-phase='lit'] .day[data-state='today'] .dotCheck {
+  transition: stroke-dashoffset var(--smooth-ms) var(--smooth) 380ms;
+}
+
+/* Today's goal: what it is and how far along, over a thin bar */
+.goal {
+  display: grid;
+  gap: 6px;
+}
+
+.goalText {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--secondary);
+}
+
+.minutes {
+  font-variant-numeric: tabular-nums;
+  color: var(--label);
+}
+
+.bar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--track);
+}
+
+/* The bar fills a minute at a time, steadily, so the three steps read as one stretch */
+.barFill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+  scale: var(--goal) 1;
+  transform-origin: left;
+}
+
+.tile[data-phase='goal'] .barFill {
+  transition: scale 260ms linear;
+}
+
+/* Wider tiles: the streak at the left, larger, and the week and the goal beside it */
+@container streak-tile (width > 430px) {
+  .card {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 32px;
+    row-gap: 16px;
+    align-items: center;
+    width: min(100cqw - 56px, 470px);
+  }
+
+  .streak {
+    flex-direction: column;
+    grid-row: 1 / span 2;
+    gap: 8px;
+    justify-self: center;
+    text-align: center;
+  }
+
+  .flame {
+    width: 50px;
+    height: 60px;
+  }
+
+  .digits {
+    font-size: 44px;
+  }
+}
+
+/* Reduced motion: the still picture (see useDemoMotion), with nothing animating into it */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
