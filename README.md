@@ -35,9 +35,9 @@ theme you're in.
 
 Behind sign-in, the library holds more than thirty apps, sites and watch apps, each modeled on a product people use
 every day: the same layout and component shapes, with its own name, colors, copy and real photos. An Elements tab adds
-single elements: the gallery's fifteen and ninety-nine more, from forms, overlays, navigation, media, commerce, charts,
-travel, social apps and micro-interactions. Every element can be inspected the same way and added to a brief. Here
-Lanes, a board in the style of Jira, explains its WIP limit:
+single elements: the gallery's fifteen and a hundred and twenty-seven more, from forms, overlays, navigation, media,
+commerce, charts, travel, social apps, micro-interactions, motion and Liquid Glass. Every element can be inspected the
+same way and added to a brief. Here Lanes, a board in the style of Jira, explains its WIP limit:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/inspect-dark.png">
@@ -66,9 +66,9 @@ Playing:
   <img alt="Six Apple Watch examples: Almanac (an analog face with complications, like Infograph), Glance (the Smart Stack of widgets), Kinetic (activity rings), Nudge (a notification's Long Look with its actions), Encore (Now Playing) and Pace (a running workout)" src="docs/screenshots/library-watch-light.png">
 </picture>
 
-And single elements: the Elements tab holds a hundred and fourteen, filtered by family (commerce, data, feedback, forms,
-iOS, media, micro-interactions, navigation, overlays, productivity, social, travel), each live in the gallery's bento
-grid and with its own page listing its parts:
+And single elements: the Elements tab holds a hundred and forty-two, filtered by family (commerce, data, feedback,
+forms, glass, iOS, media, micro-interactions, motion, navigation, overlays, productivity, social, travel), each live in
+the gallery's bento grid and with its own page listing its parts:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/library-elements-dark.png">
@@ -271,9 +271,10 @@ src/library/<mobile|web|watch|elements>/<id>/
 ### Adding an element
 
 An element is a library example with `platform: 'elements'`, its family as the `category` (Commerce, Data, Feedback,
-Forms, iOS, Media, Micro-interactions, Navigation, Overlays, Productivity, Social, Travel) and a `size` that says how
-much of the bento grid its tile takes. The grid is the same on the landing page and in the library, so a tile must look
-right across these picture sizes (CSS px); its own page shows it at the desktop size, or full width on a phone:
+Forms, Glass, iOS, Media, Micro-interactions, Motion, Navigation, Overlays, Productivity, Social, Travel) and a `size`
+that says how much of the bento grid its tile takes. The grid is the same on the landing page and in the library, so a
+tile must look right across these picture sizes (CSS px); its own page shows it at the desktop size, or full width on a
+phone:
 
 | `size` | Width | Height | Desktop (4 columns) | Tablet (2 columns) | Phone (1 column) |
 | --- | --- | --- | --- | --- | --- |
@@ -283,7 +284,8 @@ right across these picture sizes (CSS px); its own page shows it at the desktop 
 | `big` | 328–973 | 374–494 | 476–564 × 494 | 592–973 × 494 | 328–606 × 374 |
 
 To show one on the landing page too, add it to `src/landing/gallery/tiles.ts` and check that the four-column grid
-still fills its rows.
+still fills its rows. An element about motion outside the Glass, Micro-interactions and Motion families, like a product
+flying into the cart, also gets `motion: true`, so a brief with it asks how things should move.
 
 ## Adding a UI element
 

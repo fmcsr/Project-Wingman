@@ -23,9 +23,9 @@ async function glossaryIds(page: Page) {
 
 // Reduced motion: the demos show their finished state, so the elements on screen don't depend on timing
 test.use({ reducedMotion: 'reduce' });
-// Each test walks through a whole tab, two page loads per example: 228 for the elements. At 112 they took 1.5 minutes
-// on CI's macOS runner on a good day, so expect about 3 now and more on a slow day
-test.describe.configure({ timeout: 8 * 60_000 });
+// Each test walks through a whole tab, two page loads per example: 284 for the elements. At 112 they took 1.5 minutes
+// on CI's macOS runner on a good day, so expect about 4 now and more on a slow day
+test.describe.configure({ timeout: 12 * 60_000 });
 
 test.beforeEach(async ({ context }) => {
   await signIn(context);
