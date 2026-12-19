@@ -1,0 +1,385 @@
+/*
+ * The top of a profile in a social app on an iPhone, in the near-black and white of the social apps it's modeled on:
+ * a flat gray banner (the one people get before they pick a photo), the avatar over its edge, and the Follow button as
+ * a pill in the text color, outlined once followed. The confirmation is iOS's action sheet, with the system blue for
+ * Cancel and red for Unfollow.
+ */
+.tile {
+  --surface: light-dark(#fff, #000);
+  --ink: light-dark(#0f1419, #e7e9ea);
+  --secondary: light-dark(#536471, #71767b);
+  --banner: light-dark(#d5dbe0, #2f3336);
+  --pill: light-dark(#0f1419, #eff3f4);
+  --on-pill: light-dark(#fff, #0f1419);
+  --outline: light-dark(#cfd9de, #536471);
+  --sheet: light-dark(rgb(249 249 249 / 0.97), rgb(44 44 46 / 0.97));
+  --sheet-cancel: light-dark(#fff, #2c2c2e);
+  --separator: light-dark(rgb(60 60 67 / 0.29), rgb(84 84 88 / 0.65));
+  --tint: light-dark(#007aff, #0a84ff);
+  --red: light-dark(#ff3b30, #ff453a);
+  /* The button's two widths, right edges together: Follow, and Following with its check */
+  --follow: 78px;
+  --wide: 112px;
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--surface);
+  -webkit-font-smoothing: antialiased;
+}
+
+.banner {
+  height: 56px;
+  background: var(--banner);
+}
+
+/* The avatar over the banner's edge, in a ring of the page's color */
+.avatar {
+  position: absolute;
+  top: 24px;
+  left: 14px;
+  box-sizing: border-box;
+  width: 64px;
+  height: 64px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--banner);
+}
+
+/*
+ * The button. Its box is as wide as Following, right edge fixed, and each layer is clipped to the pill showing: Follow
+ * leaves the left 34px out, Following none. The clip moves on the smooth spring, so the pill grows leftward without
+ * overshooting and nothing is laid out again. The ink fill fades out as an outline (an edge with the page's color
+ * inside) fades in, each as one layer, so the two never mix into a gray.
+ */
+.button {
+  position: absolute;
+  top: 62px;
+  right: 14px;
+  width: var(--wide);
+  height: 32px;
+  font-size: 15px;
+  font-weight: 700;
+  transition: scale var(--snappy-ms) var(--snappy);
+}
+
+.tile:is([data-touch='follow'], [data-touch='following']) .button {
+  scale: 0.96;
+}
+
+.fill,
+.outline,
+.edge,
+.face {
+  position: absolute;
+  inset: 0;
+}
+
+.fill,
+.edge {
+  clip-path: inset(0 0 0 calc(var(--wide) - var(--follow)) round 16px);
+  transition: clip-path var(--smooth-ms) var(--smooth);
+}
+
+.fill {
+  background: var(--pill);
+  transition:
+    clip-path var(--smooth-ms) var(--smooth),
+    opacity 150ms ease;
+}
+
+.outline {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.edge {
+  background: var(--outline);
+}
+
+.face {
+  background: var(--surface);
+  clip-path: inset(1px 1px 1px calc(var(--wide) - var(--follow) + 1px) round 15px);
+  transition: clip-path var(--smooth-ms) var(--smooth);
+}
+
+.tile[data-following] .fill,
+.tile[data-following] .edge {
+  clip-path: inset(0 0 0 0 round 16px);
+}
+
+.tile[data-following] .face {
+  clip-path: inset(1px 1px 1px 1px round 15px);
+}
+
+.tile[data-following] .fill {
+  opacity: 0;
+}
+
+.tile[data-following] .outline {
+  opacity: 1;
+}
+
+/* The labels: each centered on its own pill; they cross over as they slide with its middle, 17px */
+.follow,
+.following {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 32px;
+  white-space: nowrap;
+  transition:
+    opacity 150ms ease,
+    translate var(--smooth-ms) var(--smooth);
+}
+
+.follow {
+  width: var(--follow);
+  color: var(--on-pill);
+}
+
+.following {
+  width: var(--wide);
+  opacity: 0;
+  translate: calc((var(--wide) - var(--follow)) / 2) 0;
+}
+
+.tile[data-following] .follow {
+  opacity: 0;
+  translate: calc((var(--follow) - var(--wide)) / 2) 0;
+}
+
+.tile[data-following] .following {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 150ms ease 60ms,
+    translate var(--smooth-ms) var(--smooth);
+}
+
+/* The check draws itself once the pill has started to grow */
+.check {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.tile[data-following] .check {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--smooth-ms) var(--smooth) 120ms;
+}
+
+/* Who it is */
+.about {
+  position: absolute;
+  top: 98px;
+  right: 14px;
+  left: 14px;
+  display: grid;
+  justify-items: start;
+}
+
+.name {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+}
+
+.handle {
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--secondary);
+}
+
+.bio {
+  display: -webkit-box;
+  margin: 6px 0 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 17px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.counts {
+  display: flex;
+  gap: 14px;
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  line-height: 17px;
+  white-space: nowrap;
+  color: var(--secondary);
+}
+
+.counts b {
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The count's last digit, a window on 1 over 2: followed, the column moves up a line on the smooth spring */
+.digit {
+  display: inline-block;
+  height: 17px;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.roll {
+  display: flex;
+  flex-direction: column;
+  transition: translate var(--smooth-ms) var(--smooth) 80ms;
+}
+
+.tile[data-following] .roll {
+  translate: 0 -17px;
+}
+
+/* The confirmation: a dimmed page and iOS's action sheet sliding up from the bottom on the smooth spring */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: light-dark(rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.5));
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.tile[data-confirm] .scrim {
+  opacity: 1;
+}
+
+.sheet {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  z-index: 4;
+  display: grid;
+  gap: 8px;
+  text-align: center;
+  visibility: hidden;
+  translate: 0 calc(100% + 8px);
+  transition:
+    translate var(--smooth-ms) var(--smooth),
+    visibility 0s linear var(--smooth-ms);
+}
+
+.tile[data-confirm] .sheet {
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    translate var(--smooth-ms) var(--smooth),
+    visibility 0s;
+}
+
+.group {
+  display: grid;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--sheet);
+}
+
+.title {
+  padding: 12px 16px;
+  border-bottom: 0.5px solid var(--separator);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--secondary);
+}
+
+.unfollow,
+.cancel {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  font-size: 17px;
+  transition: background-color 100ms ease;
+}
+
+.unfollow {
+  color: var(--red);
+}
+
+.tile[data-touch='unfollow'] .unfollow {
+  background: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1));
+}
+
+.cancel {
+  border-radius: 14px;
+  font-weight: 600;
+  color: var(--tint);
+  background: var(--sheet-cancel);
+}
+
+/* The finger: a gray touch with a light rim, as a screen recording shows it, on Follow, Following and Unfollow */
+.finger {
+  position: absolute;
+  z-index: 5;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  scale: 1.15;
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    scale 180ms ease,
+    visibility 0s linear 180ms;
+}
+
+.finger[data-for='follow'] {
+  top: 78px;
+  left: calc(100% - 14px - var(--follow) / 2);
+}
+
+.finger[data-for='following'] {
+  top: 78px;
+  left: calc(100% - 14px - var(--wide) / 2);
+}
+
+/* Unfollow's middle: under it, Cancel (44px) between two 8px gaps */
+.finger[data-for='unfollow'] {
+  top: calc(100% - 8px - 44px - 8px - 22px);
+  left: 50%;
+}
+
+.tile[data-touch='follow'] .finger[data-for='follow'],
+.tile[data-touch='following'] .finger[data-for='following'],
+.tile[data-touch='unfollow'] .finger[data-for='unfollow'] {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 140ms ease,
+    visibility 0s;
+}
+
+/* Reduced motion: the profile rests followed (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
