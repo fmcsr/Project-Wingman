@@ -64,6 +64,10 @@ export const pullToRefreshSpecs: UiElementSpec[] = [
         element: 'skeleton-screen',
         when: 'For a screen’s first load, before there’s anything to pull: gray shapes where the content will be.',
       },
+      {
+        element: 'rubber-banding',
+        when: 'When pulling past the end only stretches and springs back, with nothing to refresh.',
+      },
     ],
   },
   {

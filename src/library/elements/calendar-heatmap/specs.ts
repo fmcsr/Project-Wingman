@@ -57,6 +57,10 @@ export const calendarHeatmapSpecs: UiElementSpec[] = [
         element: 'cohort-table',
         when: 'To follow groups of sign-ups week by week, as in retention, rather than one person’s days.',
       },
+      {
+        element: 'streak',
+        when: 'To count the days in a row and bring people back tomorrow, rather than show a year at a glance.',
+      },
     ],
   },
   {

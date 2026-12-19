@@ -79,6 +79,10 @@ export const liquidGlassTabBarSpecs: UiElementSpec[] = [
         element: 'animated-tabs',
         when: 'To switch between views inside one screen, like Week and Month, rather than between the app’s sections.',
       },
+      {
+        element: 'frosted-glass',
+        when: 'For a plain blurred background that doesn’t bend the light, as before iOS 26 and on Windows.',
+      },
     ],
   },
   {

@@ -62,6 +62,10 @@ export const stickyHeaderSpecs: UiElementSpec[] = [
         element: 'scrollspy',
         when: 'On a long page of sections, to keep a list of them in view and show which one is being read.',
       },
+      {
+        element: 'frosted-glass',
+        when: 'When the question is the see-through material itself and how thick it is, rather than the bar staying on top.',
+      },
     ],
   },
   {

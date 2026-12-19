@@ -88,6 +88,10 @@ export const taskCompletionSpecs: UiElementSpec[] = [
         element: 'hold-to-confirm',
         when: 'When finishing can’t be taken back, like submitting a timesheet, so a mistap shouldn’t count.',
       },
+      {
+        element: 'celebration',
+        when: 'When the tick finishes a whole list or project: a bigger moment than one task done.',
+      },
     ],
   },
   {

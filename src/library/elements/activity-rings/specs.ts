@@ -66,6 +66,10 @@ export const activityRingsSpecs: UiElementSpec[] = [
         element: 'progress-indicator',
         when: 'For the progress of one task, like an upload, rather than goals for the day.',
       },
+      {
+        element: 'streak',
+        when: 'To count the days in a row a goal was met, rather than how far today’s goals are.',
+      },
     ],
   },
   {

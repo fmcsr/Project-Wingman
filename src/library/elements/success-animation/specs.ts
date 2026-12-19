@@ -94,6 +94,10 @@ export const successAnimationSpecs: UiElementSpec[] = [
         element: 'slide-to-confirm',
         when: 'When sending money should take a deliberate swipe rather than a tap.',
       },
+      {
+        element: 'celebration',
+        when: 'When finishing is a milestone, like the last task of a project, rather than one action that went through.',
+      },
     ],
   },
   {
