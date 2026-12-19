@@ -1,0 +1,340 @@
+/*
+ * An issue tracker's phone app in the style of Linear's, in iOS's light and dark colors: a white or near-black page,
+ * a bold title, three view tabs with a gray pill under the chosen one, and issue rows with a status circle, a title,
+ * the issue's id and status in gray, and the assignee's photo. The phone stands in the picture under a caption that
+ * says how the next list arrives, its bottom cut off by the picture's edge.
+ *
+ * The move: each row fades in and rises --rise with one transition on opacity and translate, delayed by --out (the old
+ * rows fading) and, one by one, by its place in the list times --stagger, up to --last-step. Leaving, the rows fade
+ * out together, and only once they're invisible drop back down for the next time.
+ */
+.tile {
+  --label: light-dark(#1b1b1f, #f5f5f7);
+  --secondary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --hairline: light-dark(rgb(60 60 67 / 0.14), rgb(84 84 88 / 0.5));
+  --page: light-dark(#fff, #121214);
+  --pill: light-dark(#ececf0, #2a2a2e);
+  --band: light-dark(#c7c7cc, #48484a);
+  --backlog: light-dark(#8e8e96, #8a8f98);
+  --progress: light-dark(#d9a400, #f2c94c);
+  --review: light-dark(#2f9e6b, #4cb782);
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container: stagger-tile / size;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  color: var(--label);
+  background: light-dark(#e9e9ee, #000);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* How the next list arrives: all at once, or one by one; the two cross-fade */
+.caption {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  height: 30px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.together,
+.oneByOne {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.tile[data-mode='together'] .together,
+.tile[data-mode='stagger'] .oneByOne {
+  opacity: 1;
+}
+
+/* The phone: up to 360px wide, under the caption, its bottom cut off by the picture's edge */
+.screen {
+  --phone: min(360px, 100cqw - 24px);
+  /* The phone's width against a 402pt-wide iPhone (tan(atan2(a, b)) is a ÷ b as a number), for the status bar */
+  --s: tan(atan2(var(--phone), 402px));
+
+  position: absolute;
+  top: 38px;
+  bottom: -40px;
+  left: calc(50% - var(--phone) / 2);
+  width: var(--phone);
+  overflow: hidden;
+  border-radius: calc(55px * var(--s)) calc(55px * var(--s)) 0 0;
+  background: var(--page);
+  box-shadow:
+    0 0 0 5px #000,
+    0 0 0 7.5px var(--band);
+}
+
+/* Status bar and Dynamic Island at an iPhone's 402pt width, scaled to the phone */
+.statusBar {
+  position: relative;
+  width: 402px;
+  height: 54px;
+  margin-bottom: calc(54px * var(--s) - 54px);
+  font-size: 17px;
+  font-weight: 600;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+}
+
+/* The time and the icons, each centered in the 132pt nearest its edge, level with the island's middle */
+.clock,
+.indicators {
+  position: absolute;
+  width: 132px;
+}
+
+.clock {
+  top: 19px;
+  left: 0;
+  line-height: 21px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicators {
+  top: 23.5px;
+  right: 0;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 138px;
+  width: 126px;
+  height: 37px;
+  border-radius: 18.5px;
+  background: #000;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px 8px 16px;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+}
+
+.me {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* The views: three equal tabs, the chosen one on a gray pill that slides between them */
+.tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 12px 6px;
+}
+
+.pill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% / 3);
+  border-radius: 8px;
+  background: var(--pill);
+  translate: calc(var(--tab) * 100%) 0;
+  transition: translate 300ms var(--ios);
+}
+
+.tab {
+  position: relative;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 30px;
+  text-align: center;
+  color: var(--secondary);
+}
+
+.tab[data-selected] {
+  color: var(--label);
+}
+
+/* The finger: a gray touch with a light rim, as a screen recording shows it, on the tab it taps */
+.finger {
+  position: absolute;
+  top: 50%;
+  left: calc((var(--finger) + 0.5) * 100% / 3);
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border: 1.5px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  border-radius: 50%;
+  background: light-dark(rgb(60 60 67 / 0.22), rgb(235 235 245 / 0.3));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  scale: 1.15;
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    scale 180ms ease;
+}
+
+.tile[data-touch] .finger {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 100ms ease,
+    scale 140ms ease;
+}
+
+/* The two views' lists in the same place; only the chosen one shows */
+.lists {
+  position: relative;
+}
+
+.list {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.list:not([data-shown]) {
+  pointer-events: none;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 14px 0 16px;
+  opacity: 0;
+  translate: 0 var(--rise);
+  transition:
+    opacity var(--out) linear,
+    translate 0s linear var(--out);
+}
+
+/* The hairline between rows, from the title's edge to the screen's */
+.row::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 43px;
+  border-bottom: 0.5px solid var(--hairline);
+}
+
+/* The rows of the list showing: in after the old ones have faded, together or each a step after the one above */
+.list[data-shown] .row {
+  --delay: var(--out);
+
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity var(--row) var(--ease) var(--delay),
+    translate var(--row) var(--ease) var(--delay);
+}
+
+.tile[data-mode='stagger'] .list[data-shown] .row {
+  --delay: calc(var(--out) + min(var(--i), var(--last-step)) * var(--stagger));
+}
+
+.status {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.status circle {
+  fill: none;
+  stroke: var(--backlog);
+  stroke-width: 1.5;
+}
+
+.status path {
+  fill: currentColor;
+}
+
+.status[data-status='backlog'] circle {
+  stroke-dasharray: 2.4 1.7;
+}
+
+.status[data-status='progress'] {
+  color: var(--progress);
+}
+
+.status[data-status='review'] {
+  color: var(--review);
+}
+
+.status[data-status='progress'] circle,
+.status[data-status='review'] circle {
+  stroke: currentColor;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.issueTitle,
+.meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.issueTitle {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: -0.01em;
+}
+
+.meta {
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--secondary);
+}
+
+.avatar {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* A narrow phone: smaller titles, and the status only as its circle */
+@container stagger-tile (width < 280px) {
+  .issueTitle {
+    font-size: 13px;
+  }
+
+  .statusName {
+    display: none;
+  }
+}
+
+/* Reduced motion: the Active view's rows all in (see useDemoMotion), and nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    transition: none !important;
+  }
+}
